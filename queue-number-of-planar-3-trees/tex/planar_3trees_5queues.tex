@@ -1,0 +1,1441 @@
+\documentclass[a4paper,11pt]{article}
+
+\usepackage{kpfonts}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=3cm]{geometry}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{thm-restate}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+\usepackage[nocompress]{cite}
+\definecolor{linkblue}{HTML}{2B4C7E}
+\usepackage[pdfpagelabels,colorlinks,allcolors=linkblue]{hyperref}
+\usepackage[nameinlink,capitalize,noabbrev,sort]{cleveref}
+\hypersetup{
+    pdftitle={Some Planar 3-Trees Requires Five Queues},
+    pdfauthor={Sergey Pupyrev}
+}
+
+
+
+\setcounter{secnumdepth}{3}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{claim}{Claim}
+\crefname{claim}{Claim}{Claims}
+
+\definecolor{defblue}{rgb}{0.121,0.47,0.705}
+\definecolor{defred}{rgb}{0.7,0.37,0.37}
+\definecolor{defgreen}{rgb}{0.01,0.65,0.20}
+
+\definecolor{brightmaroon}{rgb}{0.76, 0.13, 0.28}
+\newcommand{\df}[1]{\textcolor{brightmaroon}{\emph{#1}}}
+
+% Common styles for the figures.
+\tikzset{
+  vtx/.style={circle,fill=black,inner sep=0pt,minimum size=4pt},
+  openvtx/.style={circle,draw=black,fill=white,inner sep=0pt,minimum size=5pt},
+  ord/.style={draw=black!55,-{Stealth[length=1.8mm]}},
+  grp/.style={fill=defblue!9,rounded corners=1.5pt},
+  ed/.style={draw=black!55,semithick},
+  hl/.style={draw=defblue,thick},
+  hlr/.style={draw=defred,thick},
+  hlg/.style={draw=defgreen!80!black,thick},
+  bad/.style={draw=defred,thick,dashed},
+  gnode/.style={circle,draw=defblue,fill=defblue!12,inner sep=0pt,minimum size=5.8mm},
+}
+% A vertex at position #2 on the order line, labelled #3.
+\newcommand{\ordv}[3][below]{\node[vtx,label={[inner sep=1pt]#1:{\(#3\)}}] at (#2,0) {};}
+% An edge between positions #2 and #3 drawn as an arc above the order line.
+\newcommand{\arcedge}[3][ed]{\draw[#1] (#2,0) to[out=70,in=110] (#3,0);}
+\newcommand{\arclab}[4][ed]{\draw[#1] (#2,0) to[out=70,in=110]
+  node[midway,above,inner sep=1pt,font=\footnotesize] {#4} (#3,0);}
+\newcommand{\arcbelow}[3][ed]{\draw[#1] (#2,0) to[out=-70,in=-110] (#3,0);}
+% A group spanning positions #1 to #2, named #3.
+\newcommand{\grpbox}[3]{\fill[grp] ({#1-.3},-.55) rectangle ({#2+.3},.25);
+  \node[font=\footnotesize,text=defblue!70!black] at ({(#1+#2)/2},-1) {\(#3\)};}
+\newcommand{\orderline}[2]{\draw[ord] (#1,0) -- (#2,0);}
+
+\title{Some Planar 3-Trees Require Five Queues}
+\author{
+    Sergey Pupyrev \\
+    spupyrev@gmail.com
+}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+    A queue layout of a graph consists of a linear order of the vertices and a partition of the edges into queues so that no two edges in a single queue are nested. The minimum number of queues
+    needed in a queue layout of a graph is called its queue number.
+\end{abstract}
+
+\paragraph{Declaration of generative AI use.}
+The proof of the main result was discovered by GPT-6.2-Astra. The original
+(lengthy) argument was partially based on computational verification of certain
+gadgets. The author then restructured the proof, simplified arguments, and improved the presentation. Various AI tools, including
+ChatGPT Codex (Sol/Astra) and Claude Code (Opus/Fable), were used extensively for
+for checking proof arguments, editing the manuscript, and figure presentation.
+
+
+\section{Introduction}
+\label{sec:background}
+
+Let \(G=(V,E)\) be a simple undirected finite graph, and let \(<\) be a linear order on \(V\).
+Two edges \((a,b),(c,d)\in E\), with \(a<b\) and \(c<d\), are
+\df{nested} if \(a<c<d<b\) or \(c<a<b<d\). In the first case,
+\((c,d)\) is nested inside \((a,b)\), and we write
+\((a,b)\supset(c,d)\).
+A \df{queue} is a subset of \(E\) containing no nested pair. A \df{\(k\)-queue
+layout} is a vertex order with a partition of the edges into \(k\)
+queues; the least such \(k\) is the \df{queue number}. A \df{\(k\)-rainbow} consists of \(k\) pairwise nested edges. The
+\df{height} of an edge set is the largest size of a rainbow in it (zero
+if empty), and the \df{rank} of an edge is the largest size of a
+rainbow in the set with that edge outermost. Edges of equal rank do not
+nest, and a rainbow needs distinct queues, so for a fixed order the
+least number of queues is the height~\cite{HR92}.
+
+Queue layouts were introduced by Heath and Rosenberg~\cite{HR92} and have been studied extensively over the
+years~\cite{HLR92,BFP13,Pem92,DF15,DW05,DMW05,Wie17,Pup17,ABGKP20,FKMPR23,Katheder0PU25,AlamBGKP22,Pup22,ABGKP23,BFGMMRU19}.
+Several basic graph classes have bounded queue number.
+Every tree has queue number one~\cite{HR92}, outerplanar graphs have queue number at most two~\cite{HLR92}, and series-parallel graphs have queue number at most three~\cite{Wie17}.
+More generally, every graph of treewidth $k \ge 2$ has queue number
+at most $2^{k}-1$ and some require at least $k+1$~\cite{DMW05,Wie17}.
+This result has been used by Dujmovi{\'c}, Joret, Micek, Morin, Ueckerdt, and
+Wood~\cite{DJMMUW20} to show that planar graphs have constant queue number, thus resolving a long-standing open question in the area
+and improving earlier poly-logarithmic upper bounds~\cite{BFP13,Duj15}.
+
+Given a large gap between a linear lower bound ($k+1$) and an exponential upper
+bound ($2^{k}-1$) for the queue number of treewidth-$k$ graphs, it is natural to wonder what is the right worst-case bound.
+In an attempt to reduce the gap, Alam, Bekos, Gronemann, Kaufmann, and Pupyrev~\cite{ABGKP20} studied \emph{planar} $3$-trees (also known as graphs of
+\emph{simple} treewidth $3$). They showed that the queue number of
+planar $3$-trees is always at most five and that some planar $3$-trees require
+four queues. This result has two interesting implications. First, the upper
+bound ...
+
+; they also gave a lower bound of four.
+
+The central problem in the field for many years was whether planar graphs have bounded queue number.
+Di~Battista, Frati, and Pach~\cite{BFP13} and Dujmovi{\'c}~\cite{Duj15} obtained logarithmic upper bounds.
+Subsequently, Bekos, F{\"{o}}rster, Gronemann, Mchedlidze, Montecchiani, Raftopoulou, and
+Ueckerdt showed that planar graphs of bounded maximum degree have constant
+queue number~\cite{BFGMMRU19}.
+Finally in 2020, Dujmovi{\'c}, Joret, Micek, Morin, Ueckerdt, and Wood
+settled the conjecture by showing that the queue number of every planar graph is bounded~\cite{DJMMUW20}.
+
+A planar 3-tree is built from a triangle by
+repeatedly \df{stacking} a vertex in a face, adjacent to its three corners.
+Alam et al.~\cite{ABGKP20} showed that every planar 3-tree has a
+five-queue layout and that some planar 3-tree has queue number at least
+four. We show that the upper bound is attained.
+
+
+\begin{restatable}{theorem}{planarfive}\label{thm:main}
+Some planar 3-tree has queue number five.
+\end{restatable}
+
+So it suffices to find a planar 3-tree with a five-rainbow in every vertex
+order. The proof relies on one feature of stacking (\cref{fig:fan}).
+Fix an edge \((x,y)\) of a face, and repeatedly stack a vertex in the
+newest face containing \((x,y)\). The stacked vertices
+\(h_1,h_2,\ldots\) are common neighbours of \(x\) and \(y\), and
+consecutive ones are adjacent; they form the \emph{fan} of \((x,y)\)
+(\cref{sec:fans}). As \(xh_ih_{i+1}\) is a face, the edge
+\((h_i,h_{i+1})\) has a fan of its own. The proof studies where such
+fans can lie in a four-queue layout.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+  \coordinate (x) at (0,0); \coordinate (y) at (6,0); \coordinate (z) at (3,4);
+  \coordinate (h1) at (3,2.9); \coordinate (h2) at (3,2.0);
+  \coordinate (h3) at (3,1.3); \coordinate (h4) at (3,.75);
+  \fill[defblue!14] (x)--(z)--(h1)--cycle;
+  \fill[defgreen!16] (y)--(z)--(h1)--cycle;
+  \foreach \a/\b in {h1/h2,h2/h3,h3/h4}{
+    \fill[defblue!14] (x)--(\a)--(\b)--cycle;
+    \fill[defgreen!16] (y)--(\a)--(\b)--cycle;
+  }
+  \draw (x)--(y)--(z)--cycle;
+  \draw (z)--(h1)--(h2)--(h3)--(h4);
+  \foreach \h in {h1,h2,h3,h4}{\draw (x)--(\h)--(y);}
+  \draw[dotted,thick] (3,.55)--(3,.2);
+  \foreach \pt/\pos/\name in {x/below left/x,y/below right/y,z/above/z,
+      h1/right/h_1,h2/right/h_2,h3/right/h_3,h4/right/h_4}{
+    \node[vtx] at (\pt) {};
+    \node[\pos,inner sep=2pt,font=\footnotesize] at (\pt) {\(\name\)};
+  }
+\end{tikzpicture}
+\caption{The fan \(h_1,h_2,\ldots\) of \((x,y)\) in the face \(xyz\).
+  Consecutive heads are adjacent. The shaded faces at \(x\) and at \(y\)
+  are its side faces (\cref{sec:fans}); each fan edge \((h_i,h_{i+1})\)
+  has a fan in both side faces containing it. The next head is stacked
+  in \(xyh_4\).}
+\label{fig:fan}
+\end{figure}
+
+\section{Proof Outline}\label{sec:outline}
+
+\paragraph{Copies force nesting.}
+Suppose every planar 3-tree has a four-queue layout. We build a planar
+3-tree containing many copies of one graph that share an edge, with
+all other vertices private to their copies. For each pair of copies,
+we record the order of their vertices. Ramsey's theorem gives copies
+with the same record for every pair.
+
+Choose one of these copies. For each private vertex \(x\) in it, write
+\(x_i\) for the corresponding vertex in copy \(i\). The common record
+makes the sequence \(x_1,x_2,\ldots\) increasing or decreasing in the
+vertex order. If \(x,y\) are adjacent private vertices in the chosen
+copy, their sequences run in the same direction. Otherwise the edges
+\((x_i,y_i)\) of five copies would form a five-rainbow. The private vertices induce
+a connected graph, so we can index the copies so that all sequences
+increase.
+
+For two private vertices \(a<b\) in the chosen copy, the common record
+gives two possibilities. Either all copies of \(a\) precede all copies
+of \(b\), or \(b_i<a_j\) for every \(i<j\), so the vertices occur copy
+by copy (\cref{fig:proof-ideas}(a)). Put \(a,b\) in the same
+\emph{group} in the second case. For private vertices \(a<b<c\), if
+\(a,b\) and \(b,c\) both occur copy by copy, then \(c_1<b_2<a_3\), so
+\(a,c\) do too. If \(a,c\) occur copy by copy, then so do \(a,b\) and
+\(b,c\). Thus the groups are consecutive. Each shared vertex forms its
+own group.
+
+For example, let \(A<B<C\) be groups with \(A\) private. An edge
+\((a_1,c_1)\) of the first copy and an edge \((a_2,b_2)\) of the
+second, with \(a_1,a_2\in A\), \(b_2\in B\) and \(c_1\in C\), satisfy
+\[
+a_1<a_2<b_2<c_1,
+\]
+so they are nested, although both left ends lie in \(A\)
+(\cref{fig:proof-ideas}(b)). In general, write \(AB\) for the
+\emph{class} of edges joining groups \(A\) and \(B\), and consider a
+chain of classes whose group intervals are properly nested, with
+common boundary groups private. A largest rainbow of each class, taken
+from a different copy chosen as in the example, combines into one
+rainbow (\cref{fig:outline-chain}). So the heights of the classes along
+every chain sum to at most four. König's lemma lets us choose the
+orders and groups consistently as the stacking depth grows. This gives
+one infinite ordered graph, the \emph{ordered expansion}, with this
+chain bound (\cref{sec:expansion}).
+
+\paragraph{Maximal classes.}
+A class joining two distinct groups is \emph{maximal} if it is nonempty
+and no nonempty class has a group interval properly containing its own.
+By the chain bound, passing to larger classes reaches a maximal class
+after at most three steps. We show that classes inside one group have
+height at most one. A fan of an edge inside one group then has heads
+outside that group, so some class joins two distinct groups, and so
+maximal classes exist.
+Let \(AB\) be maximal with \(A<B\). A common neighbour of the ends
+of an \(AB\)-edge lies in a group from \(A\) to \(B\): a neighbour in a
+group \(L<A\) gives an edge of the class \(LB\), whose group interval
+contains that of \(AB\) (\cref{fig:proof-ideas}(c)), and likewise
+after \(B\). If \(M_1<\cdots<M_s\) are the groups strictly between
+\(A\) and \(B\) that contain such neighbours, the
+\emph{intermediate groups} of \(AB\), then
+\(AB>AM_s>\cdots>AM_1\) is a chain, so
+\[
+h(AB)+s\le4.
+\]
+Hence the heads of a fan of an \(AB\)-edge lie in at most five groups,
+and infinitely many disjoint fan edges join the same two groups, or lie
+in the same group. The
+proof studies where these two groups can lie.
+
+\paragraph{Internal classes, and maximal classes of heights four to two.}
+We first show that every class inside one group has height at most one
+(\cref{sec:internal}). For height three, a fixed graph built from fans
+places, in every order of height at most three, one of its edges
+strictly inside the edge it is built on. Building it on the innermost
+edge of a three-rainbow gives four nested edges. For height
+two, fans lead to a second group of internal height two, where six
+two-rainbows with all ends adjacent to one vertex combine into a
+three-rainbow.
+For a maximal class \(AB\), each choice of the two groups bounds
+\(h(AB)\). If they are \(A\) and \(B\), then two consecutive heads of a
+fan of an \(AB\)-edge \((a,b)\), one in \(A\) and one in \(B\), form a
+\emph{square} with \(a\) and \(b\). Squares make \((a,b)\) the
+outermost or innermost edge of a three-rainbow, and \(h(AB)=3\). Every
+other choice gives \(h(AB)\le2\). So at height three, every \(AB\)-edge
+is outermost or innermost in a three-rainbow, which gives four nested
+edges. At height two, an intermediate group \(M\) contains common
+neighbours of the ends of two nested \(AB\)-edges. But the classes
+\(AM\) and \(MB\) of height one would order these neighbours in
+opposite directions (\cref{sec:heavy}).
+
+\paragraph{Height one.}
+Let \(AB\) be maximal of height one with \(A<B\). We show that in a fan
+of an \(AB\)-edge \((a,b)\), infinitely many disjoint fan edges join the
+same two intermediate groups \(X<Y\). These groups are independent,
+and one of the classes \(AX,AY\) and one of \(XB,YB\) have height one.
+
+Let \(G\ne K\) be groups with \(h(GK)=1\). If three vertices of \(G\) are
+adjacent to \(c\in K\), the middle one has no
+other neighbour in \(K\), as a second neighbour would give a nested
+pair (\cref{lem:sandwich}). We choose a fan edge \((x,y)\), with
+\(x\in X\) and \(y\in Y\), so that this applies to one of its ends
+at \(a\) and to one at \(b\). Every head of a fan of \((x,y)\) is
+adjacent to both \(x\) and \(y\), so a tail of this fan avoids \(A,B\).
+
+We repeat the argument in this fan. Infinitely many disjoint fan edges
+join the same two groups \(P<Q\). We show that \(A<P<X<Y<Q<B\).
+The chains \(AB>PQ>PY>PX\) and \(AB>PQ>XQ>YQ\) force all their
+classes to have height one. So we can choose a fan edge \((p,q)\),
+with \(p\in P\) and \(q\in Q\), such that \(x,y\) are the only
+neighbours of either end in \(X\cup Y\).
+
+Take a head \(s\in S\) of a fan of \((p,q)\) distinct from \(x,y\).
+As neither chain can be extended, \(S\) lies outside \([A,B]\).
+Suppose \(S<A\).
+Then \(SQ>PQ>XQ>YQ\) makes \(SQ\) maximal. Of the three possible
+intermediate groups \(P,X,Y\), only \(P\) can contain infinitely many
+neighbours of \(q\). But a fan of \((s,q)\) needs two such groups.
+The case \(S>B\) is symmetric (\cref{sec:unit-spokes}).
+
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[
+  x=1cm, y=1cm, font=\small,
+  panel/.style={anchor=west, inner sep=0pt},
+  order/.style={draw=black!55, -{Stealth[length=1.8mm]}},
+  group/.style={fill=defblue!9, rounded corners=1.5pt},
+  outer edge/.style={draw=defblue, thick},
+  exterior edge/.style={draw=defred, thick, dashed}]
+  \node[panel] at (0,1.8) {(a) Grouping the copies};
+  \fill[group] (.02,.16) rectangle (2.8,.91);
+  \fill[group] (3.2,.16) rectangle (5.98,.91);
+  \fill[group] (.02,-.97) rectangle (5.98,-.22);
+  \foreach \row/\names in {0/{a_1,a_2,a_3,b_1,b_2,b_3},
+                            -1.13/{a_1,b_1,a_2,b_2,a_3,b_3}}{
+    \begin{scope}[shift={(0,\row)}]
+      \draw[order] (-.14,.37) -- (6.32,.37);
+      \foreach \name [count=\i] in \names {
+        \pgfmathsetmacro{\pos}{.4+(\i-1)+.2*(\i>3)}
+        \fill (\pos,.37) circle (1.4pt);
+        \node[above=1pt] at (\pos,.37) {\(\name\)};
+      }
+    \end{scope}
+  }
+  \node at (3.0,-.07) {Two groups};
+  \node at (3.0,-1.2) {One group};
+
+  \begin{scope}[xshift=7.55cm]
+    \node[panel] at (0,1.8) {(b) Nesting across copies};
+    \foreach \left/\right/\name in {.02/1.86/A,2.13/3.97/B,4.24/6.08/C}{
+      \fill[group] (\left,-.77) rectangle (\right,.06);
+      \node at ({(\left+\right)/2},-.56) {\(\name\)};
+    }
+    \draw[order] (-.14,0) -- (6.42,0);
+    \draw[outer edge] (.43,0) .. controls (.43,1.76) and (4.65,1.76) .. (4.65,0);
+    \draw[thick,dashed] (1.43,0) .. controls (1.43,.90) and (3.54,.90) .. (3.54,0);
+    \foreach \pos/\name in {.43/a_1,1.43/a_2,2.54/b_1,3.54/b_2,4.65/c_1,5.65/c_2}{
+      \fill (\pos,0) circle (1.4pt);
+      \node[below=1pt] at (\pos,0) {\(\name\)};
+    }
+  \end{scope}
+
+  \begin{scope}[yshift=-2.03cm]
+    \node[panel] at (0,0) {(c) A chain that cannot be extended};
+    \coordinate (a) at (.58,-2.00);
+    \coordinate (b) at (2.95,-2.00);
+    \coordinate (l) at (1.76,-.92);
+    \draw[outer edge] (a)--(b);
+    \draw[exterior edge] (a)--(l)--(b);
+    \foreach \pt/\where/\name in {a/below/{a\in A},b/below/{b\in B},l/above/{w\in L}}{
+      \fill (\pt) circle (1.4pt);
+      \node[\where=1pt] at (\pt) {\(\name\)};
+    }
+    \begin{scope}[shift={(4.65,-2.24)}]
+      \draw[order] (-.15,0) -- (7.72,0);
+      \foreach \pos/\name in {0/L,1.45/A,2.9/X,4.35/Y,5.8/Z,7.25/B}{
+        \draw[black!17] (\pos,.08) -- (\pos,1.71);
+        \fill (\pos,0) circle (1.4pt);
+        \node[below=1pt] at (\pos,0) {\(\name\)};
+      }
+      \foreach \right/\level/\name in {2.9/.31/AX,4.35/.62/AY,5.8/.93/AZ}{
+        \draw[black!70,semithick] (1.45,\level) -- (\right,\level)
+          node[right] {\(\name\)};
+      }
+      \draw[outer edge] (1.45,1.24) -- (7.25,1.24) node[right] {\(AB\)};
+      \draw[exterior edge] (0,1.55) -- (7.25,1.55) node[right] {\(LB\)};
+    \end{scope}
+  \end{scope}
+\end{tikzpicture}
+\caption{(a)~The occurrences of \(a,b\) form two groups if all copies of
+  \(a\) precede all copies of \(b\), and one group if they occur copy by copy.
+  (b)~An \(AC\)-edge from the first copy and an \(AB\)-edge from the second
+  are nested. (c)~The chain \(AB>AZ>AY>AX\) of four unit classes cannot be
+  extended, so \(AB\) is maximal. A common neighbour \(w\in L\) of
+  \(a,b\) would add \(LB\) above \(AB\).}
+\label{fig:proof-ideas}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.8cm,y=.8cm,font=\small]
+  \grpbox{0}{1.2}{A} \grpbox{3}{3}{X} \grpbox{5}{5}{Y} \grpbox{7}{7}{B}
+  \orderline{-.6}{7.8}
+  \arclab[draw=defblue,thick]{0}{7}{\(AB\)}
+  \arclab[draw=defgreen!80!black,thick]{.6}{5}{\(AY\)}
+  \arclab[draw=defred,thick]{1.2}{3}{\(AX\)}
+  \ordv{0}{a_1} \ordv{.6}{a_2} \ordv{1.2}{a_3}
+  \ordv{3}{x_3} \ordv{5}{y_2} \ordv{7}{b_1}
+\end{tikzpicture}
+\caption{The chain \(AB>AY>AX\) realised in three copies, one class per copy.
+  The common group \(A\) lists the copies in order, so taking the outer
+  edge from the earlier copy gives \(a_1<a_2<a_3\), and the three edges
+  nest.}
+\label{fig:outline-chain}
+\end{figure}
+
+\section{Preliminaries}\label{sec:preliminaries}
+
+\subsection{Groups and Chains}\label{sec:groups-and-chains}
+
+\df{Groups} partition the vertices of an ordered graph into
+consecutive sets, denoted by capital letters and ordered as they occur.
+When copies of a graph share vertices, these are \df{shared}, each
+forming its own group, and the others are \df{private}, as is a group
+of private vertices.
+
+The \df{class} \(UV\) consists of the edges with ends in \(U\) and
+\(V\); it is \df{internal} if \(U=V\), a \df{cross class} otherwise,
+\df{positive} if its height \(h(UV)\) is positive, and \df{unit} if
+\(h(UV)=1\). A group \(U\) is \df{independent} if \(UU\) is empty. For
+\(U\le V\), the \df{group interval} \([U,V]\) of \(UV\) consists of the
+groups from \(U\) to \(V\), and \((U,V)\) of those strictly between. For positive
+classes \(C,D\), write \(C>D\) if the group interval of \(C\) properly
+contains that of \(D\), and a common left group or common right group is private. A \df{chain} is a sequence
+\(C_1>C_2>\cdots\); to \df{extend} it is to insert positive classes
+keeping a chain. A positive cross class \(C\) is \df{maximal} if no
+positive class \(D\) satisfies \(D>C\).
+
+For \(A<B\), the \df{intermediate groups} of \(AB\) are the groups in
+\((A,B)\) containing a common neighbour of the ends of some
+\(AB\)-edge, and its \df{spokes} are the classes joining \(A\) or \(B\)
+to them.
+
+\subsection{Fans}\label{sec:fans}
+
+A \df{round} of stacking in a triangle stacks a vertex in every current
+face inside it. The vertex stacked in a face is its \df{head}, and
+the three faces it creates are the \df{successor faces} of the face.
+The \df{descendants} of a face are the heads of it and of all faces
+obtained from it by repeatedly taking successors.
+
+Inside a triangle with infinitely many rounds, let \((x,y)\) be an edge of a
+face \(F=xyz\). The \df{fan} of \((x,y)\) in \(F\) is the sequence of
+\df{heads} \(h_1,h_2,\ldots\), where \(h_1\) is the head of \(F\) and
+\(h_{i+1}\) that of \(xyh_i\). They are distinct common neighbours of
+\(x,y\), consecutive heads are adjacent, and \(h_1\) is adjacent to
+\(z\). A head in a group \(G\) is a
+\df{\(G\)-head}. The \df{fan edges} are the edges \((h_i,h_{i+1})\),
+and the pairwise disjoint \df{paired fan edges} are
+\((h_{2i-1},h_{2i})\), \(i\ge1\). The \df{side faces} of the fan are
+\(xzh_1,yzh_1\) and, at each fan edge \((h_i,h_{i+1})\), the faces
+\(xh_ih_{i+1},yh_ih_{i+1}\) (\cref{fig:fan}).
+
+\subsection{Nested Edges and Common Neighbours}\label{sec:basic}
+
+\df{Reflection} reverses the vertex and group orders.
+\df{Within-group reversal} reverses the order inside each group and
+keeps the group order. It reverses the left-end and right-end orders in each cross class and
+reflects each internal class, so it preserves nesting within each class.
+
+\begin{lemma}\label{lem:nesting}
+Let \(r\ge1\), and let \(y\) be adjacent to every end of \(2r+2\)
+pairwise vertex-disjoint \(r\)-rainbows that avoid \(y\). Then two of
+these rainbows and an edge at \(y\) contain an \((r+1)\)-rainbow. If all
+these vertices lie in a group \(G\), it is an \((r+1)\)-rainbow in
+\(GG\).
+\end{lemma}
+\begin{proof}
+Two rainbows have the same number \(j\in\{0,\ldots,2r\}\) of ends
+before \(y\), and by reflection \(j\le r\). Write them as
+\((a_1,b_1)\supset\cdots\supset(a_r,b_r)\) and
+\((a'_1,b'_1)\supset\cdots\supset(a'_r,b'_r)\), so that exactly
+\(a_1,\ldots,a_j\) and \(a'_1,\ldots,a'_j\) precede \(y\). If \(j=0\) and
+\(b_1<b'_1\), then \((y,b'_1)\supset(a_1,b_1)\supset\cdots\supset(a_r,b_r)\).
+If \(j\ge1\) and \(b_j<b'_j\), then
+\[
+(a'_1,b'_1)\supset\cdots\supset(a'_j,b'_j)\supset(y,b_j)\supset
+(a_{j+1},b_{j+1})\supset\cdots\supset(a_r,b_r)
+\]
+(\cref{fig:nesting-lemma}). Otherwise exchange the rainbows.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.8cm,y=.8cm,font=\small]
+  \orderline{-.6}{8.6}
+  \arcedge{0}{7} \arcedge{3}{5} \arcedge{4}{6}
+  \arcedge[hl]{1}{8} \arcedge[hlr]{2}{7} \arcedge[hl]{3}{5}
+  \ordv{0}{a_1} \ordv{1}{a'_1} \ordv{2}{y} \ordv{3}{a_2} \ordv{4}{a'_2}
+  \ordv{5}{b_2} \ordv{6}{b'_2} \ordv{7}{b_1} \ordv{8}{b'_1}
+\end{tikzpicture}
+\caption{\Cref{lem:nesting} for \(r=2\) and \(j=1\). Both
+  two-rainbows have one left endpoint before \(y\), and \(b_1<b'_1\). The
+  thick edges \((a'_1,b'_1)\supset(y,b_1)\supset(a_2,b_2)\) form a
+  three-rainbow.}
+\label{fig:nesting-lemma}
+\end{figure}
+
+A vertex is \df{frozen} at \(c\) if \(c\) is its only neighbour in the
+group of \(c\), and that group differs from its own.
+
+\begin{lemma}[Median rule]\label{lem:sandwich}
+Let \(GK\) be a unit cross class, let \(c\in K\), and let \(Z\) be a set
+of vertices of \(G\) adjacent to \(c\). Then every vertex of \(Z\)
+strictly between two others of \(Z\) is frozen at \(c\).
+\end{lemma}
+\begin{proof}
+Let \(x'<x<x''\) lie in \(Z\). By reflection, \(G<K\). Another
+neighbour \(c'\in K\) of \(x\) gives \((x',c)\supset(x,c')\) if
+\(c'<c\), and \((x,c')\supset(x'',c)\) if \(c<c'\)
+(\cref{fig:sandwich}), contrary to \(h(GK)=1\).
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.8cm,y=.8cm,font=\small]
+  \grpbox{0}{2}{G} \grpbox{4}{5}{K}
+  \orderline{-.6}{5.6}
+  \arcedge[hl]{0}{5} \arcedge[hl]{1}{5} \arcedge[hl]{2}{5}
+  \arcedge[bad]{1}{4}
+  \ordv{0}{x'} \ordv{1}{x} \ordv{2}{x''} \ordv{4}{c'} \ordv{5}{c}
+\end{tikzpicture}
+\caption{\Cref{lem:sandwich}. The three edges to \(c\) lie in the unit
+  class \(GK\). A second edge \((x,c')\) of \(GK\) with \(c'<c\) would be
+  nested inside \((x',c)\); for \(c<c'\) it would contain \((x'',c)\).}
+\label{fig:sandwich}
+\end{figure}
+
+\begin{lemma}\label{lem:two-spoke}
+Let \(G\ne K\) be groups with \(h(GK)\le2\). Suppose vertices
+\(p<q\) of \(K\) lie strictly between two \(K\)-neighbours \(k_1<k_2\)
+of a vertex \(g\in G\). Then \(p,q\) have at most three common
+neighbours in \(G\).
+\end{lemma}
+\begin{proof}
+By reflection, \(G<K\). Common neighbours \(t_1<t_2<g\) give
+\((t_1,q)\supset(t_2,p)\supset(g,k_1)\), and \(g<t_1<t_2\) give
+\((g,k_2)\supset(t_1,q)\supset(t_2,p)\), three-rainbows in \(GK\).
+So at most one lies on each side of \(g\) (\cref{fig:two-spoke}).
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.8cm,y=.8cm,font=\small]
+  \grpbox{0}{2}{G} \grpbox{4}{7}{K}
+  \orderline{-.6}{7.6}
+  \arcedge{2}{7} \arcedge{0}{5} \arcedge{1}{6}
+  \arcedge[hl]{0}{6} \arcedge[hl]{1}{5} \arcedge[hl]{2}{4}
+  \ordv{0}{t_1} \ordv{1}{t_2} \ordv{2}{g}
+  \ordv{4}{k_1} \ordv{5}{p} \ordv{6}{q} \ordv{7}{k_2}
+\end{tikzpicture}
+\caption{\Cref{lem:two-spoke} with \(G<K\). Two common
+  neighbours \(t_1<t_2<g\) of \(p,q\) give the three-rainbow
+  \((t_1,q)\supset(t_2,p)\supset(g,k_1)\), drawn thick.}
+\label{fig:two-spoke}
+\end{figure}
+
+\section{The Ordered Expansion}\label{sec:expansion}
+
+Assume every planar 3-tree, and so each of its subgraphs, has a
+four-queue layout.
+
+\begin{lemma}\label{lem:chain-bound}
+Let \(k\ge2\), let \(H\) be a finite connected graph, and let \(S\) be
+a nonempty vertex set with \(H-S\) connected. For some \(m\), every
+vertex order of height at most \(k\) of a union of \(m\) copies of
+\(H\), pairwise intersecting exactly in \(S\), induces on one copy an
+order with a partition into consecutive groups such that each vertex of \(S\) is its
+own group, the class heights along every
+chain sum to at most \(k\), and every internal class of a private
+group has height at most \(k-1\).
+\end{lemma}
+\begin{proof}
+Ramsey's theorem gives \(k+1\) copies ordered alike, whose rainbows
+combine.
+
+Let \(x_i\) be the copy of a vertex \(x\) of \(H-S\) in copy \(i\).
+For \(m\) large, Ramsey's theorem gives copies \(1,\ldots,k+1\) whose
+pairs \(i<j\) have the same \df{record}: the order of \(S\) and the two
+copies, expressed through \(H\). As copy \(2\) is second in \((1,2)\)
+and first in \((2,3)\), all copies carry the same order.
+
+By the record, each sequence \(x_1,\ldots,x_{k+1}\) is monotone. For
+adjacent \(x<y\) in \(H-S\), opposite directions would give the
+\((k+1)\)-rainbow of the edges \((x_i,y_i)\), as
+\(x_1<\cdots<x_{k+1}<y_{k+1}<\cdots<y_1\) or
+\(x_{k+1}<\cdots<x_1<y_1<\cdots<y_{k+1}\). By
+connectivity, after renumbering, all increase.
+
+Let \(x<y\) in \(H-S\), so \(x_i<y_i<y_j\) for \(i<j\). By the record,
+either \(x_j<y_i\) for all \(i<j\), so all copies of \(x\) precede all
+copies of \(y\), or \(y_i<x_j\) for all \(i<j\), written \(x\approx y\).
+Let \(x<y<z\). If \(x\approx z\), then \(y_i<z_i<x_j\) and
+\(z_i<x_j<y_j\), so \(x\approx y\approx z\). If \(x\approx y\approx z\),
+then \(z_1<y_2<x_3\), so \(x\approx z\). So \(\approx\) is an
+equivalence relation whose classes are intervals of \(H-S\). Each \(s\in S\) lies on
+the same side of all \(x_i\), so \(x<s<y\) excludes \(x\approx y\), as
+\(y_1<x_2<s<y_1\) is impossible.
+
+The groups of copy \(1\) are the shared singletons and the classes of
+\(\approx\). In the union of the \(k+1\) copies, a group consists of all
+copies of its vertices, so these groups are consecutive and ordered as
+in copy \(1\). In a private group, \(x_i<y_j\) for all \(i<j\): if
+\(x=y\) by monotonicity, if \(x<y\) since \(x_i<y_i<y_j\), and if
+\(y<x\) since \(y\approx x\).
+
+Let \(C_1>\cdots>C_t\) be a chain of copy \(1\); as its classes are
+positive, we may assume \(t\le k+1\). Assign distinct copies to the
+classes so that, if \(C_l,C_{l+1}\) have the same left group, \(C_l\)
+gets the earlier copy, and if the same right group, the later one;
+these conditions relate successive classes only. Take a largest rainbow
+of each class in its copy, and let \((p,q)\) be in
+\(C_l=UV\) and \((p',q')\) in \(C_{l+1}=U'V'\), with \(p<q\), \(p'<q'\).
+If \(U<U'\), then \(p<p'\). If \(U=U'\), then \(U\) is private and
+\(p\) is in an earlier copy, so \(p<p'\). Similarly \(q'<q\). So the
+rainbows form a rainbow of size \(\sum_l h(C_l)\le k\).
+
+For \(x\) in a private group \(U\), a path in \(H\) from \(x\) to \(S\)
+leaves \(U\) by an edge of a positive class \(UW\). Then \(UW>UU\), so
+\(h(UU)\le k-1\).
+\end{proof}
+
+For \(m\ge1\) and \(d\ge0\), start from a triangle \(uvz_0\) and stack
+\(p_1,\ldots,p_{2m}\), each in the newest face containing \((u,v)\). For each pair \(s=p_{2i-1}\), \(t=p_{2i}\), complete \(d\) rounds of stacking in
+\(ust\) and \(vst\). Deleting \(z_0\) and the edges
+\((p_{2i},p_{2i+1})\) gives \(m\) copies of a graph \(H_d\) pairwise
+intersecting exactly in \(\{u,v\}\) (\cref{fig:side-faces}). Every
+stacked vertex is adjacent to \(s\), \(t\) or an earlier stacked
+vertex, so \(H_d-\{u,v\}\) is connected.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,line join=round,font=\small]
+  \coordinate (u) at (-3.1,0); \coordinate (v) at (3.1,0);
+  \coordinate (w) at (0,3.65);
+  \coordinate (s1) at (0,2.85); \coordinate (t1) at (0,2.1);
+  \coordinate (s2) at (0,1.35); \coordinate (t2) at (0,.58);
+  \foreach \i/\shade in {1/defblue,2/defgreen}{
+    \fill[\shade!19] (u)--(s\i)--(t\i)--cycle;
+    \fill[\shade!19] (v)--(s\i)--(t\i)--cycle;
+    \draw (u)--(s\i)--(v) (u)--(t\i)--(v) (s\i)--(t\i);
+  }
+  \draw (u)--(w)--(v)--cycle;
+  \draw[dashed] (w)--(s1) (t1)--(s2);
+  \foreach \pt/\place/\name in {u/below left/u,v/below right/v,w/above/z_0,
+      s1/right/s_1,t1/right/t_1,s2/right/s_2,t2/right/t_2}{
+    \fill (\pt) circle (1.5pt);
+    \node[\place,inner sep=1.7pt,fill=white] at (\pt) {$\name$};
+  }
+\end{tikzpicture}
+\caption{For each pair \(s_i,t_i\), expand the two shaded faces
+\(us_it_i\) and \(vs_it_i\). Deleting \(z_0\) and the edge \((t_1,s_2)\)
+leaves two copies of \(H_d\) sharing the edge \((u, v)\).}
+\label{fig:side-faces}
+\end{figure}
+
+Let \(V_d=V(H_d)\setminus\{u,v\}\), and let \(\Omega_d\) be the set of
+orders of \(V_d\) with a partition into consecutive groups, all counted
+as private, meeting the two height bounds of \cref{lem:chain-bound} for
+\(k=4\). The order of a four-queue layout has height at most four, so
+by \cref{lem:chain-bound} with \(S=\{u,v\}\), after deleting \(u,v\),
+each \(\Omega_d\) is nonempty. Restriction to a subset keeps
+groups consecutive, does not increase heights, and preserves \(>\) in
+both directions between classes that keep an edge, so it maps
+\(\Omega_d\) to \(\Omega_{d-1}\). As each \(\Omega_d\) is finite,
+König's infinity lemma gives \(\omega_d\in\Omega_d\), each restricting
+to \(\omega_{d-1}\). The \df{ordered expansion} is the graph on
+\(\bigcup_d V_d\), with the order and groups of all \(\omega_d\). Its groups
+are private, so \(C>D\) is proper containment of group intervals. Heights are now measured in it.
+
+\begin{lemma}\label{lem:expansion-chain-bound}
+In the ordered expansion, the class heights along every chain sum to
+at most four, and every internal class has height at most three.
+\end{lemma}
+\begin{proof}
+A violation is shown by finitely many rainbows. They lie in some
+\(V_d\), so \(\omega_d\) would violate the bounds.
+\end{proof}
+
+No chain with height sum four can be extended, so a cross class that
+starts such a chain is maximal. If \(AB\) is maximal with \(A<B\), then every
+common neighbour \(w\) of the ends of an \(AB\)-edge lies in \(A\),
+\(B\) or an intermediate group of \(AB\), since \(w\in L<A\) would give
+\(LB>AB\), and \(w\in L>B\) would give \(AL>AB\). We call this
+\df{maximality}.
+
+For every class \(AB\) with \(A<B\) and intermediate groups
+\(M_1<\cdots<M_s\), the spokes \(AM_i\) are positive, so
+\(AB>AM_s>\cdots>AM_1\) is a chain and
+\begin{equation}\label{eq:count}
+h(AB)+s\le4.
+\end{equation}
+
+\section{Properties of the Ordered Expansion}\label{sec:main-proof}
+
+\subsection{Placement of Fans}\label{sec:fan-placement}
+
+The faces inside \(ust\) and \(vst\) form a forest under the successor
+relation, and a face contains its descendants. So two faces,
+neither obtained from the other by taking successors, have disjoint descendants. We use only
+adjacencies in the expansion, where a corner \(u\) or \(v\) of a face
+is not adjacent to its head. Each edge has a fan in each face containing it, and for
+\(n\ge1\) the tail \(h_{n+1},h_{n+2},\ldots\) of a fan of \((x,y)\) is
+its fan in \(xyh_n\). The successors of \(xyz\) are
+\(xyh_1,xzh_1,yzh_1\), and those of \(xyh_i\) are \(xyh_{i+1}\) and the
+side faces at \((h_i,h_{i+1})\). So the side faces of a fan have
+pairwise disjoint descendants, and those of \(xzh_1,yzh_1\) and of the
+side faces at \((h_i,h_{i+1})\), \(i<n\), avoid those of \(xyh_n\),
+which contain all later heads.
+A vertex is \df{fresh} if it differs from every vertex named so far.
+Every fan has a tail of fresh heads, and the head of a face created
+after the named vertices is fresh, as it is stacked later.
+
+\subsection{Tools for Fans}\label{sec:fan-tools}
+
+\begin{lemma}\label{lem:nine}
+For each group \(K\), at most four groups after \(K\), and at most four
+before \(K\), form a positive class with \(K\). Hence the neighbours of
+a vertex lie in at most nine groups.
+\end{lemma}
+\begin{proof}
+If \(K<G_1<\cdots<G_r\) and each \(KG_i\) is positive, then
+\(KG_r>\cdots>KG_1\) is a chain, so \(r\le4\) by
+\cref{lem:expansion-chain-bound}. Reflect for groups before \(K\).
+\end{proof}
+
+\begin{lemma}\label{lem:selection}
+\begin{enumerate}
+\item[(a)] In an infinite vertex set, all but at most two vertices
+  lie strictly between two others, and all but at most four have two
+  others on each side.
+\item[(b)] Every infinite set of pairwise disjoint edges of one class
+  has an infinite subset of edges of equal rank in the class. For edges
+  \((p,q),(p',q')\) of this subset, with \(p<q\) and \(p'<q'\), we have
+  \(p<p'\) if and only if \(q<q'\).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) is clear. (b) Ranks lie in \(\{1,\ldots,4\}\) by
+\cref{lem:expansion-chain-bound}, so pigeonhole gives the subset. Its
+edges are disjoint and do not nest, which excludes \(p<p'\) with
+\(q'<q\), and \(p'<p\) with \(q<q'\).
+\end{proof}
+
+
+\begin{lemma}\label{lem:fanedges}
+Let \((x,y)\) be an edge with \(x\in P\), and fix a fan of \((x,y)\).
+\begin{enumerate}
+\item[(a)] If four pairwise disjoint fan edges lie in \(P\), then
+  \(h(PP)\ge2\).
+\item[(b)] If three pairwise disjoint fan edges join \(P\) to a group
+  \(Q\ne P\), then \(h(PQ)\ge2\).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+The ends of fan edges are heads, so they are neighbours of \(x\). (a) is \cref{lem:nesting} with \(r=1\). (b) Otherwise
+\(PQ\) is unit, and by the median rule (\cref{lem:sandwich}) the middle of the three
+\(Q\)-ends is frozen at \(x\), though the other end of its fan edge is a
+second neighbour in \(P\).
+\end{proof}
+
+\begin{lemma}\label{lem:escape}
+Let \((y,y')\) be an edge in a group \(Y\).
+\begin{enumerate}
+\item[(i)] If \(h(YY)\le1\), then in each fan of \((y,y')\), some group
+  \(T\ne Y\) contains infinitely many heads.
+\item[(ii)] If a group \(T\ne Y\) contains two common neighbours of
+  \(y,y'\), then \(h(TY)\ge2\).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) By \cref{lem:fanedges}(a) at \(y\), at most three paired fan edges
+lie in \(Y\). So infinitely many heads, all neighbours of \(y\), lie
+outside \(Y\), in at most eight groups by \cref{lem:nine}.
+(ii) With common neighbours \(t_1<t_2\) and \(y<y'\), we get
+\((t_1,y')\supset(t_2,y)\) if \(T<Y\), and \((y,t_2)\supset(y',t_1)\)
+if \(Y<T\).
+\end{proof}
+
+
+\subsection{Internal Classes}\label{sec:internal}
+
+We exclude internal classes of heights three and two.
+
+\subsubsection{Height Three}
+
+Let \((a,b)\) be an edge and \(N\ge1\). Mark the paired fan edges
+\((s,t)=(h_{2i-1},h_{2i})\), \(i\le N\), of a fan \(h_1,h_2,\ldots\) of \((a,b)\). For each marked edge and each \(c\in\{a,b\}\), let
+\(w_1,\ldots,w_7\) be the first seven heads of the fan of \((c,s)\) in the
+side face \(cst\), and put \(w_0=t\). The \df{side} of \(c\) consists of
+\(s,t,w_1,\ldots,w_7\), all adjacent to \(c\).
+Let \(F_N\) be the graph on \(a,b\) and all sides with the following
+edges, for each marked edge \((s,t)\): the edge \((s,t)\), and, on each
+side, the edges from \(c\) to the side, from \(s\) to
+\(w_1,\ldots,w_7\), and along the path \(t,w_1,\ldots,w_7\). All of
+them are edges of the expansion.
+The four disjoint edges \((w_{2j},w_{2j+1})\), \(0\le j\le3\), have all
+ends adjacent to \(s\), so by \cref{lem:nesting} every order contains a
+two-rainbow within each side.
+
+\begin{lemma}\label{lem:marked-edge}
+For some \(N\), every vertex order of \(F_N\) of height at most three
+puts both ends of a marked edge strictly between \(a\) and \(b\).
+\end{lemma}
+\begin{proof}
+After a Ramsey reduction, a misplaced marked edge gives a chain of four
+positive classes.
+
+By \cref{sec:fan-placement}, the vertices named are distinct, so
+\(F_N\) is the union of \(N\) copies of \(F_1\) pairwise intersecting
+exactly in \(\{a,b\}\). Up to isomorphism, \(F_1\) is a fixed graph on
+18 vertices, and \(F_1-\{a,b\}\) is connected, as \(s\) is adjacent to
+all its other vertices.
+For \(N\) large, \cref{lem:chain-bound} with \(k=3\) gives a copy whose
+class heights along every chain sum to at most three. By reflection,
+\(a<b\). Name the ends of the marked edge of the copy \(s<t\); the
+facts used below are symmetric in them. Write \(A,B,S,T\)
+for the groups of \(a,b,s,t\), and \(X,Y\) for those of the vertices
+\(w_1\) on the sides of \(a\) and \(b\). The classes
+\(AS,AT,BS,BT,ST,AX,XS,XT,BY,YS,YT\) are positive. The shared groups
+\(A=\{a\}\) and \(B=\{b\}\) differ from \(S,T,X,Y\). Suppose \(s\)
+or \(t\) lies outside \((a,b)\). After reflection, \(S<A<B<T\),
+\(A<S<B<T\) or \(A<B<S\le T\).
+
+Let \(S<T\). Then \(X\) and \(Y\) lie after \(T\). Indeed, let
+\(Z\in\{X,Y\}\) with \(Z\le T\); the classes \(ZS\) and \(ZT\) are
+positive. If \(Z\ne S,T\), then \(ZT,AT,BT,ST\) have distinct left
+groups, so, ordered by them, they form a chain of four classes. If
+\(Z=T\), the chain of \(AT,BT,ST\), ordered by their left groups,
+extends by \(TT\). If \(Z=S\), the three cases give \(ST>SB>SA>SS\),
+\(AT>ST>SB>SS\) and \(AT>BT>ST>SS\). So in the first two cases,
+\(SX>ST>AT>BT\) and \(AX>SX>ST>BT\) are chains of four classes.
+
+Let \(A<B<S\le T\). Groups \(J,K>T\) with \(AJ,SJ,BK,SK\) positive give
+\(AJ>BK>SK>ST\) if \(K\le J\), and \(BK>SK>SJ>ST\) if \(J<K\). If \(S<T\),
+take \(J=X\) and \(K=Y\).
+
+If \(S=T=U\), the chain \(AU>BU>UU\) makes \(UU\) unit, so no side lies in
+\(U\), as it contains a two-rainbow. A private group \(G<U\) joined to
+\(U\) would extend \(AU>BU>UU\). So each side has a vertex outside
+\(U\). It is adjacent to \(s\) and to its \(c\), so its group, joined to
+\(U\) and to \(A\) or \(B\), lies after \(U\) and gives \(J\) or \(K\).
+\end{proof}
+
+\begin{lemma}\label{lem:isolation}
+Let \(U\) be a group with \(h(UU)=3\). Then every \(c\in U\) has only
+finitely many neighbours outside \(U\) that have a second neighbour in
+\(U\).
+\end{lemma}
+\begin{proof}
+By \cref{lem:nine}, the neighbours of \(c\) lie in finitely many
+groups. Let \(V\ne U\) be one of them. Then \(UV\) is positive, and the
+chain \(UV>UU\) makes it unit. By the median rule, all but at most two
+neighbours of \(c\) in \(V\) are frozen at \(c\), so they have no second
+neighbour in \(U\).
+\end{proof}
+
+\begin{lemma}\label{lem:no-internal-three}
+No internal class has height three.
+\end{lemma}
+\begin{proof}
+Suppose \(h(UU)=3\). We build \(F_N\) inside \(U\) on the innermost
+edge of a three-rainbow and apply \cref{lem:marked-edge} once to get a
+four-rainbow.
+
+Let \((a,b)\) be the innermost edge of a three-rainbow in \(UU\). Let
+\(E\) be the set of vertices outside \(U\) adjacent to \(a\) or \(b\)
+and to a second vertex of \(U\). By \cref{lem:isolation}, \(E\) is
+finite. Build \(F_{N+|E|}\) on a fan of \((a,b)\), with \(N\) from
+\cref{lem:marked-edge}. Copies of distinct marked pairs are disjoint,
+as distinct side faces of a fan have disjoint descendants, so at most
+\(|E|\) meet \(E\). In the others, \(s,t\) are
+adjacent to \(a\) and \(b\), and each \(w_j\) to its \(c\) and to \(s\).
+So, in the order \(s,t,w_1,\ldots,w_7\), these vertices lie in \(U\), as they avoid
+\(E\). Thus \(N\) of these copies and \(a,b\) form a copy of
+\(F_N\) in \(U\) of height at most three.
+\Cref{lem:marked-edge} gives a marked edge \((s,t)\) strictly inside
+\((a,b)\). With the three-rainbow, it forms a four-rainbow in \(UU\),
+a contradiction.
+\end{proof}
+
+\subsubsection{Height Two}
+
+\begin{lemma}\label{lem:rich}
+Let \(A\) be a group, let \((c,c')\supset(a,b)\) be \(AA\)-edges, and
+take a fan of \((a,b)\). Then some group \(B\ne A\) contains infinitely
+many heads, and
+\(h(AB)=2\). Every \(B\)-head with two other \(B\)-heads on each side
+has \(a,b\) as its only neighbours in \(A\).
+\end{lemma}
+\begin{proof}
+A three-rainbow in \(AA\) arises unless almost all paired fan edges
+leave \(A\).
+
+The two edges give \(h(AA)\ge2\), so \(h(AA)=2\) by
+\cref{lem:expansion-chain-bound,lem:no-internal-three}. Let \(c<a<b<c'\). Two heads \(v<v'\) between \(c\) and \(a\) would give
+\((c,c')\supset(v,b)\supset(v',a)\). So at most one head lies there, and
+likewise between \(b\) and \(c'\). Suppose infinitely many paired fan
+edges \((s,t)\), with \(s<t\), lie in \(A\). Discarding at most four
+that contain such a head or one of \(c,c'\), by
+pigeonhole and \cref{lem:selection}, three of the others satisfy \(s_1<s_2<s_3\) and
+\(t_1<t_2<t_3\), and each end lies in a fixed one of the intervals
+before \(c\), between \(a\) and \(b\), after \(c'\). Up to reflection:
+\begin{itemize}
+\item \(s<c\) and \(c'<t\): \((s_1,t_1)\supset(c,c')\supset(a,b)\).
+\item \(a<s<t<b\): \((c,c')\supset(a,b)\supset(s_1,t_1)\).
+\item \(s<t<c\): \((s_1,b)\supset(s_2,a)\supset(s_3,t_3)\).
+\item \(s<c\) and \(a<t<b\): \((s_1,b)\supset(s_2,t_2)\supset(a,t_1)\).
+\end{itemize}
+Each contradicts \(h(AA)=2\). So infinitely many heads lie outside
+\(A\), and by \cref{lem:nine} infinitely many lie in one group
+\(B\ne A\). By \cref{lem:escape}(ii), \(h(AB)\ge2\), and \(AB>AA\) gives
+\(h(AB)\le2\).
+
+Reflect so that \(B<A\), with \(a<b\), and let \(y\) have \(B\)-heads
+\(y_1<y_2<y<y_3<y_4\). A neighbour \(a'\in A\setminus\{a,b\}\) of \(y\)
+gives a three-rainbow in \(AB\): \((y_1,b)\supset(y_2,a)\supset(y,a')\)
+if \(a'<a\), \((y_1,b)\supset(y,a')\supset(y_3,a)\) if \(a<a'<b\), and
+\((y,a')\supset(y_3,b)\supset(y_4,a)\) if \(b<a'\).
+\end{proof}
+
+\begin{lemma}\label{lem:no-internal-two}
+No internal class has height two.
+\end{lemma}
+\begin{proof}
+We find \(y\) in a second group \(S\), with \(h(SS)=2\), and an
+\(SS\)-edge \(e\) strictly inside six edges at \(y\) whose fans stay in
+\(S\) and give a three-rainbow.
+
+Suppose \(h(PP)=2\), with \(PP\)-edges \((c,c')\supset(x,b)\).
+\Cref{lem:rich}, applied to a fan of \((x,b)\), gives a
+group \(S\) with \(h(PS)=2\) and infinitely many heads. One of them,
+\(y=h_k\), has two other \(S\)-heads on each side, so its only
+neighbours in \(P\) are \(x,b\). Reflect so that \(P<S\). Let
+\(g_1,g_2,\ldots\) be the fan of \((x,y)\) in the face \(xyh_{k+1}\).
+Its heads, and the heads of all descendants of this face, are stacked
+after \(x\) and \(b\), so as neighbours of \(y\) they avoid \(P\). A head in a group \(G\ne P,S\) would
+give \(GS>PS>PP\) if \(G<P\), \(PS>PG>PP\) if \(P<G<S\), and \(PG>PS>PP\)
+if \(S<G\). So all \(g_j\) lie in \(S\). By \cref{lem:fanedges}(a) at \(y\),
+\(h(SS)\ge2\), and \(PS>SS\) gives \(h(SS)=2\). A group \(Q\ne P\) with
+\(Q<S\) and \(QS\) positive would give \(QS>PS>SS\) or \(PS>QS>SS\).
+
+\emph{An edge inside six edges at \(y\).} For \(i\ge1\), let
+\(p_i<q_i\) be \(g_{3i-2},g_{3i-1}\) in some order, and let \(m_i\) be the head of the side face \(yp_iq_i\). Each of \(p_i,q_i\) also lies on
+its own side face, \(yg_{3i-3}g_{3i-2}\) or \(yg_{3i-1}g_{3i}\), where
+\(g_0=h_{k+1}\). These side faces and the faces
+\(p_iq_im_i\) have pairwise disjoint descendants. By
+pigeonhole and \cref{lem:selection}, we may assume the positions of
+\(p_i,q_i,m_i\) relative to \(y\) and the group of \(m_i\) do not depend
+on \(i\). We use eight triples, indexed so that \(p_1<\cdots<p_8\)
+and \(q_1<\cdots<q_8\).
+
+If \(p_i<q_i<y\), then \(e=(p_7,q_7)\) lies strictly inside
+\((p_j,y)\) for \(j\le6\). The case \(y<p_i<q_i\) is symmetric. Otherwise
+\(p_i<y<q_i\). As a neighbour of \(y\) other than \(x,b\), \(m_i\) lies in \(S\) or, by
+the above, in a group \(T'>S\). In
+the latter case \((p_3,m_3)\supset(y,m_2)\supset(q_1,m_1)\) after
+reindexing by \(m\), contrary to \(h(ST')\le2\) from \(ST'>SS\). So
+\(m_i\in S\). Within-group reversal, with \(p_i,q_i\) swapped and
+re-indexed, lets us assume \(m_i<y\). If
+\(m_l<p_j\) for some \(2\le j<l\), then
+\((m_l,q_l)\supset(p_j,q_j)\supset(y,q_1)\) is a three-rainbow in \(SS\).
+Otherwise \(p_j<m_8\) for \(2\le j\le7\), so \(e=(p_8,m_8)\) lies strictly
+inside the six edges \((p_j,y)\).
+
+In each case, \(e\) lies strictly inside \((y,r_j)\) for six heads
+\(r_1,\ldots,r_6\), and on the face \(p_iq_im_i\) of its triple.
+
+\emph{Six fans stay in \(S\).} \Cref{lem:rich}, applied to
+\((y,r_1)\supset e\) and a fan of \(e\) in \(p_iq_im_i\), gives a group
+\(T\ne S\) with \(h(ST)=2\) and infinitely many common neighbours of the
+ends of \(e\). So, by \cref{lem:two-spoke}, no vertex of \(T\) has two
+\(S\)-neighbours with both ends of \(e\) strictly between them. Hence
+\(T\ne P\), as \(x\) has the \(S\)-neighbours \(y,r_1\). With \(Q<S\)
+excluded above, \(S<T\), and only \(P\) and \(T\) are joined to \(S\), as a group \(Q>S\) other than \(T\)
+with \(QS\) positive would give \(ST>SQ>SS\) or \(SQ>ST>SS\).
+
+For each \(j\), the heads of the fan of \((y,r_j)\) in its side face
+are neighbours of \(y\) other than \(x,b\), so not in \(P\), and have the
+\(S\)-neighbours \(y,r_j\) around \(e\), so not in \(T\). So they lie in \(S\), and by
+\cref{lem:nesting}, \(r_j\) and eight of them contain a two-rainbow. The six two-rainbows are disjoint, avoid \(y\)
+and have all ends adjacent to \(y\), so \cref{lem:nesting} gives a
+three-rainbow in \(SS\), a contradiction.
+\end{proof}
+
+\begin{lemma}\label{lem:internal}
+Every internal class of the ordered expansion has height at most one.
+\end{lemma}
+\begin{proof}
+Combine \cref{lem:expansion-chain-bound,lem:no-internal-three,lem:no-internal-two}.
+\end{proof}
+
+\section{Case Analysis}\label{sec:heavy}
+
+We show that every maximal class has height one (\cref{lem:heavy}),
+and that no maximal class has height one (\cref{lem:unit}).
+
+\subsection{Tools}
+
+\begin{lemma}\label{lem:O}
+Let \(A<M<B\) be groups with \(h(AM),h(MB)\le1\), and let
+\((a_1,b_1)\supset(a_2,b_2)\) be \(AB\)-edges. Then there are no
+distinct \(m_1,m_2\in M\) such that \(m_i\) is adjacent to \(a_i\) and
+\(b_i\) for \(i=1,2\).
+\end{lemma}
+\begin{proof}
+Suppose there are. Then \(a_1<a_2\) and \(b_2<b_1\). The disjoint
+\(AM\)-edges \((a_1,m_1),(a_2,m_2)\) are not nested, so \(m_1<m_2\),
+and the disjoint \(MB\)-edges \((m_1,b_1),(m_2,b_2)\) are not nested, so
+\(m_2<m_1\).
+\end{proof}
+
+\begin{lemma}\label{lem:Sprime}
+Let \(P\ne C\) be groups with \(h(CC)\le1\), and let \(c\in C\). For
+\(i=1,\ldots,4\), let \(p_i\in P\) and \(t_i,w_i\in C\) be twelve
+distinct vertices other than \(c\), such that \(c\) is adjacent to
+\(p_i,t_i\), \(p_i\) is adjacent to \(t_i\), and \(w_i\) is adjacent
+to \(p_i,t_i\). Suppose that
+\(p_1<\ldots<p_4\), that \(t_1<\ldots<t_4\), and that all \(t_i\) lie on
+one side of \(c\). Then \(PC\) contains a three-rainbow. More
+precisely, let \(P<C\).
+\begin{enumerate}
+\item[(i)] If \(t_i<c\), then \(w_k<t_j\) for \(1\le j<k\le3\), and
+   \((p_1,c)\supset(p_2,t_2)\supset(p_3,w_3)\).
+\item[(ii)] If \(c<t_i\), then \(t_l<w_k\) for \(2\le k<l\le4\), and
+   \((p_2,w_2)\supset(p_3,t_3)\supset(p_4,c)\).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Reflection and the renumbering \(i\mapsto5-i\) reduce \(P>C\) to
+\(P<C\). Within-group reversal keeps nesting within each class, reversing it in \(PC\), and with this renumbering turns (ii) into (i). So let \(t_i<c\). The edges \((t_i,c)\)
+and \((t_i,w_i)\) lie in \(CC\). Suppose \(t_j<w_k\) for some
+\(1\le j<k\le3\). If \(w_k<c\), then \((t_j,c)\supset(t_k,w_k)\), since
+\(t_j<t_k<c\). If \(c<w_k\), then \((t_k,w_k)\supset(t_4,c)\). Both
+contradict \(h(CC)\le1\). So \(w_k<t_j\), and the three edges are
+nested since \(p_1<p_2<p_3\) and \(c>t_2>w_3\).
+\end{proof}
+
+Fix a fan of an \(AB\)-edge \((a,b)\) with \(a\in A\), \(b\in B\). A
+\df{square triple} \((s,t,w)\) consists of the heads
+\(s\in A\) and \(t\in B\) of a paired fan edge, and the head \(w\) of
+the side face \(ast\). So \(w\) is adjacent to \(s\) and to the ends of
+the \(AB\)-edge \((a,t)\). By
+\cref{sec:fan-placement}, \(a,b\) and the vertices of all square triples
+are distinct.
+
+\begin{lemma}\label{lem:S}
+Let \(A<B\) with \(h(BB)\le1\), and let \(\mathcal T\) be an infinite
+set of square triples of a fan of an \(AB\)-edge \((a,b)\), all with
+\(w\in B\). Then \(AB\) contains a four-rainbow, or a three-rainbow
+whose outermost or innermost edge is \((a,b)\).
+\end{lemma}
+\begin{proof}
+By pigeonhole and \cref{lem:selection} for \((s,t)\) and then
+\((s,w)\), an infinite subset of \(\mathcal T\)
+has all \(s\) on one side of \(a\), all \(t\) on one side of \(b\), and
+\(t\) and \(w\) increasing with \(s\). Number four of its triples by
+increasing \(s\). Within-group reversal swaps inner and outer edges,
+as the conclusion allows, so with \(i\mapsto5-i\) assume
+\(t_i<b\). We apply
+\cref{lem:Sprime}(i) with \(C=B\), \(c=b\), \(p_i=s_i\).
+\begin{itemize}
+\item If \(a<s_i\), then \((a,b)\supset(s_1,t_1)\supset(s_2,w_2)\),
+   since \(w_2<t_1\).
+\item If \(s_i<a\), then
+   \((s_1,b)\supset(s_2,t_2)\supset(s_3,w_3)\supset(a,w_1)\), since
+   \(s_3<a\) and \(w_1<w_3\). \qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{Heights Four to Two}
+
+\begin{lemma}\label{lem:boundary-pairs}
+Let \(AB\) be maximal with \(A<B\), and let \((a,b)\) be an
+\(AB\)-edge. If infinitely many paired fan edges of a fan of \((a,b)\)
+join \(A\) to \(B\), then \(h(AB)=3\), and \((a,b)\) is the outermost
+or innermost edge of a three-rainbow in \(AB\).
+\end{lemma}
+\begin{proof}
+These paired fan edges give square triples, and we show that
+infinitely many of them have \(w\in B\). Then \cref{lem:S} applies.
+
+Let \((s,t,w)\) be one of these square triples. By
+maximality for the \(AB\)-edge \((a,t)\), the vertex \(w\) lies in
+\(A\), in \(B\) or in an intermediate group. Four triples with
+\(w\in A\) would give disjoint \(AA\)-edges \((s,w)\) that avoid \(a\)
+and have all ends adjacent to \(a\), so \(h(AA)\ge2\) by
+\cref{lem:nesting}, contrary to \cref{lem:internal}. By
+\cref{lem:fanedges}(b) at \(a\), \(h(AB)\ge2\). As \((a,s)\) is an
+\(AA\)-edge, \(AB>AA\) gives \(h(AB)\le3\).
+
+Suppose three triples have \(w\) in one intermediate group \(M\),
+numbered so that \(t_1<t_2<t_3\). As \((b,t)\) is a \(BB\)-edge, the
+chains \(AB>AM>AA\) and \(AB>MB>BB\) give \(h(AM)=h(MB)=1\). If
+\(a<s_2\), then \((a,t_3)\supset(s_2,t_2)\), and the distinct
+\(w_3,w_2\in M\) are common neighbours of the ends of the outer and the
+inner edge. If \(s_2<a\), then \((s_2,t_2)\supset(a,t_1)\), with the
+common neighbours \(w_2,w_1\). Both contradict \cref{lem:O}. So each
+intermediate group contains at most two vertices \(w\). As \(AB\) has
+at most three intermediate groups by \eqref{eq:count}, infinitely many
+triples have \(w\in B\). As
+\(h(AB)\le3\), \cref{lem:S} gives a three-rainbow in \(AB\) whose
+outermost or innermost edge is \((a,b)\), and so \(h(AB)=3\).
+\end{proof}
+
+\begin{lemma}\label{lem:heavy}
+Every maximal class has height one.
+\end{lemma}
+\begin{proof}
+We fix a fan of an edge of a maximal class \(AB\), and a class
+containing infinitely many of its paired fan edges. Each choice of this
+class bounds \(h(AB)\). Height three then makes every \(AB\)-edge the
+outermost or innermost edge of a three-rainbow, and height two
+contradicts \cref{lem:O}.
+
+Let \(AB\) be maximal with \(A<B\), and fix a fan of an \(AB\)-edge
+\((a,b)\). By maximality, its heads lie in \(A\), in \(B\) or in one of
+at most three intermediate groups, so infinitely many paired fan edges
+lie in one class \(C\) of these groups. By \cref{lem:fanedges}(a) at
+\(a\) and \(b\) and \cref{lem:internal}, \(C\ne AA,BB\). Up to
+reflection, there are four cases.
+\begin{itemize}
+\item If \(C=AB\), then \(h(AB)=3\) by \cref{lem:boundary-pairs}.
+\item If \(C=AM\) for an intermediate group \(M\), then
+   \(h(AM)\ge2\) by \cref{lem:fanedges}(b) at \(a\). The \(A\)-ends of
+   these edges are adjacent to \(a\), so \(AB>AM>AA\) gives
+   \(h(AB)\le1\).
+\item If \(C=MM\) for an intermediate group \(M\), then
+   \(AB>AM>MM\) gives \(h(AB)\le2\).
+\item If \(C=XY\) for intermediate groups \(X<Y\), then
+   \(AB>AY>AX\) gives \(h(AB)\le2\).
+\end{itemize}
+So \(h(AB)\le3\).
+
+Suppose \(h(AB)=3\). Then \(C=AB\) for every fan of every \(AB\)-edge,
+so every \(AB\)-edge is the outermost or innermost edge of a
+three-rainbow in \(AB\). For the middle edge \(e_2\) of a three-rainbow
+\(e_1\supset e_2\supset e_3\), a three-rainbow
+\(f_1\supset f_2\supset f_3\) with \(e_2\in\{f_1,f_3\}\) gives the
+four-rainbow \(e_1\supset e_2\supset f_2\supset f_3\) or
+\(f_1\supset f_2\supset e_2\supset e_3\), a contradiction.
+
+Suppose \(h(AB)=2\). Then \(C\) is \(MM\) or \(XY\) in every fan. We
+find an intermediate group \(M\) with \(h(AM)=h(MB)=1\) that contains
+infinitely many common neighbours of the ends of every \(AB\)-edge.
+Then two nested \(AB\)-edges, with distinct common neighbours of their
+ends in \(M\), contradict \cref{lem:O}.
+
+By \eqref{eq:count}, \(AB\) has at most two intermediate groups, and at
+least one, as \(C\) joins intermediate groups. If there are two,
+\(X<Y\), then the chains \(AB>AY>AX\) and \(AB>XB>YB\) make the four
+spokes unit. Appending \(XX\) to the first chain and \(YY\) to the
+second shows that \(X\) and \(Y\) are independent. So \(C=XY\) in
+every fan, and we set \(M=X\). If \(M\) is the only intermediate group,
+then \(C=MM\) in every fan, and the chains \(AB>AM>MM\) and
+\(AB>MB>MM\) make \(AM\) and \(MB\) unit. In both cases, every fan of
+every \(AB\)-edge has infinitely many heads in \(M\).
+\end{proof}
+
+\subsection{Height One}\label{sec:height-one}
+
+Let \(AB\) be a maximal unit class with \(A<B\). By
+\cref{lem:expansion-chain-bound}, no chain has five positive classes,
+and in a chain of four positive classes, all classes are unit and the
+first one is maximal. We use this freely. By \eqref{eq:count}, \(AB\)
+has at most three intermediate groups.
+
+\begin{lemma}\label{lem:middle-independent}
+Let \(A<M<B\) be groups with \(AB,AM,MB\) positive. If \(M\) contains
+an edge, then every group \(T\ne M\) with \(h(TM)\ge2\) is \(A\) or
+\(B\). In particular, if \(AM\) and \(MB\) are unit, then \(M\) is
+independent.
+\end{lemma}
+\begin{proof}
+Let \(M\) contain an edge. By \cref{lem:internal,lem:escape}, some
+group \(T\ne M\) has \(h(TM)\ge2\). Consider any such \(T\). If
+\(A<T<M\), then \(AB>AM>TM>MM\) has height sum at least five. If
+\(T<A\), then \(TM>AM>MM\) has height sum four, so \(TM\) is maximal, of height at least
+two, contrary to \cref{lem:heavy}.
+Reflection excludes \(M<T<B\) and \(B<T\). So \(T\in\{A,B\}\), and one
+of \(AM,MB\) has height at least two.
+\end{proof}
+
+\begin{claim}\label{cl:P1}
+Let \(A<M<B\) be groups with \(AB,AM,MB\) positive, and let
+\(a\in A\), \(b\in B\). Then no \(MM\)-edge
+has both ends strictly between two \(M\)-neighbours of \(a\), and also
+strictly between two \(M\)-neighbours of \(b\). Hence no three pairwise
+disjoint \(MM\)-edges have all ends adjacent to \(a\) and to \(b\).
+\end{claim}
+\begin{proof}
+By \cref{lem:internal}, \(h(MM)\le1\). Let \((m,m')\) be an edge as in
+the first statement. The chains \(AB>AM>MM\) and \(AB>MB>MM\) give
+\(h(AM),h(MB)\le2\). By \cref{lem:middle-independent,lem:escape}, every
+group \(T\notin\{A,M,B\}\) has \(h(TM)\le1\) and so contains at most
+one common neighbour of \(m,m'\). By \cref{lem:two-spoke}, \(A\) and
+\(B\) each contain at most three. But by \cref{lem:escape}, some group
+\(T\ne M\) contains infinitely many heads of a fan of \((m,m')\), all
+common neighbours of \(m,m'\).
+
+For the second statement, the three edges are not nested. Ordered by
+their left ends, the middle one has both ends strictly between the left
+end of the first and the right end of the third, which are
+\(M\)-neighbours of \(a\) and of \(b\).
+\end{proof}
+
+\begin{lemma}\label{lem:unit-one}
+No maximal unit class has exactly one intermediate group.
+\end{lemma}
+\begin{proof}
+After reflection, infinitely many paired fan edges join \(A\) to the
+intermediate group \(M\). Their side faces at \(b\) give \(MM\)-edges,
+three of which lie one after another in the order, contrary to
+\cref{cl:P1}.
+
+Let \(M\) be the only intermediate group of \(AB\), and fix a fan of an
+\(AB\)-edge \((a,b)\), whose heads lie in \(A\cup M\cup B\) by
+maximality. By \cref{lem:fanedges,lem:internal,cl:P1}, only finitely
+many paired fan edges lie in \(A\), in \(B\) or in \(M\), or join \(A\)
+to \(B\). So, after reflection, infinitely many join some \(x\in A\) to
+some \(y\in M\). By \cref{lem:fanedges} at \(a\), \(h(AM)\ge2\), and as
+\((a,x)\) is an \(AA\)-edge, \(AB>AM>AA\) gives \(h(AM)=2\). For each of
+them, let \(z\) be the head of the side face \(bxy\), and \(v\) the
+head of its successor face \(xyz\). So \(z,v\) are adjacent to \(x,y\),
+and \(z\) to \(b\). As \(AB\) is unit, the median rule for the vertices
+\(x\), all adjacent to \(b\), makes all but at most two of them frozen
+at \(b\). We discard the others, so \(z,v\notin B\). By pigeonhole,
+within-group reversal and \cref{lem:selection}, infinitely many have
+\(x<a\), with \(x\) and \(y\) increasing together. If infinitely many
+had \(z\in A\), or \(v\in A\), then \cref{lem:Sprime} with \(C=A\),
+\(c=a\), \(P=M\), applied to four triples \((y,x,z)\) or \((y,x,v)\),
+would give a three-rainbow in \(AM\). We discard these as well. Then
+\(z\in M\) by maximality for the \(AB\)-edge \((x,b)\). Each
+vertex \(v\) is adjacent to a vertex of \(A\), so by \cref{lem:nine}
+for \(A\), infinitely many vertices \(v\) lie in one group \(G\).
+
+The \df{span} of a set of vertices consists of the vertices from its
+first to its last one. It suffices to find three of the \(MM\)-edges
+\((y,z)\) with pairwise disjoint spans. Indeed, the middle one of them
+then has both ends strictly between the ends \(y\) of the other two,
+which are \(M\)-neighbours of \(a\) and of \(b\), contrary to
+\cref{cl:P1}.
+
+Suppose \(G=M\). Then the triangles \(yzv\) lie in \(M\), and by
+\cref{sec:fan-placement} they are pairwise disjoint. Take five of them, numbered by their first vertices
+\(f_1<\cdots<f_5\), and let \(l_i\) and \(e_i\) be the last and the
+middle vertex of the \(i\)-th triangle. The edges \((f_i,l_i)\) are not
+nested, as \(h(MM)\le1\), so \(l_1<\cdots<l_5\). Let \(i\le3\). If
+\(f_{i+2}<e_{i+1}\), then \((f_{i+2},l_{i+2})\supset(e_{i+1},l_{i+1})\).
+Otherwise \(e_{i+1}<f_{i+2}\), and if also \(f_{i+2}<l_i\), then
+\((f_i,l_i)\supset(f_{i+1},e_{i+1})\). Both contradict \(h(MM)\le1\), so
+\(l_i<f_{i+2}\). Hence the triangles numbered \(1,3,5\), and so their
+edges \((y,z)\), have pairwise disjoint spans.
+
+Suppose \(G\ne M\). Then \(G\notin\{A,M,B\}\), and \(AA\), \(AG\),
+\(GM\) are positive by the edges \((a,x)\), \((x,v)\), \((v,y)\). If
+\(A<G<M\) or \(M<G<B\), then \(AB>AM>AG>AA\) or \(AB>AG>AM>AA\) has
+height sum at least five, as \(h(AM)=2\). If \(B<G\), then \(AG>AB\),
+contrary to maximality. So \(G<A\), and \(GM>AM>AA\) gives
+\(h(GM)\le1\). Consider two of the vertices \(v\), say \(v<v'\), with
+the vertices \(y,z\) and \(y',z'\) of their triples. The edges from
+\(v\) to \(y,z\) and from \(v'\) to \(y',z'\) lie in \(GM\), and no two
+of them are nested. So \(y,z\) both precede \(y',z'\). Hence the edges
+\((y,z)\) of these triples have pairwise disjoint spans.
+\end{proof}
+
+\subsection{Fan Edges Between Intermediate Groups}\label{sec:unit-spokes}
+
+\begin{lemma}\label{lem:R}
+Let \((d,e)\) be an edge of a maximal class \(DE\). In every fan of
+\((d,e)\), infinitely many paired fan edges join the same two distinct
+intermediate groups of \(DE\).
+\end{lemma}
+\begin{proof}
+We exclude every other class formed by the groups that contain heads.
+
+Let \(D<E\). By maximality, the heads lie in \(D\), in \(E\) or in one
+of at most three intermediate groups, so infinitely many paired fan
+edges lie in one class \(C\) of these groups. By \cref{lem:fanedges}
+at \(d\) and \(e\) and \cref{lem:internal,lem:heavy}, \(C\) is not
+\(DD\), \(EE\) or \(DE\), and by \cref{cl:P1}, it is not \(MM\) for an
+intermediate group \(M\). Suppose \(C=DM\) for an intermediate group
+\(M\). Then \(h(DM)\ge2\) by \cref{lem:fanedges} at \(d\), so the chain
+\(DE>DM>DD\), with a \(DD\)-edge at \(d\), has height sum four. A
+second intermediate group \(G\) would give a positive class \(DG\) that
+extends this chain. So \(M\) is the only intermediate group, contrary
+to \cref{lem:unit-one}. Reflection excludes \(C=ME\).
+\end{proof}
+
+\begin{lemma}\label{lem:spokes}
+Let \(AB\) be a maximal class with \(A<B\). Then \(AB\) has two or
+three intermediate groups, and they are independent. For any two
+intermediate groups \(X\ne Y\), one of \(AX,AY\) is unit, and if \(AA\)
+is positive, then every spoke \(AM\) is unit. The same holds at \(B\).
+\end{lemma}
+\begin{proof}
+The claims on spokes follow from chains starting with \(AB\), and
+independence from \cref{lem:middle-independent}.
+
+By \cref{lem:heavy}, \(h(AB)=1\). By \cref{lem:R}, \(AB\) has at least
+two intermediate groups, and by \eqref{eq:count} at most three. For
+intermediate groups \(X<Y\), the chain \(AB>AY>AX\) gives
+\(h(AX)+h(AY)\le3\). If \(AA\) is positive, then \(AB>AY>AX>AA\) makes
+\(AX\) and \(AY\) unit, and every spoke \(AM\) lies in such a chain, as
+there are two intermediate groups. Reflection gives the claims at
+\(B\).
+
+If there are three intermediate groups \(M_1<M_2<M_3\), then the
+chains \(AB>AM_3>AM_2>AM_1\) and \(AB>M_1B>M_2B>M_3B\) make all spokes
+unit, and \cref{lem:middle-independent} shows that the three groups
+are independent. Let \(X<Y\) be the only two. By \cref{lem:R}, \(XY\)
+is positive. If \(XX\) is positive, then \(AB>AY>AX>XX\) and
+\(AB>XB>XY>XX\) make \(AX\) and \(XB\) unit, contrary to
+\cref{lem:middle-independent}. Likewise, \(AB>AY>XY>YY\) and
+\(AB>XB>YB>YY\) show that \(Y\) is independent.
+\end{proof}
+
+\begin{claim}\label{cl:two-groups}
+Let \((d,e)\) be an edge of a maximal class \(DE\) with \(D<E\).
+If \(D<G<H\le E\) and \(GE,HE\) are positive, then at least one of \(G,H\)
+lies in \((D,E)\) and contains infinitely many common neighbours of
+\(d,e\). The reflected statement holds as well.
+\end{claim}
+\begin{proof}
+The positive classes \(KE\) with \(D<K\le E\) form a chain of at most
+three classes below \(DE\). By \cref{lem:R}, two of them come from
+intermediate groups containing infinitely many common neighbours of
+\(d,e\). At least one of these two classes is \(GE\) or \(HE\).
+\end{proof}
+
+\begin{lemma}\label{lem:outside-three-neighbours}
+Let \((x,y)\) be an edge with \(x\in X\), \(y\in Y\) and \(X<Y\).
+If a group \(R\) outside \([X,Y]\) contains three common neighbours
+of \(x,y\), then \(R\) is independent.
+\end{lemma}
+\begin{proof}
+By reflection, let \(X<Y<R\). Suppose \(RR\) is positive and let \(r\)
+be the middle of the three common neighbours. We show that \(r\) is
+frozen at \(x\) and \(y\). This forces a tail of a fan of \((x,r)\)
+into \(R\), giving \(h(RR)\ge2\).
+
+If \(XR\) is maximal, then \(Y\) is intermediate for \(XR\) by the
+triangle \(xyr\). As \(RR\) is positive, \(YR\) is unit by
+\cref{lem:spokes} at the group \(R\), and \(r\) is frozen at \(y\) by \cref{lem:sandwich}.
+But then \(YR,RR\) contradict \cref{cl:two-groups} for \((x,r)\), as
+\(y\) is the only neighbour of \(r\) in \(Y\). Thus \(XR\) is not
+maximal, and a positive class \(C>XR\) gives the chain
+\(C>XR>YR>RR\) of four positive classes. So \(XR\) and \(YR\) are
+unit, and \cref{lem:sandwich} makes \(r\) frozen at \(x\) and \(y\).
+
+Let \(s\in S\) be a fresh head of a fan of \((x,r)\). As \(r\) is
+frozen at \(x,y\), we have \(S\ne X,Y\). If \(X<S<R\), inserting
+\(SR\) into \(C>XR>YR>RR\) gives five positive classes. If \(S<X\),
+then \(SR>XR>YR>RR\) makes \(SR\) maximal, and again \(YR,RR\)
+contradict \cref{cl:two-groups}, now for \((s,r)\). If \(S>R\), then
+\(XS>XR>YR>RR\) makes \(XS\) maximal. By the triangle \(xrs\),
+\(R\) is intermediate for \(XS\), so it is independent by
+\cref{lem:spokes}. Thus all fresh
+heads lie in \(R\). Four disjoint fan edges in \(R\) give \(h(RR)\ge2\)
+by \cref{lem:fanedges}(a) at \(r\), a contradiction.
+\end{proof}
+
+\begin{lemma}\label{lem:unit}
+No maximal class of the ordered expansion is unit.
+\end{lemma}
+\begin{proof}
+Suppose \(AB\) is maximal with \(A<B\), and fix an \(AB\)-edge
+\((a,b)\). We choose a fan edge \((x,y)\) of \((a,b)\) and then a fan
+edge \((p,q)\) of \((x,y)\). We show that the six vertices lie in
+distinct groups whose order leaves no group for a fresh common
+neighbour of \(p,q\).
+
+\emph{Choosing the two edges.} Fix a fan of \((a,b)\). By \cref{lem:R},
+infinitely many paired fan edges join the same two intermediate groups \(X<Y\).
+By \cref{lem:selection}, we can choose one such edge \((x,y)\), with
+\(x\in X\) and \(y\in Y\), so that each end lies strictly between two
+other ends in its group. By \cref{lem:spokes}, one of \(AX,AY\) and
+one of \(XB,YB\) are unit, so \cref{lem:sandwich} makes one of \(x,y\)
+frozen at \(a\), and one frozen at \(b\).
+
+Take a fan of \((x,y)\) with fresh heads. They are adjacent to \(x\)
+and \(y\), so they avoid \(A,B\) by freezing, and \(X,Y\) by
+independence (\cref{lem:spokes}). By \cref{lem:nine} at \(x\),
+infinitely many paired fan edges lie in one class \(PQ\), with
+\(P\le Q\). If \(P=Q\) outside \([X,Y]\), then \(P\) is independent by
+\cref{lem:outside-three-neighbours}, although it contains a fan edge.
+If \(X<P=Q<Y\), then \(AB>AY>XY>XP>PP\). So \(P<Q\).
+Again choose a paired fan edge \((p,q)\), with \(p\in P\) and \(q\in Q\),
+so that each end lies strictly between two other ends in its group.
+
+\emph{The order of the groups.} We first show \(A<P<Q<B\).
+Suppose otherwise, say \(P<A\) by reflection.
+If \(Q<Y\), inserting \(QY\) into \(PY>AY>XY\) gives a chain of four
+positive classes, as \(Q\ne A,X\). So \(PY\) is maximal and \(AY\) is
+unit. Also \(PX\) is unit, by the chain \(PY>PX>QX>AX\) if \(Q<A\),
+\(PY>PX>AX>QX\) if \(A<Q<X\), and \(PY>PQ>PX>AX\) if \(X<Q<Y\). So
+\cref{lem:sandwich} makes \(y\) frozen at \(a\) and \(p\) frozen at
+\(x\). Then the groups \(A,X\) each contain at most one common
+neighbour of \(p,y\), contrary to \cref{cl:two-groups} for \((p,y)\)
+with \(AY,XY\). If \(Y<Q\), then \(PQ>PY>PX>AX\) makes \(PQ\) maximal
+and \(PX,PY\) unit, so \(p\) is frozen at \(x,y\). Now \(PX,PY\)
+contradict \cref{cl:two-groups} for \((p,q)\) by reflection.
+
+The four groups \(P,Q,X,Y\) lie in \((A,B)\) and are pairwise
+joined, as \(p,q,x,y\) form a clique. Write them as
+\(K_1<K_2<K_3<K_4\). The chain \(AB>K_1K_4>K_1K_3>K_1K_2\)
+admits no insertion. So for \(K_1\le S\le B\), the class \(K_1S\)
+is positive only if \(S\in\{K_2,K_3,K_4\}\). Likewise, for
+\(A\le S\le K_4\), the class \(SK_4\) is positive only if
+\(S\in\{K_1,K_2,K_3\}\). As \(X,Y\) are both joined to \(A,B\),
+neither can be \(K_1\) or \(K_4\). Thus \(P<X<Y<Q\).
+
+\emph{A common neighbour of \(p,q\).} The chains \(AB>PQ>PY>PX\)
+and \(AB>PQ>XQ>YQ\) make \(PX,PY,XQ,YQ\) unit. By
+\cref{lem:sandwich}, \(p,q\) are each frozen at \(x\) and \(y\).
+Let \(s\in S\) be a fresh head of a fan of
+\((p,q)\). Within \([A,B]\), the restrictions at \(K_1=P\) and
+\(K_4=Q\) allow only \(X,Y\) for \(S\), both excluded by freezing.
+If \(S<A\), then \(SQ>PQ>XQ>YQ\) makes \(SQ\) maximal, and
+\(XQ,YQ\) contradict \cref{cl:two-groups} for \((s,q)\).
+If \(S>B\), use \(PS>PQ>PY>PX\) and \((p,s)\) by reflection.
+\end{proof}
+
+\section{Completing the Proof}
+\label{sec:conclusion}
+
+\planarfive*
+
+\begin{proof}
+We find a maximal class in the ordered expansion. Let \((a,b)\) be an
+edge. If \(a\) and \(b\) lie in different groups, their class is a
+positive cross class. Otherwise they lie in one group \(Y\), so \(h(YY)\le1\) by
+\cref{lem:internal}, and by \cref{lem:escape}(i) a fan of \((a,b)\) has
+a head in a group other than \(Y\). This head is adjacent to \(a\), so
+again some cross class is positive. Repeatedly replacing a positive cross
+class \(C\) by a positive class \(D>C\) gives a chain, so by
+\cref{lem:expansion-chain-bound} this stops at a maximal class. By
+\cref{lem:heavy} it has height one, contrary to \cref{lem:unit}. Hence some planar 3-tree has no four-queue layout,
+and its queue number is five by~\cite[Theorem~1]{ABGKP20}.
+\end{proof}
+
+\section{Final Remarks}
+
+\bibliographystyle{abbrv}
+\bibliography{refs}
+
+\end{document}
