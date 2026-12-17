@@ -69,20 +69,6 @@ theorem ChainBound.step (b : P.ChainBound G lt before k) (l : P.Above G before C
   obtain ⟨L,c,e⟩ := b.attain l.2.1
   exact le_csSup (b.bdd C) ⟨D :: L,c.cons l,by simp only [List.map_cons,List.sum_cons] at e ⊢; rw [e]⟩
 
-/-- Lines 673–674. Inserting a positive term strictly increases the sum. -/
-theorem sublist_gain {α : Type} {f : α → ℕ} {L M : List α} (s : L.Sublist M)
-    (p : ∀ x ∈ M, 0 < f x) : (L.map f).sum + M.length ≤ (M.map f).sum + L.length := by
-  induction s with
-  | slnil => simp
-  | cons x _ ih =>
-    obtain ⟨a,b⟩ := List.forall_mem_cons.mp p
-    have := ih b
-    simp only [List.length_cons,List.map_cons,List.sum_cons]
-    omega
-  | cons₂ x _ ih =>
-    have := ih (List.forall_mem_cons.mp p).2
-    simp only [List.length_cons,List.map_cons,List.sum_cons]
-    omega
 end Groups
 
 namespace OrderedExpansion
@@ -104,8 +90,6 @@ theorem bound (A B : E.I) : Bounded (E.block A B) (· < ·) 4 :=
 theorem pos_iff : E.pos A B ↔ 0 < E.h A B := E.groups.positive_iff _ (E.bound A B)
 theorem edge (e : E.graph.Adj x y) (a : E.g x = A) (b : E.g y = B) : E.pos A B :=
   ⟨x,y,e,.inl ⟨a,b⟩⟩
-theorem h_edge (e : E.graph.Adj x y) (a : E.g x = A) (b : E.g y = B) : 0 < E.h A B :=
-  E.pos_iff.mp (E.edge e a b)
 theorem h_comm (A B : E.I) : E.h A B = E.h B A := Groups.h_swap _ _
 
 theorem h_le_w (p : E.pos A B) : E.h A B ≤ E.w A B :=
@@ -135,15 +119,6 @@ theorem nestL (p : E.pos A B) (q : E.pos A C) (l : A ≤ C) (r : C < B) :
 theorem nestR (p : E.pos A B) (q : E.pos C B) (l : A < C) (r : C ≤ B) :
     E.h A B + E.w C B ≤ E.w A B :=
   E.step p q l.le r le_rfl (.inl l)
-
-/-- Lines 673–674. Even insertions in the middle of a full chain are impossible. -/
-theorem noExtension {L M} (full : (List.map (E.groups.h E.graph E.order.lt) L).sum = 4)
-    (ext : E.groups.Extends E.graph E.groupOrder.lt L M) : False := by
-  obtain ⟨_,c,s,l⟩ := ext
-  have b := E.sum_heights c
-  have t := Groups.sublist_gain (f := E.groups.h E.graph E.order.lt) s
-    (fun ⟨_,_⟩ m => E.pos_iff.mp (c.1 _ m))
-  omega
 
 /-- Lines 673–674. A cross class starting a full chain is maximal. -/
 theorem fullMax (p : E.pos A B) (ne : A ≠ B) (full : E.w A B = 4) : E.Max A B := by

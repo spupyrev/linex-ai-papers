@@ -85,17 +85,17 @@ attribute [local instance] order groupOrder
 variable (E : OrderedExpansion) {A : E.I} {a b c d : E.V}
 
 /-- Lines 881–895. Even a tail entirely in A is impossible. -/
-theorem richExit (F : E.forest.Fan a b) (outer : (E.block A A).Adj c d)
-    (nest : Nests (· < ·) c d a b) (ha : E.g a = A) (hb : E.g b = A)
-    (fresh : ∀ i, F.h i ≠ c ∧ F.h i ≠ d) :
+theorem outsideHeads (F : E.forest.Fan a b) (outer : (E.block A A).Adj c d)
+    (nest : Nests (· < ·) c d a b) (ha : E.g a = A) (hb : E.g b = A) :
     {z | z ∈ Set.range F.h ∧ E.g z ≠ A}.Infinite := by
   intro fin
-  obtain ⟨n,o⟩ := F.fresh fin
+  -- A single tail avoids both the exceptional heads and the outer edge.
+  obtain ⟨n,o⟩ := F.fresh ((fin.insert d).insert c)
   let D := F.tail n
   have g (i) : E.g (D.h i) = A := by
     by_contra h
     apply o i
-    exact ⟨⟨_,(F.tail_h n i).symm⟩,h⟩
+    exact .inr (.inr ⟨⟨_,(F.tail_h n i).symm⟩,h⟩)
   have edge (i) : (E.block A A).Adj (D.h (2*i)) (D.h (2*i+1)) :=
     ⟨D.consecutive _,.inl ⟨g _,g _⟩⟩
   obtain ⟨f,p,q,_,mp,mq,l,r,same⟩ := orderedPairs (E.internal A) D.h D.injective
@@ -108,7 +108,8 @@ theorem richExit (F : E.forest.Fan a b) (outer : (E.block A A).Adj c d)
     exact (edge _).symm
   have fa (i) : (E.block A A).Adj (D.h i) a := ⟨(D.common i).1.symm,.inl ⟨g _,ha⟩⟩
   have fb (i) : (E.block A A).Adj (D.h i) b := ⟨(D.common i).2.symm,.inl ⟨g _,hb⟩⟩
-  have fr (i) : D.h i ≠ c ∧ D.h i ≠ d := by unfold D; rw [F.tail_h]; exact fresh _
+  have fr (i) : D.h i ≠ c ∧ D.h i ≠ d :=
+    ⟨fun e => o i (.inl e), fun e => o i (.inr (.inl e))⟩
   exact (by decide : ¬ 3 ≤ 2) (E.of_height (E.internalTwo A)
     (richPairs outer ⟨F.edge,.inl ⟨ha,hb⟩⟩ nest _ _ mp mq e l (fun _ => fa _) (fun _ => fb _)
       (fun _ => fa _) (fun _ => fb _) ⟨(fr _).1,(fr _).2⟩ same))
@@ -172,15 +173,22 @@ theorem onlyEnds (F : E.forest.Fan a b) (ha : E.g a = A) (hb : E.g b = A) (ab : 
   exact Groups.inversion₃ E.consecutive ne hy.2 hz hk.2 hb hl.2 ha
     yz (E.headsAdj F hk).2 (E.headsAdj F hl).1 yk kl ab bz
 
-/-- lem:rich, lines 871–906. The witness is a group with infinitely many
-heads, and the exclusion applies to every central head in that group. -/
+end OrderedExpansion
+
+namespace Shortcuts
+attribute [local instance] OrderedExpansion.order OrderedExpansion.groupOrder
+variable (E : OrderedExpansion) {A : E.I} {a b c d : E.V}
+
+/-- lem:rich, lines 871–906. The nested pair supplies the height bound.
+Use all the heads of the original fan to find the second group. -/
 theorem rich (F : E.forest.Fan a b) (outer : (E.block A A).Adj c d)
-    (nest : Nests (· < ·) c d a b) (ha : E.g a = A) (hb : E.g b = A)
-    (hu : E.h A A = 2) (fresh : ∀ i, F.h i ≠ c ∧ F.h i ≠ d) :
+    (nest : QueueProof.Nests (· < ·) c d a b) (ha : E.g a = A) (hb : E.g b = A) :
     ∃ B, B ≠ A ∧ (F.groupHeads E.groups B).Infinite ∧ E.h A B = 2 ∧
       ∀ y, Central (F.groupHeads E.groups B) y → ∀ z, E.g z = A → E.graph.Adj y z →
         z = a ∨ z = b := by
-  obtain ⟨B,_,s⟩ := infiniteFibre (E.richExit F outer nest ha hb fresh) (E.lemNine A).1 E.g (by
+  have inner : 2 ≤ E.h A A :=
+    (twoBow outer ⟨F.edge,.inl ⟨ha,hb⟩⟩ nest.1 nest.2.1 nest.2.2).le_height (E.bound A A)
+  obtain ⟨B,_,s⟩ := infiniteFibre (E.outsideHeads F outer nest ha hb) (E.lemNine A).1 E.g (by
     rintro _ ⟨⟨i,rfl⟩,_⟩
     exact E.edge (F.common i).1 ha rfl)
   obtain ⟨z,⟨_,ne⟩,e⟩ := s.nonempty
@@ -188,31 +196,8 @@ theorem rich (F : E.forest.Fan a b) (outer : (E.block A A).Adj c d)
   have inf : (F.groupHeads E.groups B).Infinite := s.mono (fun _ h => ⟨h.1.1,h.2⟩)
   have low := E.headsTwo F ha hb n inf
   have eq := E.h_comm A B
-  have := E.crossCap n.symm (E.pos_iff.mpr (by omega)) (E.pos_iff.mpr (by omega))
+  have := E.crossCap n.symm (E.pos_iff.mpr (by omega)) (E.edge F.edge ha hb)
   exact ⟨B,n,inf,by omega,fun _ cy _ => E.onlyEnds F ha hb nest.2.1 n (by omega) cy⟩
-
-end OrderedExpansion
-end Five
-
-namespace Five.Shortcuts
-attribute [local instance] OrderedExpansion.order OrderedExpansion.groupOrder
-variable (E : OrderedExpansion) {A : E.I} {a b c d : E.V}
-
-/-- lem:rich, lines 871–906. A two-rainbow already forces height two
-at this stage. Pass to a tail to remove freshness as a hypothesis. -/
-theorem rich (F : E.forest.Fan a b) (outer : (E.block A A).Adj c d)
-    (nest : QueueProof.Nests (· < ·) c d a b) (ha : E.g a = A) (hb : E.g b = A) :
-    ∃ B, B ≠ A ∧ (F.groupHeads E.groups B).Infinite ∧ E.h A B = 2 ∧
-      ∀ y, Central (F.groupHeads E.groups B) y → ∀ z, E.g z = A → E.graph.Adj y z →
-        z = a ∨ z = b := by
-  have l := (twoBow outer ⟨F.edge,.inl ⟨ha,hb⟩⟩ nest.1 nest.2.1 nest.2.2).le_height (E.bound A A)
-  obtain ⟨n,o⟩ := F.fresh ((Set.finite_singleton d).insert c)
-  obtain ⟨B,ne,h,u,_⟩ := E.rich (F.tail n) outer nest ha hb (le_antisymm (E.internalTwo _) l)
-    (fun i => ⟨fun e => o i (.inl e),fun e => o i (.inr e)⟩)
-  refine ⟨B,ne,h.mono ?_,u,fun _ m _ => E.onlyEnds F ha hb nest.2.1 ne
-    (by rw [E.h_comm,u]) m⟩
-  rintro _ ⟨⟨i,rfl⟩,g⟩
-  exact ⟨⟨_,(F.tail_h n i).symm⟩,g⟩
 
 end Five.Shortcuts
 
@@ -298,7 +283,6 @@ def triangle (n : ℕ) := T.child (G.sideY (3*n+1)) G.j
 def AtPair (n r : ℕ) := r = 3*n ∨ r = 3*n+1
 
 theorem ym (n) : L.Adj y (G.m n) := T.touch (G.sideY_corners (3*n)).1
-theorem later (n) : T.birth y < T.birth (G.m n) := T.older (G.sideY_corners (3*n)).1
 
 theorem m_inj : Function.Injective G.m := by
   intro n k e
@@ -361,21 +345,11 @@ theorem patch_disjoint {i j r s} (p : AtPair i r) (q : AtPair j s) (ne : r ≠ s
   · exact G.side_avoids G.ik _ _ (f ▸ h)
   exact Set.disjoint_left.mp dis h g
 
-theorem patch_triangle (r) (j) :
-    Disjoint (G.patch r) (T.descendants (G.triangle j)) := by
-  have diff : wingIndex r ≠ 3*j+1 := by unfold wingIndex; split <;> omega
-  have dis : Disjoint (T.descendants (G.sideY (wingIndex r)))
-      (T.descendants (G.sideY (3*j+1))) :=
-    G.side_disjoint G.ik G.ik (fun e => diff (congrArg Prod.fst e))
-  rw [Set.disjoint_left]
-  intro z h g
-  have m : z ∈ T.descendants (G.sideY (3*j+1)) := (Below.step .refl G.j).subset g
-  exact h.elim (fun e => G.side_avoids G.ik _ _ (e ▸ m)) (fun a => Set.disjoint_left.mp dis a m)
 end Five.Forest.Fan
 
 /-! ## Choosing eight triples (lem:no-internal-two, lines 928–944) -/
 namespace Five.OrderedExpansion
-open Forest.Fan
+open Forest.Fan QueueProof
 attribute [local instance] order groupOrder
 variable {E : OrderedExpansion} {P S : E.I} {x y : E.V} {G : E.forest.Fan x y}
 
@@ -454,13 +428,8 @@ theorem sameGroup (H : E.Second P S x y G) (left : ∀ i, G.h (D.p i) < y)
     (G.hm (D.pp _)).symm (inc (by decide)) (inc (by decide)) (left _) (right _)
 
 end Triples
-end Five.OrderedExpansion
 
 /-! ## An edge inside six edges (lem:no-internal-two, lines 936–951) -/
-namespace Five.OrderedExpansion
-open Forest.Fan QueueProof
-attribute [local instance] order groupOrder
-variable {E : OrderedExpansion} {P S : E.I} {x y : E.V} {G : E.forest.Fan x y}
 
 /-- Lines 947–951. Keep the triangle of the inner edge and the indices
 of six separate wings. In each comparison only the outer order may vary. -/
@@ -570,19 +539,14 @@ theorem six (H : E.Second P S x y G) (D : Triples (E := E) G) :
   · exact D.sixRight H left right l
   exact D.sixLeft H left right ((D.gm 0 7).mp l)
 end Triples
-end Five.OrderedExpansion
 
 /-! ## Six fans stay in S (lem:no-internal-two, lines 952–965) -/
-namespace Five.OrderedExpansion
-open Forest.Fan QueueProof
-attribute [local instance] order groupOrder
-variable {E : OrderedExpansion} {P S : E.I} {x y : E.V} {G : E.forest.Fan x y}
 
 namespace Six
 variable (D : Six (E := E) S G)
 
 /-- Lines 952–955. The inner fan starts in the indicated triangle,
-with freshness supplied by the tail in Shortcuts.rich. -/
+with freshness supplied by the tail in `outsideHeads`. -/
 theorem further (H : E.Second P S x y G) :
     ∃ T, T ≠ S ∧ E.h S T = 2 ∧
       {z | E.g z = T ∧ E.graph.Adj z D.a ∧ E.graph.Adj z D.b}.Infinite := by

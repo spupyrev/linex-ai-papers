@@ -1,4 +1,3 @@
-import Five.ChainBound
 import Mathlib.Order.Filter.AtTopBot.Basic
 import Mathlib.Order.Filter.Finite
 import Five.Realization

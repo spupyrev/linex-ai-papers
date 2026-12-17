@@ -3,7 +3,7 @@ import Five.InternalThree
 /-! ## A single application of the marked-edge lemma (lines 833–868)
 
 The argument uses finiteness of the exceptional set and an attained
-three-rainbow. See InternalThree for the quantitative bound.
+three-rainbow. The quantitative bound is in `Five.Extras.CaseAnalysis`.
 The selected marked edge itself is enough. No successor fan is needed.
 -/
 namespace Five.Shortcuts

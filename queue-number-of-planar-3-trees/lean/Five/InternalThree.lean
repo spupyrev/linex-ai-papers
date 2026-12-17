@@ -1,6 +1,7 @@
 import Five.ChainBound
 import Five.FanTools
 import Mathlib.Tactic.DeriveFintype
+import Mathlib.Tactic.FinCases
 
 /-! ## Chain tests with shared vertices (lem:marked-edge, lines 803–830) -/
 namespace Five.Grouped
@@ -515,7 +516,7 @@ theorem marked_edge (n) {a b} (e : Marked.H.Adj a b) :
 
 end Five.Forest.Fan
 
-/-! ## Isolating a group of internal height three (lines 833–844) -/
+/-! ## Exceptional neighbours of a group of internal height three (lines 833–844) -/
 namespace Five.OrderedExpansion
 attribute [local instance] order groupOrder
 variable (E : OrderedExpansion) {U : E.I} {x : E.V}
@@ -525,37 +526,6 @@ theorem h_reflect (P Q : E.I) : E.reflect.h P Q = E.h P Q :=
 
 def exceptional (x : E.V) (U : E.I) :=
   {z | E.g z ≠ U ∧ E.graph.Adj x z ∧ ¬ E.groups.Frozen E.graph z x}
-
-/-- Lines 839–844. Every positive class to the right has weight four.
-Injectivity of weights forces all these neighbours into a single group. -/
-theorem rightIsolation (hx : E.g x = U) (hu : E.h U U = 3) :
-    AtMost {z | U < E.g z ∧ E.graph.Adj x z ∧ ¬ E.groups.Frozen E.graph z x} 2 := by
-  let S := {Q | U < Q ∧ E.pos U Q}
-  have uu : E.pos U U := E.pos_iff.mpr (by omega)
-  have size (Q) (q : Q ∈ S) : E.h U Q ≤ 1 ∧ E.w U Q = 4 := by
-    have := E.nestL q.2 uu le_rfl q.1
-    have := E.h_le_w uu
-    have := E.pos_iff.mp q.2
-    have := E.w_le q.2
-    omega
-  by_cases s : S.Nonempty
-  · obtain ⟨Q,q⟩ := s
-    apply (E.exceptions hx q.1.ne (size Q q).1).mono
-    rintro z ⟨l,e,f⟩
-    have g : E.g z ∈ S := ⟨l,E.edge e hx rfl⟩
-    exact ⟨E.right_weight (S := S) (fun _ p => p) g q
-      ((size _ g).2.trans (size _ q).2.symm),e,f⟩
-  apply (AtMost.one x |>.union (AtMost.one x)).mono
-  rintro z ⟨l,e,_⟩
-  exact (s ⟨_,l,E.edge e hx rfl⟩).elim
-
-/-- lem:isolation, lines 833–844. At most two exceptions on each side. -/
-theorem isolation (hx : E.g x = U) (hu : E.h U U = 3) :
-    AtMost (E.exceptional x U) 4 := by
-  apply ((E.rightIsolation hx hu).union
-    (E.reflect.rightIsolation hx ((E.h_reflect U U).trans hu))).mono
-  rintro z ⟨ne,e,f⟩
-  exact (lt_or_gt_of_ne ne.symm).imp (fun l => ⟨l,e,f⟩) (fun l => ⟨l,e,f⟩)
 
 end Five.OrderedExpansion
 
@@ -632,46 +602,5 @@ theorem cleanMarked (F : E.forest.Fan x y) (hx : E.g x = U) (hy : E.g y = U)
   obtain ⟨i,xs,sy,xt,ty⟩ := markedEdge C (E.internal U) x y (fun _ => ⟨rfl,rfl⟩) l
   exact ⟨f i,g i s,g i t,xs,sy,xt,ty⟩
 
-/-- Lines 863–867. Obtain the next fan in the face stw₁ on the x side. -/
-theorem innerMarked (hu : E.h U U = 3) (F : E.forest.Fan x y)
-    (hx : E.g x = U) (hy : E.g y = U) (l : x < y) :
-    ∃ a b, Nonempty (E.forest.Fan a b) ∧ E.g a = U ∧ E.g b = U ∧ Nests (· < ·) x y a b := by
-  obtain ⟨n,hs,ht,xs,sy,xt,ty⟩ :=
-    E.cleanMarked F hx hy l ((E.isolation hx hu).union (E.isolation hy hu))
-  let D := F.branch (2*n) false
-  have st : E.graph.Adj (F.marked n s) (F.marked n t) := F.consecutive _
-  have left : E.forest.corner (E.forest.child D.start D.i) D.j = some (F.marked n s) := by
-    rw [E.forest.replace, if_neg D.ij.symm]
-    exact D.right
-  have right : E.forest.corner (E.forest.child D.start D.i) D.k = some (F.marked n t) := by
-    rw [E.forest.replace,if_neg D.ik.symm]
-    exact (F.sideX_corners _).2.2
-  obtain ⟨L,_⟩ := E.forest.fanIn st left right
-  rcases lt_or_gt_of_ne st.ne with o|o
-  · exact ⟨_,_,⟨L⟩,hs,ht,xs,o,ty⟩
-  exact ⟨_,_,⟨L.swap⟩,ht,hs,xt,o,sy⟩
-
-/-- lem:no-internal-three, lines 846–868. The three marked edges have
-strictly decreasing positive ranks, all below the original rank at most 3. -/
-theorem noInternalThree (U : E.I) : E.h U U ≠ 3 := by
-  intro hu
-  obtain ⟨a,b,e,p⟩ := E.pos_iff.mpr (show 0 < E.h U U by omega)
-  obtain ⟨ha,hb⟩ := p.elim id id
-  have start : ∃ x y, E.graph.Adj x y ∧ E.g x = U ∧ E.g y = U ∧ x < y := by
-    rcases lt_or_gt_of_ne e.ne with l|l
-    · exact ⟨_,_,e,ha,hb,l⟩
-    exact ⟨_,_,e.symm,hb,ha,l⟩
-  obtain ⟨x,y,xy,hx,hy,l⟩ := start
-  obtain ⟨F⟩ := E.forest.hasFan xy
-  obtain ⟨u,v,⟨D⟩,hu',hv,n⟩ := E.innerMarked hu F hx hy l
-  obtain ⟨r,s,⟨L⟩,hr,hs,m⟩ := E.innerMarked hu D hu' hv n.2.1
-  obtain ⟨i,j,⟨K⟩,hi,hj,o⟩ := E.innerMarked hu L hr hs m.2.1
-  have bnd : Bounded (E.block U U) (· < ·) 3 := E.internal U
-  have := (rank_le bnd x y).trans bnd.le
-  have := rank_strict bnd ⟨xy,.inl ⟨hx,hy⟩⟩ n
-  have := rank_strict bnd ⟨D.edge,.inl ⟨hu',hv⟩⟩ m
-  have := rank_strict bnd ⟨L.edge,.inl ⟨hr,hs⟩⟩ o
-  have := rank_pos bnd ⟨K.edge,.inl ⟨hi,hj⟩⟩ o.2.1
-  omega
 end OrderedExpansion
 end Five

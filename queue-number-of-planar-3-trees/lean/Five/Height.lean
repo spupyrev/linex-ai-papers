@@ -1,4 +1,4 @@
-import QueueProof.Basic
+import QueueProof.Obstruction
 import Mathlib.Data.Nat.Lattice
 
 /-! ## Rainbows in a fixed order (paper lines 91–103)

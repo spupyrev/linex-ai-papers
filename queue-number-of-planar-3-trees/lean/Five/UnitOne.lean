@@ -278,27 +278,6 @@ theorem gap (unit : Bounded G (· < ·) 1) {T U W : Triangle G}
     exact ((by decide : ¬ 2 ≤ 1) (unit (twoBow T.outer U.left p U.lm b))).elim
   exact ((by decide : ¬ 2 ≤ 1) (unit (twoBow W.outer U.right a U.mr (increasing unit e q)))).elim
 
-/-- Lines 1224–1238. Use infinite two-colour Ramsey on the order of
-left ends. Alternate members then have pairwise disjoint spans. -/
-theorem separated {α : Type} {S : Set α} (inf : S.Infinite) (T : S → Triangle G)
-    (dis : ∀ i j, i ≠ j → Disjoint (T i).vertices (T j).vertices)
-    (unit : Bounded G (· < ·) 1) :
-    ∃ f : ℕ → S, (∀ i j, i < j → (T (f i)).r < (T (f j)).l) ∨
-      ∀ i j, i < j → (T (f j)).r < (T (f i)).l := by
-  let a := inf.natEmbedding S
-  letI : IsTrans V (fun a b => a < b) := ⟨fun _ _ _ h g => lt_trans h g⟩
-  obtain ⟨g,p⟩ := exists_increasing_or_nonincreasing_subseq (· < ·) (fun n => (T (a n)).l)
-  let b := a ∘ g
-  have d {i j} (h : i < j) := dis (b i) (b j) (a.injective.ne (g.injective.ne h.ne))
-  refine ⟨fun i => b (2*i),?_⟩
-  rcases p with p|p
-  · exact .inl (fun i j h => gap unit (d (show 2*i < 2*i+1 by omega)) (d (by omega))
-      (p _ _ (by omega)) (p _ _ (by omega)))
-  have l {i j} (h : i < j) : (T (b j)).l < (T (b i)).l :=
-    lt_of_le_of_ne (le_of_not_gt (p i j h)) (fun e =>
-      Set.disjoint_left.mp (d h) (.inl e) (.inl rfl))
-  exact .inr (fun i j h => gap unit (d (show 2*i+1 < 2*j by omega)).symm
-    (d (by omega)).symm (l (by omega)) (l (by omega)))
 end Triangle
 end Five
 

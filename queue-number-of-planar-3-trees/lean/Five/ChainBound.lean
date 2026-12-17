@@ -543,30 +543,14 @@ theorem privateFromExit {I : Type} [LinearOrder W] [LinearOrder I] (P : Groups W
   have l : n ≤ P.h H (· < ·) (U,U) := z.le_height b
   omega
 
-/-- Lines 611–613. Connectivity forces an edge leaving every private
-group. Prepending that class costs at least one unit of height. -/
-theorem privateBound {I : Type} [LinearOrder W] [LinearOrder I]
-    (conn : ConnectedOn H Set.univ) (non : S.Nonempty) (P : Groups W I)
-    (priv : ∀ x, P.priv (P.group x) ↔ x ∉ S)
-    (chains : P.ChainBound H (· < ·) (· < ·) k)
-    (U : I) (pr : P.priv U) : Bounded (P.block H U U) (· < ·) (k-1) := by
-  have exit : ∃ x y, P.group x = U ∧ P.group y ≠ U ∧ H.Adj x y := by
-    by_contra! no
-    obtain ⟨x,hx⟩ := P.onto U
-    obtain ⟨z,hz⟩ := non
-    have e : P.group z = U :=
-      conn (fun w => P.group w = U)
-        (fun a _ b _ edge ha => by_contradiction fun hb => no a b ha hb edge)
-        x (Set.mem_univ _) hx z (Set.mem_univ _)
-    exact (priv z).mp (e.symm ▸ pr) hz
-  exact privateFromExit P chains U pr exit
-
 variable [LinearOrder V]
 
-/-- lem:chain-bound, lines 556–614. The number of copies is explicit.
-The order agrees with the ambient order restricted to the selected copy. -/
-theorem chainBound [Fintype W] [DecidableEq W] (hk : 2 ≤ k)
-    (conn : ConnectedOn H Set.univ) (non : S.Nonempty) (del : ConnectedOn H Sᶜ)
+/-- lem:chain-bound, lines 556–614. Even isolated shared vertices
+are allowed. One edge from the connected private part into S suffices
+whenever that private part is nonempty. -/
+theorem Shortcuts.chainBound [Fintype W] [DecidableEq W] (hk : 2 ≤ k)
+    (touch : ∀ x, x ∉ S → ∃ u ∉ S, ∃ v ∈ S, H.Adj u v)
+    (del : ConnectedOn H Sᶜ)
     (F : Copies H G S (Copies.needed W k)) (b : Bounded G (· < ·) k) :
     ∃ (i : Fin (Copies.needed W k)) (D : Grouped H S k),
       ∀ x y, D.order.lt x y ↔ F.atC i x < F.atC i y := by
@@ -576,9 +560,19 @@ theorem chainBound [Fintype W] [DecidableEq W] (hk : 2 ≤ k)
   letI := A.vertexOrder
   letI := A.groupOrder
   have priv : ∀ x, A.groups.priv (A.groups.group x) ↔ x ∉ S := fun _ => A.private_iff
+  have exit (U) (pr : A.groups.priv U) :
+      ∃ x y, A.groups.group x = U ∧ A.groups.group y ≠ U ∧ H.Adj x y := by
+    by_contra! no
+    obtain ⟨x,hx⟩ := A.groups.onto U
+    have nx := (priv x).mp (hx.symm ▸ pr)
+    obtain ⟨u,nu,v,hv,e⟩ := touch x nx
+    have hu := del (fun z => A.groups.group z = U)
+      (fun a _ c _ edge ha => Classical.byContradiction (fun n => no a c ha n edge))
+      x nx hx u nu
+    exact no u v hu (fun eq => (priv v).mp (eq.symm ▸ pr) hv) e
   let D : Grouped H S k :=
     ⟨A.Index,A.vertexOrder,A.groupOrder,A.groups,A.consecutive,priv,A.chains b,
-      privateBound conn non A.groups priv (A.chains b)⟩
+      fun U p => privateFromExit A.groups (A.chains b) U p (exit U p)⟩
   obtain ⟨j,p⟩ := t 0
   obtain ⟨i,q⟩ := r j
   refine ⟨i,D,?_⟩
@@ -586,4 +580,18 @@ theorem chainBound [Fintype W] [DecidableEq W] (hk : 2 ≤ k)
   change T.atC 0 x < T.atC 0 y ↔ _
   rw [p,q]
 
+/-- lem:chain-bound, lines 556–614. When the whole graph is connected,
+any private vertex can reach the nonempty shared set. The first edge
+entering that set supplies the hypothesis of `Shortcuts.chainBound`. -/
+theorem chainBound [Fintype W] [DecidableEq W] (hk : 2 ≤ k)
+    (conn : ConnectedOn H Set.univ) (non : S.Nonempty) (del : ConnectedOn H Sᶜ)
+    (F : Copies H G S (Copies.needed W k)) (b : Bounded G (· < ·) k) :
+    ∃ (i : Fin (Copies.needed W k)) (D : Grouped H S k),
+      ∀ x y, D.order.lt x y ↔ F.atC i x < F.atC i y := by
+  apply Shortcuts.chainBound hk _ del F b
+  intro x hx
+  by_contra! no
+  obtain ⟨z,hz⟩ := non
+  exact conn (fun v => v ∉ S) (fun u _ v _ e a w => no u a v w e)
+    x (Set.mem_univ _) hx z (Set.mem_univ _) hz
 end Five

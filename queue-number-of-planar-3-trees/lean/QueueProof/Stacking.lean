@@ -1,4 +1,5 @@
-import QueueProof.Basic
+import QueueProof.Defs
+import Mathlib.Data.Finset.Max
 
 /-!
 # Finite face insertion and a criterion for a valid stacking order

@@ -1,6 +1,5 @@
-import Five.ChainBound
-import Five.Common
 import Five.Sharp
+import Mathlib.Tactic.FinCases
 
 /-! ## Local refinements and sharp examples
 
@@ -21,31 +20,6 @@ theorem pivotPair (B C : Bow G (· < ·) r) {j : ℕ} {y}
   rcases lt_or_gt_of_ne ne with l|l
   · exact B.splice_lt C avoidB cutB cutC k pivot h g l
   · exact (C.splice_lt B avoidC cutC cutB k pivot g h l).symm
-
-/-- lem:sandwich, lines 495–505. Even when x is not known to be adjacent
-to c, its only possible neighbour in W is c. -/
-theorem onlyPossible {P : Groups V I} {U W : I} {a x b c : V}
-    (ord : P.Consecutive (· < ·) (· < ·)) (uw : U ≠ W)
-    (bound : Bounded (P.block G U W) (· < ·) 1)
-    (ha : P.group a = U) (hx : P.group x = U) (hb : P.group b = U) (hc : P.group c = W)
-    (ac : G.Adj a c) (bc : G.Adj b c) (ax : a < x) (xb : x < b) :
-    ∀ d, P.group d = W → G.Adj x d → d = c := by
-  intro d hd xd
-  by_contra ne
-  apply (by decide : ¬ 2 ≤ 1)
-  apply bound
-  rcases lt_or_gt_of_ne ne with l|l
-  · exact Groups.inversion₂ ord uw ha hc hx hd ac xd ax l
-  · exact Groups.inversion₂ ord uw hx hd hb hc xd bc xb l
-
-/-- lem:sandwich, lines 495–505. Recover the stated conclusion. -/
-theorem medianRule {P : Groups V I} {U W : I} {a x b c : V}
-    (ord : P.Consecutive (· < ·) (· < ·)) (uw : U ≠ W)
-    (unit : P.UnitClass G (· < ·) U W)
-    (ha : P.group a = U) (hx : P.group x = U) (hb : P.group b = U) (hc : P.group c = W)
-    (ac : G.Adj a c) (xc : G.Adj x c) (bc : G.Adj b c) (ax : a < x) (xb : x < b) :
-    P.Frozen G x c :=
-  ⟨by rwa [hx,hc],xc,fun d hd => onlyPossible ord uw unit.2 ha hx hb hc ac bc ax xb d (hd.trans hc)⟩
 
 /-- lem:two-spoke, lines 522–533. Groups 012 and 3456, with g=1, p=4, q=5. -/
 def spokeGroups : Groups (Fin 7) (Fin 2) where
@@ -164,65 +138,4 @@ theorem primeThree :
   have h := splitBounds (by decide) primeInt primeCross
     (by unfold Good; decide) (by unfold Good; decide)
   exact ⟨splitOrder _,h.1,h.2,by decide⟩
-end Five.Shortcuts
-
-namespace Five.Shortcuts
-variable {W V : Type} {H : SimpleGraph W} {G : SimpleGraph V} {S : Set W} {k : ℕ}
-    [LinearOrder V]
-
-/-- lem:chain-bound, lines 556–614. Even isolated shared vertices
-are allowed. One edge from the connected private part into S suffices
-whenever that private part is nonempty. -/
-theorem chainBound [Fintype W] [DecidableEq W] (hk : 2 ≤ k)
-    (touch : ∀ x, x ∉ S → ∃ u ∉ S, ∃ v ∈ S, H.Adj u v)
-    (del : ConnectedOn H Sᶜ)
-    (F : Copies H G S (Copies.needed W k)) (b : Bounded G (· < ·) k) :
-    ∃ (i : Fin (Copies.needed W k)) (D : Grouped H S k),
-      ∀ x y, D.order.lt x y ↔ F.atC i x < F.atC i y := by
-  obtain ⟨R,r⟩ := F.uniform hk
-  obtain ⟨T,t,inc⟩ := R.normalize b del
-  let A : Aligned H G S k := ⟨T,hk,inc⟩
-  letI := A.vertexOrder
-  letI := A.groupOrder
-  have priv : ∀ x, A.groups.priv (A.groups.group x) ↔ x ∉ S := fun _ => A.private_iff
-  have exit (U) (pr : A.groups.priv U) :
-      ∃ x y, A.groups.group x = U ∧ A.groups.group y ≠ U ∧ H.Adj x y := by
-    by_contra! no
-    obtain ⟨x,hx⟩ := A.groups.onto U
-    have nx := (priv x).mp (hx.symm ▸ pr)
-    obtain ⟨u,nu,v,hv,e⟩ := touch x nx
-    have hu := del (fun z => A.groups.group z = U)
-      (fun a _ c _ edge ha => Classical.byContradiction (fun n => no a c ha n edge))
-      x nx hx u nu
-    exact no u v hu (fun eq => (priv v).mp (eq.symm ▸ pr) hv) e
-  let D : Grouped H S k :=
-    ⟨A.Index,A.vertexOrder,A.groupOrder,A.groups,A.consecutive,priv,A.chains b,
-      fun U p => privateFromExit A.groups (A.chains b) U p (exit U p)⟩
-  obtain ⟨j,p⟩ := t 0
-  obtain ⟨i,q⟩ := r j
-  refine ⟨i,D,?_⟩
-  intro x y
-  change T.atC 0 x < T.atC 0 y ↔ _
-  rw [p,q]
-
-end Five.Shortcuts
-
-namespace Five.Shortcuts
-variable {V I : Type} [LinearOrder V] [LinearOrder I]
-    {G : SimpleGraph V} {P : Groups V I} {U W : I}
-
-/-- lem:two-spoke, lines 522–533. In both group orders,
-for x < y it suffices to see xq and yp.
-The middle vertex g must lie in the closed interval [x,y]. -/
-theorem twoSpoke (ord : P.Consecutive (· < ·) (· < ·)) (ne : U ≠ W)
-    (bound : Bounded (P.block G U W) (· < ·) 2) {a p q b g x y : V}
-    (ha : P.group a = W) (hp : P.group p = W) (hq : P.group q = W) (hb : P.group b = W)
-    (hg : P.group g = U) (hx : P.group x = U) (hy : P.group y = U)
-    (ga : G.Adj g a) (gb : G.Adj g b) (xq : G.Adj x q) (yp : G.Adj y p)
-    (ap : a < p) (pq : p < q) (qb : q < b) (xy : x < y) : x ≤ g ∧ g ≤ y := by
-  have no : ¬ Has (P.block G U W) (· < ·) 3 := fun h => (by decide : ¬ 3 ≤ 2) (bound h)
-  exact ⟨le_of_not_gt fun l => no
-    (Groups.inversion₃ ord ne hg hb hx hq hy hp gb xq yp l xy pq qb),
-    le_of_not_gt fun l => no
-    (Groups.inversion₃ ord ne hx hq hy hp hg ha xq yp ga xy l ap pq)⟩
 end Five.Shortcuts

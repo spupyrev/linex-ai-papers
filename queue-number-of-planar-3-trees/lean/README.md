@@ -26,12 +26,12 @@ required for verification.
 
 Both commands should finish with exit status zero. The build checks the
 proofs and supplementary results imported by [Five.lean](Five.lean).
-[Check.lean](Check.lean) checks both theorems against the proposition
-below and prints their axiom dependencies along with those of intermediate
-lemmas. For each final theorem it rejects any axiom outside
-`propext`, `Classical.choice` and `Quot.sound`. It also checks that
-the proof uses the specified shared lemmas and its own compactness
-argument. See [expected output](#expected-axiom-output).
+[Check.lean](Check.lean) checks both statements and verifies that each proof
+uses the shared lemmas and its own compactness argument. It prints the
+axioms of the main steps and checks every imported project theorem,
+including private helpers and supplementary results. The only permitted
+axioms are `propext`, `Classical.choice` and `Quot.sound`.
+See [expected output](#expected-axiom-output).
 
 ## What to review first
 
@@ -55,7 +55,7 @@ example :
    linear order and a symmetric assignment of adjacent pairs to `Fin 4`.
    If a < c < d < b, edges ab and cd must receive different queues.
    A rainbow is a family of pairwise strictly nested edges.
-   [Basic](QueueProof/Basic.lean) proves that a four-queue layout
+   [Obstruction](QueueProof/Obstruction.lean) proves that a four-queue layout
    excludes a five-edge rainbow.
 3. In [Finish](Five/Finish.lean), negating the theorem yields
    `AllFour`, the assertion that every finite stacked triangulation has
@@ -74,6 +74,20 @@ The two proofs share the finite graph construction, the transfer of
 finite witnesses to a common level and the entire case analysis.
 To check just one route, run `lake build Five.Main` or
 `lake build Five.UltraMain`. The full audit requires both.
+
+## Supplementary results
+
+`import Five` includes both routes and all the supplementary results below.
+The individual proof modules can be built independently of these files.
+
+| Module | Additional results |
+|---|---|
+| [QueueProof.Basic](QueueProof/Basic.lean) | Pullbacks, position layouts and the four-edge obstruction |
+| [Five.Extras.Reversal](Five/Extras/Reversal.lean) | Reversing vertex order inside each group |
+| [Five.Extras.Deletion](Five/Extras/Deletion.lean) | Exact description of the edges left by the deletions |
+| [Five.Extras.Bounds](Five/Extras/Bounds.lean) | Extending chains, private groups and general selection bounds |
+| [Five.Extras.CaseAnalysis](Five/Extras/CaseAnalysis.lean) | Alternative proofs from the manuscript and stronger separation properties |
+| [Five.Sharp](Five/Sharp.lean), [Five.Shortcuts](Five/Shortcuts.lean), [Five.SideShortcut](Five/SideShortcut.lean) | Local examples, sharper bounds and the six-head argument |
 
 [REPORT.md](REPORT.md) maps the mathematical claims to Lean declarations
 and explains the treatment of boundary cases. [SIMPLIFY.md](SIMPLIFY.md)
@@ -182,7 +196,7 @@ admits a four-queue layout.
    and `H d` includes u and v as well. The ambient triangulation uses
    private vertices `Fin m × V d` and the outer triangle u,v,z₀. Lean
    verifies the insertion slots and ranks for `Stacking.build`.
-   The theorem `afterDeletion` checks precisely which edges remain after
+   The separate [`afterDeletion`](Five/Extras/Deletion.lean) checks precisely which edges remain after
    deleting z₀ and the edges joining successive pairs.
 3. The hypothetical layout gives a rainbow bound of four on this
    triangulation. [Finite Ramsey](Five/Ramsey.lean) and `chainBound`

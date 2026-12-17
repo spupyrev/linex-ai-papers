@@ -7,6 +7,7 @@ For background, see the [survey of known bounds on stack and queue numbers](http
 | Paper | PDF | Formal proof | Code |
 | --- | --- | --- | --- |
 | [Some Planar 3-Trees Require Five Queues](#some-planar-3-trees-require-five-queues) | [PDF](queue-number-of-planar-3-trees/tex/planar_3trees_5queues.pdf) | [Lean 4](queue-number-of-planar-3-trees/lean/) | — |
+| [Tripod Reordering: A 33-Queue Layout of Planar Graphs](#tripod-reordering-a-33-queue-layout-of-planar-graphs) | [arXiv](https://arxiv.org/abs/2611.14817v1) | — | [BOB](https://github.com/spupyrev/bob#combinatorial-layouts) |
 
 ## Research papers
 
@@ -21,3 +22,15 @@ For background, see the [survey of known bounds on stack and queue numbers](http
   checks of gadgets. Sergey Pupyrev restructured and simplified the argument.
   ChatGPT Codex (Sol/Astra) and Claude Code (Opus/Fable) helped with proof checking,
   editing, and Lean verification.
+
+### Tripod Reordering: A 33-Queue Layout of Planar Graphs
+
+  The paper identifies a gap in an earlier argument for a 42-queue bound.
+  A new ordering of the vertices in each tripod gives layouts with at most
+  33 queues for [planar graphs](https://spupyrev.github.io/layoutproblems.html#queue-number-of-planar-graphs)
+  and 22 for [bipartite planar graphs](https://spupyrev.github.io/layoutproblems.html#queue-number-of-bipartite-planar-graphs).
+  Both exact bounds remain open.
+
+  The author developed the proof strategy and main ideas. He used ChatGPT Codex
+  (Sol/Astra) and Claude Code (Opus/Fable) to help check the arguments, edit the
+  manuscript, and implement the algorithm.

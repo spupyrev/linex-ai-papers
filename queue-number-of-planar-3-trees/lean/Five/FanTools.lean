@@ -2,7 +2,6 @@ import Five.Chains
 import Mathlib.Data.Set.Card
 import Five.Ramsey
 import Five.Placement
-import Five.Common
 
 /-! ## Counting spokes and neighbouring groups (lines 680–685, 709–719) -/
 namespace Five
@@ -82,12 +81,6 @@ theorem lemNine (K : E.I) : AtMost {M | E.pos K M} 9 := by
   · exact .inr e
   · exact .inl (.inr ⟨l,h⟩)
 
-theorem neighbourGroups (x : E.V) :
-    AtMost (E.g '' {v | E.graph.Adj x v}) 9 := by
-  apply (E.lemNine (E.g x)).mono
-  rintro _ ⟨v,e,rfl⟩
-  exact E.edge e rfl rfl
-
 end OrderedExpansion
 end Five
 
@@ -129,26 +122,6 @@ theorem sortedSample [LinearOrder β] (s : S.Infinite) (key : α → β)
 
 section
 variable [LinearOrder V] (X : Set V)
-
-/-- lem:selection(a), lines 722–724. At most n points have fewer than n predecessors. -/
-theorem fewBefore (n : ℕ) :
-    AtMost {x | x ∈ X ∧ ¬ ∃ f : Fin n → V, StrictMono f ∧ ∀ i, f i ∈ X ∧ f i < x} n := by
-  by_contra h
-  obtain ⟨f,m,a⟩ := sample h
-  exact (a (Fin.last n)).2 ⟨fun i => f i.castSucc,
-    fun _ _ l => m (Fin.castSucc_lt_castSucc_iff.mpr l),
-    fun i => ⟨(a _).1,m (Fin.castSucc_lt_last i)⟩⟩
-
-/-- lem:selection(a), lines 722–724. The exceptions are the first and last n
-points, when those exist. Taking n=1 and n=2 gives both stated bounds. -/
-theorem selectionA (n : ℕ) :
-    AtMost {x | x ∈ X ∧ ¬ ((∃ f : Fin n → V, StrictMono f ∧ ∀ i, f i ∈ X ∧ f i < x) ∧
-      (∃ f : Fin n → V, StrictAnti f ∧ ∀ i, f i ∈ X ∧ x < f i))} (n+n) := by
-  apply ((fewBefore X n).union (@fewBefore V (LinearOrder.swap V inferInstance) X n)).mono
-  rintro x ⟨hx,bad⟩
-  by_cases p : ∃ f : Fin n → V, StrictMono f ∧ ∀ i, f i ∈ X ∧ f i < x
-  · exact .inr ⟨hx,fun q => bad ⟨p,q⟩⟩
-  exact .inl ⟨hx,p⟩
 
 /-- lem:selection(a), lines 722–724, in the three-vertex form of the median rule. -/
 theorem noMiddle : AtMost {x | x ∈ X ∧ ¬ ∃ a ∈ X, ∃ b ∈ X, a < x ∧ x < b} 2 := by

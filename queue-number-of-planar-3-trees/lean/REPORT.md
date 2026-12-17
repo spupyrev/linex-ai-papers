@@ -49,13 +49,13 @@ belonging to the ultrafilter.
 
 | Manuscript | Argument used in both proofs | Also checked |
 |---|---|---|
-| `lem:isolation`, `lem:no-internal-three` | [Finite isolation](Five/Isolation.lean) and one application of the marked-edge lemma to an innermost edge | [At most four exceptions and the three iterations](Five/InternalThree.lean) |
-| `lem:rich` | [Shortcuts.rich](Five/InternalTwo.lean) obtains freshness on a tail and applies the conclusion to the full fan | A version with explicit freshness and height assumptions |
+| `lem:isolation`, `lem:no-internal-three` | [Finite isolation](Five/Isolation.lean) and one application of the marked-edge lemma to an innermost edge | [At most four exceptions and the three iterations](Five/Extras/CaseAnalysis.lean) |
+| `lem:rich` | [Shortcuts.rich](Five/InternalTwo.lean) uses one tail to avoid both endpoints and all exceptional heads | [The statement with explicit freshness and height assumptions](Five/Extras/CaseAnalysis.lean) |
 | `lem:boundary-pairs` | [middleThree](Five/Heavy.lean) bounds the number of triples directly by two using the two unit spokes | Both orientations of `lem:O` and the full boundary-pairs conclusion |
-| `lem:unit-one` | [fiveTriangles](Five/UnitOne.lean) gives three separated spans from five ordered triangles | The infinite family in `Triangle.separated` |
-| Completing the Proof | [Escape and maximum weight](Five/CaseShortcuts.lean) yield a maximal cross class | [The four-clique and ascending chain proof](Five/Conclusion.lean) |
+| `lem:unit-one` | [fiveTriangles](Five/UnitOne.lean) gives three separated spans from five ordered triangles | [The infinite family in `Triangle.separated`](Five/Extras/CaseAnalysis.lean) |
+| Completing the Proof | [Escape and maximum weight](Five/CaseShortcuts.lean) yield a maximal cross class | [The four-clique and ascending chain proof](Five/Extras/CaseAnalysis.lean) |
 
-Within-group reversal is verified separately. Neither final proof
+[Within-group reversal](Five/Extras/Reversal.lean) is verified separately. Neither final proof
 needs it. The marked graph has seven heads per side.
 Six suffice for the local path argument. Seven are needed to extract the
 four disjoint alternating edges used in `lem:marked-edge`.
@@ -63,27 +63,27 @@ four disjoint alternating edges used in `lem:marked-edge`.
 ## Machine-checked claims
 
 The names below are local to the linked files. [Check.lean](Check.lean)
-lists the fully qualified names for the axiom checks.
+prints selected dependencies and audits all the project theorems.
 
 | Manuscript | Source and claims |
 |---|---|
 | Introduction (height and rank) | [Height](Five/Height.lean) proves attainment under a bound, empty height, positive rank of an edge, strict rank growth and `layoutBound`. |
 | Groups and Chains | [Groups](Five/Groups.lean) defines the classes, spokes and chain relation, and proves `classBound` and `sum_heights`. |
 | Fans and Placement of Fans | [Fans](Five/Fans.lean) proves disjoint descendants, common neighbours, paired fan edges, side-face descriptions and fresh tails. |
-| Nested Edges and Common Neighbours | [Common](Five/Common.lean) proves reflection, within-group reversal, `lemNesting`, `medianRule` and `twoSpoke`. |
-| The Ordered Expansion and Placement of Fans | [Expansion](Five/Expansion.lean) defines the interface and proves `reflect`, `reverseGroups` and infinitude. |
-| `lem:chain-bound` | [Ramsey](Five/Ramsey.lean) proves `pairs`. [ChainBound](Five/ChainBound.lean) proves uniformity of records, monotonicity, the interval partition, combination of rainbows, the private bound and `chainBound`. |
-| The Ordered Expansion (construction of H_d, `fig:side-faces`) | [Realization](Five/Realization.lean) proves `connectedPrivate`, `connected`, `stacked`, `copies`, `afterDeletion` and `grouped`, and constructs the infinite `forest`. |
+| Nested Edges and Common Neighbours | [Common](Five/Common.lean) proves reflection, `lemNesting`, `medianRule` and `twoSpoke`. |
+| The Ordered Expansion and Placement of Fans | [Expansion](Five/Expansion.lean) defines the interface and proves `reflect`. See [Reversal](Five/Extras/Reversal.lean) for `reverseGroups` and [Bounds](Five/Extras/Bounds.lean) for infinitude. |
+| `lem:chain-bound` | [Ramsey](Five/Ramsey.lean) proves `pairs`. [ChainBound](Five/ChainBound.lean) proves uniformity of records, monotonicity, the interval partition, combination of rainbows, the private bound and `Shortcuts.chainBound`. The connected case `chainBound` supplies the edge into the shared set. |
+| The Ordered Expansion (construction of H_d, `fig:side-faces`) | [Realization](Five/Realization.lean) proves `connectedPrivate`, `connected`, `stacked`, `copies`, `afterDeletion` and `grouped`, and constructs the infinite `forest`. [Deletion](Five/Extras/Deletion.lean) verifies `afterDeletion`. |
 | The Ordered Expansion (compatible orders and `lem:expansion-chain-bound`) | [Konig](Five/Konig.lean) proves the compatible branch lemma. [KonigLimit](Five/KonigLimit.lean) verifies the finite states and projections. [UltraLimit](Five/UltraLimit.lean) gives the alternative. [Limit](Five/Limit.lean) builds the order, groups and expansion using [Transfer](Five/Transfer.lean). |
-| The Ordered Expansion (maximality and `eq:count`) | [Chains](Five/Chains.lean) proves `noExtension`, `fullMax` and `maximality`. [FanTools](Five/FanTools.lean) proves `eqCount`. |
-| Placement of Fans and Tools for Fans | [Placement](Five/Placement.lean) verifies disjointness. [FanTools](Five/FanTools.lean) proves `lemNine`, `selectionA/B`, `fanEdgesA/B`, `escape` and `escapeTwo`. |
-| Internal Classes (Height Three) | [InternalThree](Five/InternalThree.lean) verifies F_N, both sides, `markedEdge`, the fan embedding, `isolation` and `noInternalThree`. |
-| Internal Classes (Height Two and `lem:internal`) | [InternalTwo](Five/InternalTwo.lean) proves `rich`, the eight triples and six disjoint patches, both nesting steps, `noInternalTwo` and `internalOne`. |
+| The Ordered Expansion (maximality and `eq:count`) | [Chains](Five/Chains.lean) proves `fullMax` and `maximality`. [Bounds](Five/Extras/Bounds.lean) proves `noExtension`. [FanTools](Five/FanTools.lean) proves `eqCount`. |
+| Placement of Fans and Tools for Fans | [Placement](Five/Placement.lean) verifies disjointness. [FanTools](Five/FanTools.lean) proves `lemNine`, `selectionB`, `fanEdgesA/B`, `escape` and `escapeTwo`. [Bounds](Five/Extras/Bounds.lean) proves `selectionA`. |
+| Internal Classes (Height Three) | [InternalThree](Five/InternalThree.lean) verifies F_N, both sides, `markedEdge`, the fan embedding and `cleanMarked`. [Isolation](Five/Isolation.lean) proves `finiteIsolation` and `Shortcuts.noInternalThree`. |
+| Internal Classes (Height Two and `lem:internal`) | [InternalTwo](Five/InternalTwo.lean) proves `outsideHeads`, `Shortcuts.rich`, the eight triples and six disjoint patches, both nesting steps, `noInternalTwo` and `internalOne`. |
 | Case Analysis (Tools) | [Tools](Five/Tools.lean) proves `lemO`, `lemSprime` and `Batch.lemS` with both vertex orientations. |
 | Heights Four to Two | [Heavy](Five/Heavy.lean) proves `Batch.boundaryPairs` and `heavy`. Every maximal class has height one. |
-| Height One | [UnitOne](Five/UnitOne.lean) proves `middleIndependent`, `clP1`, `clP1Three`, `Triangle.separated` and `unitOne`. |
+| Height One | [UnitOne](Five/UnitOne.lean) proves `middleIndependent`, `clP1`, `clP1Three`, `Shortcuts.fiveTriangles` and `unitOne`. |
 | Fan Edges Between Intermediate Groups | [Unit](Five/Unit.lean) proves `lemR`, `spokes`, `twoGroups`, `outsideThreeNeighbours` and `unit`. |
-| Completing the Proof (lower bound in `thm:main`) | [Conclusion](Five/Conclusion.lean) proves `cliqueFour`, `crossExists`, `maximalExists` and `OrderedExpansion.false`. [Finish](Five/Finish.lean) discharges the four-queue assumption. |
+| Completing the Proof (lower bound in `thm:main`) | [CaseShortcuts](Five/CaseShortcuts.lean) proves `crossExists` and `maximalExists`. [Conclusion](Five/Conclusion.lean) derives `OrderedExpansion.false`. [Finish](Five/Finish.lean) discharges the four-queue assumption. |
 
 ## Interpretations and explicit intermediate steps
 
@@ -166,7 +166,7 @@ lists the fully qualified names for the axiom checks.
   hub s with t. When S = T, any side vertex outside that group is adjacent
   to the original s. This justifies the path step even with sorted names.
 - **Alternative proof of `lem:no-internal-three`.**
-  In [InternalThree](Five/InternalThree.lean), the discarded indices lie
+  In [CaseAnalysis](Five/Extras/CaseAnalysis.lean), the discarded indices lie
   in the first N+8. The next fan starts in stw₁ on the first side.
   The rank inequalities only require
   strict enclosure, so subsequent disjointness from the previous copy

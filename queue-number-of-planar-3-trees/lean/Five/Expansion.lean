@@ -58,28 +58,12 @@ def reflect : OrderedExpansion where
   bounds := ⟨Groups.reflect_chainBound E.chains,
     fun U _ b => E.internal U (reflect_has.mp b)⟩
 
-/-- Lines 450–452 and 664–666. Reversing each group also preserves both bounds. -/
-def reverseGroups : OrderedExpansion := by
-  letI := E.order
-  letI := E.groupOrder
-  exact { E with
-    partition := { E.partition with
-      order := E.groups.withinOrder
-      consecutive := E.groups.within_consecutive }
-    bounds := ⟨Groups.within_chainBound E.consecutive E.chains,
-      fun U _ b => E.internal U ((Groups.within_has E.consecutive U U _).mp b)⟩ }
-
 /-- lem:expansion-chain-bound, lines 664–670. Chain heights are actual
 maxima, as witnessed by the singleton-chain argument. -/
 theorem sum_heights {L} (ch : E.groups.Chain E.graph E.groupOrder.lt L) :
     (L.map (E.groups.h E.graph E.order.lt)).sum ≤ 4 :=
   E.groups.sum_heights _ _ _ E.chains ch
 
-/-- Lines 435–440. A single edge already forces infinitely many vertices. -/
-theorem infinite : (Set.univ : Set E.V).Infinite := by
-  obtain ⟨x,y,e⟩ := E.forest.seed
-  obtain ⟨F⟩ := E.forest.hasFan e
-  exact F.infinite.mono (Set.subset_univ _)
 end OrderedExpansion
 
 /-- Lines 553–554. The assumption for contradiction applies

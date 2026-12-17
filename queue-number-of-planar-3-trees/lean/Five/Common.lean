@@ -1,16 +1,14 @@
 import Five.Groups
-import Mathlib.Data.Prod.Lex
-import Five.Height
+import Mathlib.Data.Finset.Sort
 
-/-! ## Changes of order (Section 2.3, lines 449–452)
+/-! ## Reflection (Section 2.3, line 449)
 
-Reflection reverses every edge. Reversal inside groups preserves the
-orientation of cross edges but exchanges the outer and inner edges of a
-nested cross pair. It need not preserve nesting between different classes.
+Reverse the vertex and group orders together. For the separate argument
+reversing only the order inside groups, see `Five.Extras.Reversal`.
 -/
 namespace Five
 open QueueProof
-variable {V I : Type} {G : SimpleGraph V} {lt lt' : V → V → Prop}
+variable {V I : Type} {G : SimpleGraph V} {lt : V → V → Prop}
     {before : I → I → Prop} {P : Groups V I}
 
 /-- Line 449. Reverse a strict comparison. -/
@@ -49,100 +47,6 @@ theorem reflect_chainBound {k} (h : P.ChainBound G lt before k) :
     P.ChainBound G (rev lt) (rev before) k :=
   fun L c w b => h L (reflect_chain.mp c) w (fun i e => reflect_has.mp (b i e))
 
-/-- Lines 450–452. The strict order is reversed on each fibre. -/
-def Within (P : Groups V I) (lt lt' : V → V → Prop) :=
-  ∀ ⦃x y⦄, P.group x = P.group y → (lt' x y ↔ lt y x)
-
-theorem Within.symm (h : P.Within lt lt') : P.Within lt' lt :=
-  fun _ _ e => (h e.symm).symm
-
-section
-variable [LinearOrder V] [LinearOrder I] (P : Groups V I)
-
-/-- Lines 450–452. Lexicographically compare the group and the reversed vertex. -/
-def withinOrder : LinearOrder V :=
-  LinearOrder.lift' (fun x => toLex (P.group x,OrderDual.toDual x))
-    (fun _ _ e => congrArg (fun p : I ×ₗ Vᵒᵈ => OrderDual.ofDual (ofLex p).2) e)
-
-theorem within_lt {x y : V} :
-    P.withinOrder.lt x y ↔ P.group x < P.group y ∨ P.group x = P.group y ∧ y < x :=
-  Prod.Lex.toLex_lt_toLex
-
-theorem within_consecutive : P.Consecutive P.withinOrder.lt (· < ·) :=
-  fun _ _ l => P.within_lt.mpr (.inl l)
-
-theorem within_reverse : P.Within (· < ·) P.withinOrder.lt := by
-  intro x y e
-  simp [within_lt,e]
-
-end
-
-/-- Line 452. In an internal class swap the two ends of every edge. -/
-theorem internal_reverse {U : I} {r} {a b : Fin r → V}
-    (same : P.Within lt lt') (h : Rainbow (P.block G U U) lt a b) :
-    Rainbow (P.block G U U) lt' b a := by
-  have ends (i) : P.group (a i) = U ∧ P.group (b i) = U :=
-    (h.1 i).1.2.elim id id
-  have f (i j) (n : Nests lt (a i) (b i) (a j) (b j)) :
-      Nests lt' (b i) (a i) (b j) (a j) :=
-    ⟨(same ((ends i).2.trans (ends j).2.symm)).mpr n.2.2,
-     (same ((ends j).2.trans (ends j).1.symm)).mpr n.2.1,
-     (same ((ends j).1.trans (ends i).1.symm)).mpr n.1⟩
-  exact ⟨fun i => ⟨(h.1 i).1.symm,(same ((ends i).2.trans (ends i).1.symm)).mpr (h.1 i).2⟩,
-    fun i j e => (h.2 i j e).imp (f i j) (f j i)⟩
-
-/-- Lines 451–452. In a cross class keep orientations and reverse containment. -/
-theorem cross_reverse {U W : I} {r} {a b : Fin r → V}
-    (ord : P.Consecutive lt before) (new : P.Consecutive lt' before)
-    (asym : ∀ ⦃x y⦄, lt x y → ¬ lt y x) (same : P.Within lt lt') (uw : before U W)
-    (h : Rainbow (P.block G U W) lt a b) : Rainbow (P.block G U W) lt' a b := by
-  have ends (i) : P.group (a i) = U ∧ P.group (b i) = W := by
-    rcases (h.1 i).1.2 with l|⟨l,m⟩
-    · exact l
-    exact (asym (h.1 i).2 (ord (by rwa [m,l]))).elim
-  have mid (i) : lt' (a i) (b i) := new (by rwa [(ends i).1,(ends i).2])
-  have f (i j) (n : Nests lt (a i) (b i) (a j) (b j)) :
-      Nests lt' (a j) (b j) (a i) (b i) :=
-    ⟨(same ((ends j).1.trans (ends i).1.symm)).mpr n.1,mid i,
-     (same ((ends i).2.trans (ends j).2.symm)).mpr n.2.2⟩
-  exact ⟨fun i => ⟨(h.1 i).1,mid i⟩,fun i j e => ((h.2 i j e).imp (f i j) (f j i)).symm⟩
-
-section
-variable [LinearOrder V] [LinearOrder I]
-
-theorem within_has (ord : P.Consecutive (· < ·) (· < ·)) (U W : I) (r : ℕ) :
-    Has (P.block G U W) P.withinOrder.lt r ↔ Has (P.block G U W) (· < ·) r := by
-  have cross (X Y : I) (l : X < Y) :
-      Has (P.block G X Y) P.withinOrder.lt r ↔ Has (P.block G X Y) (· < ·) r := by
-    constructor
-    · rintro ⟨a,b,h⟩
-      have asy : ∀ ⦃x y⦄, P.withinOrder.lt x y → ¬ P.withinOrder.lt y x := by
-        letI := P.withinOrder
-        exact fun _ _ => lt_asymm
-      exact ⟨a,b,cross_reverse P.within_consecutive ord asy P.within_reverse.symm l h⟩
-    · rintro ⟨a,b,h⟩
-      exact ⟨a,b,cross_reverse ord P.within_consecutive (fun _ _ => lt_asymm) P.within_reverse l h⟩
-  rcases lt_trichotomy U W with l|rfl|l
-  · exact cross U W l
-  · constructor
-    · rintro ⟨a,b,h⟩
-      exact ⟨b,a,internal_reverse P.within_reverse.symm h⟩
-    · rintro ⟨a,b,h⟩
-      exact ⟨b,a,internal_reverse P.within_reverse h⟩
-  · rw [P.block_comm G U W]
-    exact cross W U l
-
-theorem within_height (ord : P.Consecutive (· < ·) (· < ·)) (U W : I) :
-    height (P.block G U W) P.withinOrder.lt = height (P.block G U W) (· < ·) := by
-  simp only [height,within_has ord]
-
-/-- Lines 450–452. Group order and class membership are unchanged, hence
-the chain predicate itself is definitionally identical. -/
-theorem within_chainBound {k} (ord : P.Consecutive (· < ·) (· < ·))
-    (h : P.ChainBound G (· < ·) (· < ·) k) :
-    P.ChainBound G P.withinOrder.lt (· < ·) k :=
-  fun L c w b => h L c w (fun i e => (within_has ord _ _ _).mp (b i e))
-end
 end Groups
 end Five
 
@@ -470,21 +374,64 @@ theorem inversion₃ {a b c d e f : V} (ha : P.group a = U) (hb : P.group b = W)
   · exact threeBow x y z ac ce (ord (by rwa [he,hf])) fd db
   · exact threeBow z.symm y.symm x.symm fd db (ord (by rwa [hb,ha])) ac ce
 
+end Groups
+
+namespace Shortcuts
+/-- lem:sandwich, lines 495–505. Even when x is not known to be adjacent
+to c, its only possible neighbour in W is c. -/
+theorem onlyPossible {P : Groups V I} {U W : I} {a x b c : V}
+    (ord : P.Consecutive (· < ·) (· < ·)) (uw : U ≠ W)
+    (bound : Bounded (P.block G U W) (· < ·) 1)
+    (ha : P.group a = U) (hx : P.group x = U) (hb : P.group b = U) (hc : P.group c = W)
+    (ac : G.Adj a c) (bc : G.Adj b c) (ax : a < x) (xb : x < b) :
+    ∀ d, P.group d = W → G.Adj x d → d = c := by
+  intro d hd xd
+  by_contra ne
+  apply (by decide : ¬ 2 ≤ 1)
+  apply bound
+  rcases lt_or_gt_of_ne ne with l|l
+  · exact Groups.inversion₂ ord uw ha hc hx hd ac xd ax l
+  · exact Groups.inversion₂ ord uw hx hd hb hc xd bc xb l
+
+/-- lem:sandwich, lines 495–505. Recover the stated conclusion. -/
+theorem medianRule {P : Groups V I} {U W : I} {a x b c : V}
+    (ord : P.Consecutive (· < ·) (· < ·)) (uw : U ≠ W)
+    (unit : P.UnitClass G (· < ·) U W)
+    (ha : P.group a = U) (hx : P.group x = U) (hb : P.group b = U) (hc : P.group c = W)
+    (ac : G.Adj a c) (xc : G.Adj x c) (bc : G.Adj b c) (ax : a < x) (xb : x < b) :
+    P.Frozen G x c :=
+  ⟨by rwa [hx,hc],xc,fun d hd => onlyPossible ord uw unit.2 ha hx hb hc ac bc ax xb d (hd.trans hc)⟩
+
+variable {P : Groups V I} {U W : I}
+
+/-- lem:two-spoke, lines 522–533. In both group orders,
+for x < y it suffices to see xq and yp.
+The middle vertex g must lie in the closed interval [x,y]. -/
+theorem twoSpoke (ord : P.Consecutive (· < ·) (· < ·)) (ne : U ≠ W)
+    (bound : Bounded (P.block G U W) (· < ·) 2) {a p q b g x y : V}
+    (ha : P.group a = W) (hp : P.group p = W) (hq : P.group q = W) (hb : P.group b = W)
+    (hg : P.group g = U) (hx : P.group x = U) (hy : P.group y = U)
+    (ga : G.Adj g a) (gb : G.Adj g b) (xq : G.Adj x q) (yp : G.Adj y p)
+    (ap : a < p) (pq : p < q) (qb : q < b) (xy : x < y) : x ≤ g ∧ g ≤ y := by
+  have no : ¬ Has (P.block G U W) (· < ·) 3 := fun h => (by decide : ¬ 3 ≤ 2) (bound h)
+  exact ⟨le_of_not_gt fun l => no
+    (Groups.inversion₃ ord ne hg hb hx hq hy hp gb xq yp l xy pq qb),
+    le_of_not_gt fun l => no
+    (Groups.inversion₃ ord ne hx hq hy hp hg ha xq yp ga xy l ap pq)⟩
+end Shortcuts
+
+namespace Groups
+variable {P : Groups V I} {U W : I}
+variable (ord : P.Consecutive (· < ·) (· < ·)) (uw : U ≠ W)
+include ord uw
+
 /-- lem:sandwich, lines 495–505. Instantiate the two witnesses of strict
 betweenness from Z. No conditions on the remaining vertices of Z are needed. -/
 theorem medianRule {a x b c : V} (unit : P.UnitClass G (· < ·) U W)
     (ha : P.group a = U) (hx : P.group x = U) (hb : P.group b = U) (hc : P.group c = W)
     (ac : G.Adj a c) (xc : G.Adj x c) (bc : G.Adj b c) (ax : a < x) (xb : x < b) :
-    P.Frozen G x c := by
-  refine ⟨by rwa [hx,hc],xc,?_⟩
-  intro d hd xd
-  rw [hc] at hd
-  by_contra ne
-  have two : Has (P.block G U W) (· < ·) 2 := by
-    rcases lt_or_gt_of_ne ne with l|l
-    · exact inversion₂ ord uw ha hc hx hd ac xd ax l
-    · exact inversion₂ ord uw hx hd hb hc xd bc xb l
-  exact (by decide : ¬ 2 ≤ 1) (unit.2 two)
+    P.Frozen G x c :=
+  Shortcuts.medianRule ord uw unit ha hx hb hc ac xc bc ax xb
 
 /-- lem:two-spoke, lines 522–533. The map encodes left of g, g itself,
 and right of g. Injectivity on the common neighbours means at most three. -/
@@ -497,15 +444,11 @@ theorem twoSpoke {g a p q b : V} (bound : Bounded (P.block G U W) (· < ·) 2)
   let code (t : V) : Fin 3 := if t < g then 0 else if t = g then 1 else 2
   have sep {x y : V} (hx : P.group x = U) (hy : P.group y = U)
       (xq : G.Adj x q) (yp : G.Adj y p) (xy : x < y) : code x ≠ code y := by
-    rcases lt_trichotomy y g with l|rfl|l
-    · exact fun _ => (by decide : ¬ 3 ≤ 2)
-        (bound (inversion₃ ord uw hx hq hy hp hg ha xq yp ga xy l ap pq))
-    · simp [code,xy]
-    rcases lt_trichotomy x g with m|rfl|m
-    · simp [code,m,not_lt_of_ge l.le,l.ne']
-    · simp [code,not_lt_of_ge xy.le,xy.ne']
-    · exact fun _ => (by decide : ¬ 3 ≤ 2)
-        (bound (inversion₃ ord uw hg hb hx hq hy hp gb xq yp m xy pq qb))
+    obtain ⟨xg, gy⟩ := Shortcuts.twoSpoke ord uw bound ha hp hq hb hg hx hy ga gb xq yp ap pq qb xy
+    rcases lt_trichotomy x g with l|rfl|l
+    · by_cases h : y = g <;> simp [code, l, not_lt_of_ge gy, h]
+    · simp [code, not_lt_of_ge xy.le, xy.ne']
+    · exact (not_lt_of_ge xg l).elim
   rintro x ⟨hx,xp,xq⟩ y ⟨hy,yp,yq⟩ eq
   rcases lt_trichotomy x y with l|e|l
   · exact (sep hx hy xq yp l eq).elim

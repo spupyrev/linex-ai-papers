@@ -44,10 +44,10 @@ seven heads per side of the marked graph.
 | Height and rank, lines 99–103 | A bound on actual rainbow sizes suffices for attainment. Finiteness of the entire graph is unnecessary. | [Bounded.attained, rank_attained, rank_strict](Five/Height.lean) |
 | Groups and chains, lines 402–425 | Only groups sharing a boundary need the privacy check. An explicit global bound on all classes is redundant once the chain bound is stated for witnesses. | [Above, classBound, sum_heights](Five/Groups.lean) |
 | Fans, lines 427–445 | The birth time need only increase. A separate successor-round axiom is redundant since every child retains its parent's head. | [Forest.step, Fan.increasing, Fan.fresh](Five/Fans.lean) |
-| Reversal, lines 449–452 | Reversing a single internal class requires agreement with the reverse order on its fibre. Cross classes also use consecutiveness in both orders. No height bound is needed. | [internal_reverse, cross_reverse, within_height](Five/Common.lean) |
+| Reversal, lines 449–452 | Reversing a single internal class requires agreement with the reverse order on its fibre. Cross classes also use consecutiveness in both orders. No height bound is needed. | [internal_reverse, cross_reverse, within_height](Five/Extras/Reversal.lean) |
 | lem:nesting, lines 454–474 | Adjacency implies avoidance. Corresponding ends of different sorted rainbows need only be distinct. Once two cuts agree, the two pivot ends suffice for adjacency to y, with the left ends avoiding y. The constant 2r+2 is sharp at r = 1 and r = 2. General sharpness remains open here. | [Bow.lemNesting](Five/Common.lean), [pivotPair](Five/Shortcuts.lean), [sharp_one and sharp_two](Five/Sharp.lean) |
-| lem:sandwich, lines 495–505 | No positivity hypothesis is needed beyond the displayed edges. Even without xc, the only possible neighbour of x in K is c. Adjacency xc then gives freezing. | [onlyPossible, medianRule](Five/Shortcuts.lean) |
-| lem:two-spoke, lines 522–533 | For x < y the two adjacencies xq and yp already force x ≤ g ≤ y given the outer spokes and height bound. The upper bound of three common neighbours is attained. | [twoSpoke](Five/Common.lean), [Shortcuts.twoSpoke and twoSpokeSharp](Five/Shortcuts.lean) |
+| lem:sandwich, lines 495–505 | No positivity hypothesis is needed beyond the displayed edges. Even without xc, the only possible neighbour of x in K is c. Adjacency xc then gives freezing. | [onlyPossible, medianRule](Five/Common.lean) |
+| lem:two-spoke, lines 522–533 | For x < y the two adjacencies xq and yp already force x ≤ g ≤ y given the outer spokes and height bound. The upper bound of three common neighbours is attained. | [twoSpoke](Five/Common.lean), [Shortcuts.twoSpoke](Five/Common.lean) and [twoSpokeSharp](Five/Shortcuts.lean) |
 
 ### Interface audit
 
@@ -103,8 +103,8 @@ Only these two pivot adjacencies matter once the cut is known.
 |---|---|
 | [Ramsey.pairs](Five/Ramsey.lean) | Finite colours on increasing pairs suffice. There is no symmetry assumption. The recursive bound need not be optimal. |
 | [lem:chain-bound](Five/ChainBound.lean) | Three homogeneous copies suffice to compare overlapping records and prove transitivity. The proof uses k+1 for monotonicity and combining rainbows. Connectivity propagates direction, and the ambient graph may have extra edges. |
-| [Shortcuts.chainBound](Five/Shortcuts.lean) | Retain connectivity of H−S. If that part is nonempty, require just one edge from it to S. This replaces connectivity of H and nonemptiness of S and permits isolated shared vertices. |
-| [H_d and the copies](Five/Realization.lean) | The lower bound uses only the embedding, distinctness outside S and edge preservation. Exactness after deletion is independently checked by `afterDeletion`. |
+| [Shortcuts.chainBound](Five/ChainBound.lean) | Retain connectivity of H−S. If that part is nonempty, require just one edge from it to S. This replaces connectivity of H and nonemptiness of S and permits isolated shared vertices. |
+| [H_d and the copies](Five/Realization.lean) | The lower bound uses only the embedding, distinctness outside S and edge preservation. Exactness after deletion is independently checked by [`afterDeletion`](Five/Extras/Deletion.lean). |
 | [Ω_d](Five/KonigLimit.lean) and [restriction](Five/Transfer.lean) | Two vertex comparisons encode a state. Arbitrary group labels and empty groups can be discarded. Injectivity and preservation of edges between private vertices suffice for restriction. |
 | [König](Five/Konig.lean) | Finite nonempty levels and composable projections suffice. No surjectivity is used. Mark states reached from infinitely many chosen later states, then use finite pigeonhole at the next level. |
 | [lem:expansion-chain-bound](Five/Limit.lean) | Eventual preservation of edges, membership, privacy and strict comparisons suffices for each finite witness. The depth may depend on the witness. |
@@ -113,9 +113,9 @@ For the weaker chain lemma, fix a private group U. If no edge leaves
 it, connectivity of the private part puts every private vertex in U.
 The assumed edge to S then leaves U, a contradiction. Thus a positive
 class UW can be prepended to UU whenever UU is positive. This costs
-at least one unit of height. The same [privateFromExit](Five/ChainBound.lean)
-proves the private bound in both versions. The paper's two applications
-have connected H, so the weaker statement is optional.
+at least one unit of height. [`privateFromExit`](Five/ChainBound.lean) proves the private bound.
+Both applications obtain the required edge from connectivity of H and
+nonemptiness of S, then invoke `Shortcuts.chainBound`.
 
 ## Fan placement and internal classes
 
@@ -124,13 +124,13 @@ have connected H, so the weaker statement is optional.
 | [Maximality](Five/Chains.lean) and [eq:count](Five/FanTools.lean) | Positive weights and the chain budget suffice. The proof of the numerical count needs only the left spokes. No fan or internal-height assumption enters. |
 | [Placement](Five/Placement.lean) | The forest fields imply disjointness. A tail suffices for avoiding any finite set. |
 | [lem:nine](Five/SideShortcut.lean) | The inclusive bound nine can be lowered to eight, or seven if K contains an edge. Each side has at most 4 − h(KK) groups. Eight external groups is an upper bound, with sharpness unresolved. |
-| [lem:selection](Five/FanTools.lean) | Part (a) works for every n. Part (b) requires injectivity separately at each end, without disjointness across ends. The constant rank argument is unchanged. |
+| [lem:selection](Five/FanTools.lean) | [Part (a)](Five/Extras/Bounds.lean) works for every n. Part (b) requires injectivity separately at each end, without disjointness across ends. The constant rank argument is unchanged. |
 | [lem:fanedges](Five/FanTools.lean) | Part (a) needs only the four disjoint edges and the spokes. Three fail for this local argument by sharp_one. Part (b) needs distinct Q ends only. Three suffice because the median rule leaves at most two exceptions. Two fail locally by [fanTwo](Five/Shortcuts.lean). |
 | [lem:escape](Five/FanTools.lean) | Part (i) uses only the first endpoint's membership and four late pairs. Part (ii) uses a complete bipartite graph on two vertices per side. |
 | [lem:marked-edge](Five/InternalThree.lean) | The proof applies to subgraphs. When S = T, use the spoke from s directly. Six heads suffice for the side step, as proved separately below. F_N uses seven heads per side. |
-| [lem:isolation](Five/InternalThree.lean) | Weight four fixes the sole possible group per side. Two exceptions per side suffice. The one-step proof only needs [finiteness](Five/Isolation.lean). |
-| [lem:no-internal-three](Five/InternalThree.lean) | The three rank descents in the original proof can be replaced by [one application inside a three-rainbow](Five/Isolation.lean). |
-| [lem:rich](Five/InternalTwo.lean) | Freshness and height two can both be dropped. Take a fresh tail, derive height two from the displayed edges and the preceding height bound, then apply the central-head argument in the original fan. |
+| [lem:isolation](Five/Extras/CaseAnalysis.lean) | Weight four fixes the sole possible group per side. Two exceptions per side suffice. The one-step proof only needs [finiteness](Five/Isolation.lean). |
+| [lem:no-internal-three](Five/Extras/CaseAnalysis.lean) | The three rank descents in the original proof can be replaced by [one application inside a three-rainbow](Five/Isolation.lean). |
+| [lem:rich](Five/InternalTwo.lean) | Freshness and height two can both be dropped. The nested pair gives height at least two. In `outsideHeads` a single tail avoids both outer endpoints and all exceptional heads. The central-head argument applies to the original fan. |
 
 ### Six path edges suffice locally
 
@@ -156,13 +156,13 @@ be delayed until [stay](Five/InternalTwo.lean), where it is needed.
 The six patches must be disjoint. The [tail argument](Five/InternalTwo.lean)
 allows us to drop the additional separation check between a patch and
 the inner fan. The stronger geometric property is still proved in
-`patch_triangle`. The final internal bound is just arithmetic.
+[`patch_triangle`](Five/Extras/CaseAnalysis.lean). The final internal bound is just arithmetic.
 
 ### Within-group reversal
 
 Both proofs handle the two possible orientations directly, including
 the case of an m vertex after y. Reflection is still used. The separate
-[within-group reversal theorem](Five/Expansion.lean) checks the symmetry
+[within-group reversal theorem](Five/Extras/Reversal.lean) checks the symmetry
 described in the paper. Neither theorem depends on it.
 
 ## Section 5 and completion
