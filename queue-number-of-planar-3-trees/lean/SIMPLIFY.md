@@ -7,7 +7,7 @@ distinguishes these arguments from additional results verified separately.
 The finite examples test the hypotheses of individual lemmas. They make
 no claim about extending a local configuration to an ordered expansion.
 
-## Suggested manuscript edits in order of impact
+## Simplifications used in the proofs
 
 1. **Apply the marked-edge lemma just once.** Let (a,b) be the
    innermost edge of a three-rainbow in UU. The same argument as in
@@ -41,17 +41,17 @@ seven heads per side of the marked graph.
 
 | Result | What the proof needs | Evidence |
 |---|---|---|
-| Height and rank, lines 99–103 | A bound on actual rainbow sizes suffices for attainment. Finiteness of the entire graph is unnecessary. | [Bounded.attained, rank_attained, rank_strict](Five/Height.lean) |
-| Groups and chains, lines 402–425 | Only groups sharing a boundary need the privacy check. An explicit global bound on all classes is redundant once the chain bound is stated for witnesses. | [Above, classBound, sum_heights](Five/Groups.lean) |
-| Fans, lines 427–445 | The birth time need only increase. A separate successor-round axiom is redundant since every child retains its parent's head. | [Forest.step, Fan.increasing, Fan.fresh](Five/Fans.lean) |
-| Reversal, lines 449–452 | Reversing a single internal class requires agreement with the reverse order on its fibre. Cross classes also use consecutiveness in both orders. No height bound is needed. | [internal_reverse, cross_reverse, within_height](Five/Extras/Reversal.lean) |
-| lem:nesting, lines 454–474 | Adjacency implies avoidance. Corresponding ends of different sorted rainbows need only be distinct. Once two cuts agree, the two pivot ends suffice for adjacency to y, with the left ends avoiding y. The constant 2r+2 is sharp at r = 1 and r = 2. General sharpness remains open here. | [Bow.lemNesting](Five/Common.lean), [pivotPair](Five/Shortcuts.lean), [sharp_one and sharp_two](Five/Sharp.lean) |
-| lem:sandwich, lines 495–505 | No positivity hypothesis is needed beyond the displayed edges. Even without xc, the only possible neighbour of x in K is c. Adjacency xc then gives freezing. | [onlyPossible, medianRule](Five/Common.lean) |
-| lem:two-spoke, lines 522–533 | For x < y the two adjacencies xq and yp already force x ≤ g ≤ y given the outer spokes and height bound. The upper bound of three common neighbours is attained. | [twoSpoke](Five/Common.lean), [Shortcuts.twoSpoke](Five/Common.lean) and [twoSpokeSharp](Five/Shortcuts.lean) |
+| Height and rank | A bound on actual rainbow sizes suffices for attainment. Finiteness of the entire graph is unnecessary. | [Bounded.attained, rank_attained, rank_strict](Five/Height.lean) |
+| Groups and chains | Only groups sharing a boundary need the privacy check. An explicit global bound on all classes is redundant once the chain bound is stated for witnesses. | [Above, classBound, sum_heights](Five/Groups.lean) |
+| Fans | The birth time need only increase. A separate successor-round axiom is redundant since every child retains its parent's head. | [Forest.step, Fan.increasing, Fan.fresh](Five/Fans.lean) |
+| Reversal | Reversing a single internal class requires agreement with the reverse order on its fibre. Cross classes also use consecutiveness in both orders. No height bound is needed. | [internal_reverse, cross_reverse, within_height](Five/Extras/Reversal.lean) |
+| `lem:nesting` | Adjacency implies avoidance. Corresponding ends of different sorted rainbows need only be distinct. Once two cuts agree, the two pivot ends suffice for adjacency to y, with the left ends avoiding y. The constant 2r+2 is sharp at r = 1 and r = 2. General sharpness remains open here. | [Bow.lemNesting](Five/Common.lean), [pivotPair](Five/Shortcuts.lean), [sharp_one and sharp_two](Five/Sharp.lean) |
+| `lem:sandwich` | No positivity hypothesis is needed beyond the displayed edges. Even without xc, the only possible neighbour of x in K is c. Adjacency xc then gives freezing. | [onlyPossible, medianRule](Five/Common.lean) |
+| `lem:two-spoke` | For x < y the two adjacencies xq and yp already force x ≤ g ≤ y given the outer spokes and height bound. The upper bound of three common neighbours is attained. | [twoSpoke](Five/Common.lean), [Shortcuts.twoSpoke](Five/Common.lean) and [twoSpokeSharp](Five/Shortcuts.lean) |
 
 ### Interface audit
 
-The [field table](README.md#expansion-interface) records the uses in
+The [field table](REPORT.md#expansion-interface) records the uses in
 the proof. In particular, injectivity of heads and of child
 slots proves disjointness, birth times exclude older corners, and
 coverage starts fans even on edges selected far inside a patch.
@@ -165,7 +165,7 @@ the case of an m vertex after y. Reflection is still used. The separate
 [within-group reversal theorem](Five/Extras/Reversal.lean) checks the symmetry
 described in the paper. Neither theorem depends on it.
 
-## Section 5 and completion
+## Case analysis and completion
 
 | Lemma | Hypotheses and possible changes |
 |---|---|
