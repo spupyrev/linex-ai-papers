@@ -1,0 +1,1177 @@
+% Build with latexmk -pdf planar-tracks-v2.tex using refs.bib.
+
+\documentclass[a4paper,11pt]{article}
+
+% Page layout and typography
+\usepackage[margin=3cm]{geometry}
+\usepackage{kpfonts}
+\usepackage{microtype}
+
+% Mathematics, proofs, and lists
+\usepackage{mathtools,amssymb,amsthm}
+\usepackage{thm-restate}
+\usepackage{enumitem}
+
+% Figures and tables
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric}
+
+% References
+\definecolor{linkblue}{HTML}{2B4C7E}
+\definecolor{brightmaroon}{rgb}{0.76,0.13,0.28}
+\usepackage[nocompress]{cite}
+\usepackage[colorlinks,allcolors=linkblue]{hyperref}
+\usepackage[nameinlink,capitalize,noabbrev,sort]{cleveref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{claim}{Claim}
+\newtheorem{corollary}{Corollary}
+
+% Use \df for a term at its first definition.
+\newcommand{\df}[1]{\textcolor{brightmaroon}{\emph{#1}}}
+\DeclareMathOperator{\tn}{tn}
+\newcommand{\tr}[1]{\operatorname{track}(#1)}
+\newcommand{\Th}{\Theta}
+
+% Colors for the track diagrams
+\definecolor{ink}{HTML}{132937}
+\definecolor{teal}{HTML}{006C67}
+\definecolor{dim}{HTML}{48616D}
+\definecolor{rust}{HTML}{AA4B25}
+
+\newcommand{\papertitle}{Track Layouts of 2-Trees, 3-Trees and Planar Graphs}
+\newcommand{\authorname}{Sergey Pupyrev}
+\title{\papertitle}
+\author{
+    \authorname \\
+    \small \texttt{spupyrev@gmail.com}
+}
+\date{}
+\hypersetup{pdftitle={\papertitle}, pdfauthor={\authorname}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+    A track layout of a graph consists of a proper vertex coloring and a
+    linear order of each color class, such that no two edges between the
+    same two color classes have their ends in opposite orders. The track
+    number of a graph is the minimum number of colors in a track layout.
+
+    We prove that $2$-trees, $3$-trees and planar $3$-trees have track
+    number at most $12$, $96$ and $20$, respectively. With the product structure
+    theorem, the bound for planar $3$-trees implies that every planar graph
+    has track number at most $180$. The key is a construction that turns
+    layouts of the bags of a tree-partition on $t$ tracks, whose cliques
+    split into $c$ nicely ordered classes, into a layout on $(c+2)t$
+    tracks. In the other direction, we construct a $2$-tree, a $3$-tree and
+    a planar $3$-tree that require $8$, $14$ and $10$ tracks, respectively.
+    The last bound also holds for planar graphs.
+
+    The upper bounds have been formally verified in \href{https://github.com/spupyrev/linex-ai-papers/tree/main/track-number-of-planar-graphs/lean_v2}{Lean~4}.
+\end{abstract}
+
+\paragraph{Declaration of generative AI use.}
+The proof of the main result was discovered by GPT-6.3-Astra, which also prepared
+a Lean proof.
+The author then restructured the proof, simplified arguments, and improved the presentation.
+
+
+\section{Introduction}
+\label{sec:intro}
+
+A \df{track layout} of a graph is a partition of its vertices into
+linearly ordered independent sets, called \df{tracks}, such that no two
+edges between the same two tracks cross. That is, two independent edges
+between two tracks have their ends in the same relative order on both
+tracks; otherwise they form an \df{X-crossing}. The \df{track number}
+$\tn(G)$ of a graph $G$ is the minimum number of tracks in a track
+layout of $G$.
+
+Track layouts were introduced by Dujmovi\'c, Morin, and
+Wood~\cite{DMW05}. A graph with $n$ vertices has a three-dimensional
+straight-line grid drawing of size $O(1)\times O(1)\times O(n)$ if and
+only if it has track number $O(1)$~\cite{DPW04,DMW05}. Track layouts are
+also related to queue layouts: every graph with a $t$-track layout has a
+$(t-1)$-queue layout, and the track number is bounded by a function of
+the queue number~\cite{DPW04}. Alam, Bekos, Gronemann, Kaufmann, and
+Pupyrev~\cite{ABGKP20} showed that every planar $3$-tree has queue number
+at most five and that some planar $3$-trees require at least four queues.
+
+Graphs of bounded treewidth have bounded track number~\cite{DMW05}. For
+$k$-trees, Wiechert~\cite{Wie17} proved the general upper bound $(k+1)(2^{k+1}-2)^k$.
+Dujmovi\'c, Joret, Micek, Morin, Ueckerdt, and Wood~\cite{DJMMUW20}
+showed that every planar graph has a partition of its vertices whose
+parts meet every BFS layer in at most three vertices and whose quotient
+is planar with treewidth at most three. Pupyrev~\cite{Pup20} used this
+partition to prove that planar graphs have track number at most $225$,
+via a $25$-track layout of planar $3$-trees, and found a planar $3$-tree
+that requires eight tracks. Bekos, Da Lozzo, Hlin\v{e}n\'y, and
+Kaufmann~\cite{BDHK26} report the bounds $[7,14]$ for $2$-trees and
+$[8,24]$ for planar $3$-trees, and an upper bound of $216$ for planar
+graphs. \Cref{tab:bounds} summarizes these bounds and
+the new ones.
+
+\begin{table}[t]
+    \centering
+    \caption{Bounds on the maximum track number of a graph in each class.}
+    \label{tab:bounds}
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllll@{}}
+        \toprule
+        & \multicolumn{2}{c}{Lower bound} & \multicolumn{2}{c}{Upper bound}\\
+        \cmidrule(lr){2-3}\cmidrule(l){4-5}
+        Class & Old & New & Old & New\\
+        \midrule
+        $2$-trees & $7$~\cite{BDHK26} & $\mathbf{8}$ [Thm.~\ref{thm:two}]
+            & $14$~\cite{BDHK26} & $\mathbf{12}$ [Thm.~\ref{thm:upper}]\\
+        $3$-trees & $10$~\cite{DMW05} & $\mathbf{14}$ [Thm.~\ref{thm:three}]
+            & $5{,}415$~\cite{DGLM05} & $\mathbf{96}$ [Thm.~\ref{thm:upper}]\\
+        Planar $3$-trees & $8$~\cite{Pup20} & $\mathbf{10}$ [Thm.~\ref{thm:planar}]
+            & $24$~\cite{BDHK26} & $\mathbf{20}$ [Thm.~\ref{thm:upper}]\\
+        Planar graphs & $8$~\cite{Pup20} & $\mathbf{10}$ [Thm.~\ref{thm:planar}]
+            & $216$~\cite{BDHK26} & $\mathbf{180}$ [Cor.~\ref{cor:planar}]\\
+        \bottomrule
+    \end{tabular*}
+\end{table}
+
+\begin{restatable}{theorem}{upperthm}
+    \label{thm:upper}
+    The following upper bounds hold.
+    \begin{enumerate}[label=(\alph*),noitemsep]
+        \item Every $2$-tree has track number at most $12$.
+        \item Every $3$-tree has track number at most $96$.
+        \item Every planar $3$-tree has track number at most $20$.
+    \end{enumerate}
+\end{restatable}
+
+\begin{restatable}{corollary}{planarcor}
+    \label{cor:planar}
+    Every planar graph has track number at most $180$.
+\end{restatable}
+
+\begin{theorem}
+    \label{thm:lower}
+    The following lower bounds hold.
+    \begin{enumerate}[label=(\alph*),noitemsep]
+        \item There is a $2$-tree with track number at least $8$.
+        \item There is a $3$-tree with track number at least $14$.
+        \item There is a planar $3$-tree with track number at least $10$.
+    \end{enumerate}
+\end{theorem}
+
+\paragraph{Techniques.}
+Pupyrev~\cite[Lemma~5]{Pup20} turns layouts of $k$-trees on $t$ tracks,
+whose maximal cliques split into $c$ nicely ordered classes, into layouts
+of $(k+1)$-trees on $(2c+1)t$ tracks. \Cref{sec:upper} improves this to
+$(c+2)t$ tracks. The bags of a tree-partition are grouped by the sequence
+of clique classes on their path from the root, and these sequences are
+colored so that every two colors induce an order-preserving matching.
+For planar $3$-trees this gives $4\cdot5=20$ instead of $5\cdot5=25$
+tracks.
+
+The lower bounds use the common-neighbor argument of Dujmovi\'c, Morin,
+and Wood~\cite{DMW05} and Dujmovi\'c, P\'or, and Wood~\cite{DPW04}: a
+vertex between two neighbors of $z$ on its track has no neighbor on the
+track of $z$ other than $z$. \Cref{sec:tools} applies this argument at a
+vertex and then once more inside its neighborhood. \Cref{sec:two,sec:three,sec:planar}
+construct the three graphs of \cref{thm:lower}. The bound for planar
+$3$-trees relies on a computational lemma about a $192$-vertex maximal
+outerplanar graph (\cref{lem:outerplanar}).
+
+\section{Preliminaries}
+\label{sec:prelim}
+
+All graphs are finite and simple, and an edge between $u$ and $v$ is
+written $(u,v)$. A $t$-track layout of a graph $G$ is denoted by
+$\Th(G)$. We write $\tr{v}$ for the track of a vertex $v$. A layout may
+contain empty tracks, and
+deleting vertices or edges preserves a layout.
+
+\paragraph{Treewidth and tree-partitions.}
+A \df{$k$-tree} is a $k$-clique or a graph obtained from a $k$-tree by
+adding a vertex adjacent to exactly the vertices of a $k$-clique. A subgraph of a
+$k$-tree is a \df{partial $k$-tree}. Every partial $k$-tree is a subgraph
+of a $k$-tree~\cite{Bod98}, which we may take to have at least $k+1$
+vertices. Planar $3$-trees are obtained from a triangle by repeatedly
+inserting a vertex into a bounded face and joining it to the three
+corners of that face.
+
+A \df{tree-partition} of a graph $G$ is a pair
+$\big(T,\{T_x:x\in V(T)\}\big)$ consisting of a tree $T$ and a partition
+of $V(G)$ into sets $T_x$, such that every edge $(u,v)$ of $G$ satisfies
+$u,v\in T_x$ for some $x\in V(T)$, or $u\in T_x$ and $v\in T_y$ for an
+edge $(x,y)$ of $T$. The vertices of $T$ are \df{nodes}, and the sets
+$T_x$ are \df{bags}.
+
+\begin{lemma}[{\cite{DMW05}, see~\cite[Lemma~2]{Pup20}}]
+    \label{lem:tpart}
+    Let $G$ be a $k$-tree and $r$ a vertex of $G$. The connected
+    components of the BFS layers of $G$ from $r$ are the bags of a
+    tree-partition $\big(T,\{T_x:x\in V(T)\}\big)$ of $G$, where $T$ is
+    rooted at the node with bag $\{r\}$, with the following properties.
+    \begin{itemize}[noitemsep]
+        \item For every node $x$, the bag $T_x$ induces a connected partial
+        $(k-1)$-tree.
+        \item For every node $x$ with parent $y$, the vertices of $T_y$
+        having a neighbor in $T_x$ form a clique of size at most $k$,
+        called the \df{parent clique} of $x$.
+    \end{itemize}
+\end{lemma}
+
+In a planar graph, every BFS layer induces an outerplanar graph.
+Indeed, contracting all earlier layers, which induce a connected graph,
+gives a planar graph with a vertex adjacent to the whole layer. Hence the
+bags of a planar $3$-tree in \cref{lem:tpart} are outerplanar.
+
+\paragraph{Clique-colorable layouts.}
+Fix a track layout $\Th(G)$. A clique $C_1$ \df{precedes} a clique $C_2$,
+denoted $C_1\prec C_2$, if $u\le w$ for every track and all vertices
+$u\in C_1$ and $w\in C_2$ on that track~\cite{DMW05}. A set of cliques is
+\df{nicely ordered} if it can be listed as $C_1,\ldots,C_m$ with
+$C_i\prec C_j$ for all $i<j$. The layout is \df{$c$-clique-colorable}
+if the maximal cliques of $G$ can be partitioned into $c$ nicely ordered
+sets~\cite{Pup20}, which we call \df{classes}. A clique contained in a
+maximal clique $C$ can join the class of $C$ directly after $C$, since
+it meets every track in the vertex of $C$, if at all. Hence the set of
+all cliques of $G$ can also be partitioned into $c$ nicely ordered
+classes. Restricting a $c$-clique-colorable layout to a subgraph gives a
+$c$-clique-colorable layout.
+
+\begin{lemma}[{\cite[Lemma~4]{Pup20}}]
+    \label{lem:base}
+    Every tree admits a $2$-clique-colorable $3$-track layout, and every
+    outerplanar graph admits a $2$-clique-colorable $5$-track layout.
+\end{lemma}
+
+By restriction, \cref{lem:base} also applies to forests.
+
+\paragraph{Layered partitions.}
+An \df{$H$-partition} of a graph $G$ is a partition of $V(G)$ into
+bags $\{A_x:x\in V(H)\}$ indexed by the vertices of a graph $H$, such
+that every edge $(u,v)$ of $G$ satisfies $u,v\in A_x$ for some $x\in
+V(H)$, or $u\in A_x$ and $v\in A_y$ for an edge $(x,y)$ of $H$. A
+\df{layering} of $G$ is an ordered partition $(V_0,V_1,\ldots)$ of
+$V(G)$ such that every edge $(u,v)$ with $u\in V_i$ and $v\in V_j$
+satisfies $|i-j|\le1$. The \df{layered width} of an $H$-partition is the
+minimum integer $\ell$ such that, for some layering, $|A_x\cap V_i|\le\ell$
+for every bag $A_x$ and every $i\ge0$.
+
+\begin{lemma}[{\cite{DJMMUW20}, see~\cite[Lemma~3]{Pup20}}]
+    \label{lem:hpart}
+    Every planar graph has an $H$-partition of layered width $3$ such that
+    $H$ is planar and has treewidth at most $3$.
+\end{lemma}
+
+\begin{lemma}[{\cite[Lemma~6]{Pup20}}]
+    \label{lem:lift}
+    If a graph $G$ has an $H$-partition of layered width $\ell$, then
+    $\tn(G)\le3\ell\cdot\tn(H)$.
+\end{lemma}
+
+\section{Upper Bounds}
+\label{sec:upper}
+
+The nodes of the tree-partition of \cref{lem:tpart} are grouped by the
+sequence of classes of the parent cliques along their path from the
+root. These sequences form a tree, which the following lemma colors.
+
+\begin{lemma}
+    \label{lem:words}
+    Let $W$ be a finite rooted tree in which every node has at most $c$
+    children. Then $W$ admits a coloring with $c+2$ colors and a linear
+    order of each color class with the following properties.
+    \begin{enumerate}[label=(\alph*),noitemsep]
+        \item Every node and its neighbors have pairwise distinct colors.
+        \item For every two colors, the edges of $W$ between them form a
+        matching, and its ends occur in the same order in both color
+        classes.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    Color the nodes from the root downwards. Each node avoids the colors
+    of its parent, of its grandparent and of its siblings colored before
+    it, which are at most $c+1$ colors. The neighbors of a node are its
+    parent and its children. The children have pairwise distinct colors,
+    which differ from the color of the node and, as the colors of their
+    grandparent, from the color of its parent. This proves~(a), and
+    by~(a) the edges between two colors form a matching.
+
+    We order the color classes by induction on the number of nodes. A
+    single node is trivial. Otherwise remove a leaf $u$ with parent $p$,
+    and order the color classes of the remaining tree inductively. Let
+    $\alpha$ and $\beta$ be the colors of $u$ and $p$. By~(a), $p$ has no
+    remaining neighbor of color $\alpha$. Insert $u$ in the order of
+    $\alpha$ directly after the last node of color $\alpha$ matched to a
+    node of color $\beta$ preceding $p$, or first if there is no such
+    node. Nodes of color $\beta$ before $p$ have their partners before
+    $u$, and nodes after $p$ have their partners after all of these
+    partners, hence after $u$. The leaf $u$ has no other neighbor, so the
+    other matchings are unchanged.
+\end{proof}
+
+The next lemma improves the bound $t\cdot(2c+1)$ of
+Pupyrev~\cite[Lemma~5]{Pup20} to $t\cdot(c+2)$.
+
+\begin{lemma}
+    \label{lem:upper}
+    Let $G$ be a $k$-tree with a tree-partition
+    $\big(T,\{T_x:x\in V(T)\}\big)$ as in \cref{lem:tpart}, and suppose
+    that every bag $T_x$ admits a $c$-clique-colorable $t$-track layout.
+    Then $G$ admits a layout on $t\cdot(c+2)$ tracks. If $c$ is even and
+    $G$ has at least $k+1$ vertices, this layout is
+    $c(c+1)$-clique-colorable.
+\end{lemma}
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+        bag/.style={draw=ink,fill=teal!12,ellipse,minimum width=1.25cm,
+            minimum height=.62cm,inner sep=1pt},
+        word/.style={right,font=\scriptsize,text=dim},
+        cls/.style={font=\scriptsize,text=rust}]
+        \node[bag] (r) at (0,0) {$r$};
+        \node[bag] (x1) at (-2.6,-1.5) {$x_1$};
+        \node[bag] (x2) at (0,-1.5) {$x_2$};
+        \node[bag] (x3) at (2.6,-1.5) {$x_3$};
+        \node[bag] (y1) at (-2.6,-3) {$y_1$};
+        \node[bag] (y2) at (2.6,-3) {$y_2$};
+        \draw[ink] (r)--node[cls,above left]{$1$}(x1);
+        \draw[ink] (r)--node[cls,left]{$2$}(x2);
+        \draw[ink] (r)--node[cls,above right]{$1$}(x3);
+        \draw[ink] (x1)--node[cls,left]{$2$}(y1);
+        \draw[ink] (x3)--node[cls,left]{$2$}(y2);
+        \node[word] at (r.east) {$w=\varepsilon$};
+        \node[word] at (x1.east) {$w=1$};
+        \node[word] at (x2.east) {$w=2$};
+        \node[word] at (x3.east) {$w=1$};
+        \node[word] at (y1.east) {$w=12$};
+        \node[word] at (y2.east) {$w=12$};
+        \node at (0,-3.9) {(a)};
+    \end{tikzpicture}\hspace{1.2cm}
+    \begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+        wn/.style={circle,draw=ink,minimum size=.62cm,inner sep=1pt},
+        kap/.style={right,font=\scriptsize,text=dim}]
+        \node[wn,fill=teal!40] (e) at (0,0) {$\varepsilon$};
+        \node[wn,fill=rust!35] (w1) at (-.9,-1.5) {$1$};
+        \node[wn,fill=ink!20] (w2) at (.9,-1.5) {$2$};
+        \node[wn,fill=dim!45] (w12) at (-.9,-3) {$12$};
+        \draw[ink] (e)--(w1) (e)--(w2) (w1)--(w12);
+        \node[kap] at (e.east) {$\kappa=0$};
+        \node[kap] at (w1.east) {$\kappa=1$};
+        \node[kap] at (w2.east) {$\kappa=2$};
+        \node[kap] at (w12.east) {$\kappa=3$};
+        \node at (0,-3.9) {(b)};
+    \end{tikzpicture}
+
+    \bigskip
+    \begin{tikzpicture}[x=1.15cm,y=1cm,font=\small,
+        blk/.style={fill=teal!12,rounded corners=2pt}]
+        \foreach \lo/\hi in {0/1.6,2.4/4} {
+            \fill[blk] (\lo-.15,1.15) rectangle (\hi+.15,1.45);
+            \fill[blk] (\lo-.15,-.15) rectangle (\hi+.15,.15);
+        }
+        \draw[dim,line width=.6pt] (-.4,1.3)--(4.4,1.3) (-.4,0)--(4.4,0);
+        \node[left] at (-.45,1.3) {$(i,\kappa(1))$};
+        \node[left] at (-.45,0) {$(i',\kappa(12))$};
+        \node[above] at (.8,1.45) {$x_1$};
+        \node[above] at (3.2,1.45) {$x_3$};
+        \node[below] at (.8,-.15) {$y_1$};
+        \node[below] at (3.2,-.15) {$y_2$};
+        \draw[teal,thick] (1.2,1.3)--(.4,0) (1.2,1.3)--(1.2,0)
+            (2.8,1.3)--(2.8,0) (2.8,1.3)--(3.6,0);
+        \foreach \x in {.4,1.2,2.8,3.6} {
+            \fill[ink] (\x,1.3) circle (2.2pt);
+            \fill[ink] (\x,0) circle (2.2pt);
+        }
+        \node at (2,-.95) {(c)};
+    \end{tikzpicture}
+    \caption{The construction of \cref{lem:upper} with $c=2$ classes.
+        (a)~A tree-partition drawn with bags as blobs. The edge to a child
+        is labelled by the class of its parent clique, and $w$ is the word
+        of the node. The nodes $y_1$ and $y_2$ have the same word but
+        different parents. (b)~The tree of words, colored with $c+2=4$
+        colors as in \cref{lem:words}. (c)~Two tracks of the layout. The
+        track of color $\kappa(1)$ contains the bags of $x_1$ and $x_3$ in
+        the node order, and the track of color $\kappa(12)$ contains the
+        bags of $y_1$ and $y_2$ in the order of their parents, so the edges
+        between them do not cross.}
+    \label{fig:words}
+\end{figure}
+
+\begin{proof}
+    We assign each node a word over the clique classes, color the words
+    by \cref{lem:words}, and define the track of a vertex by its track in
+    its bag and the color of the word of its node (\cref{fig:words}).
+
+    \emph{Words.} Fix $c$-clique-colorable layouts $\Th(T_x)$ of the bags,
+    with classes $1,\ldots,c$ and a nice order of each class. The root of
+    $T$ gets the empty word. A node $x$ with parent $y$ gets the word
+    $w(x)=w(y)\,i$, where $i$ is the class of the parent clique of $x$ in
+    $\Th(T_y)$. The words form a rooted tree $W$, in which $w\,i$ is a
+    child of $w$, and every word has at most $c$ children. Fix a coloring
+    $\kappa$ of $W$ and orders of its color classes as in \cref{lem:words}.
+
+    \emph{Node order.} We order the nodes with the same word by induction
+    on the length of the word. The root is alone. Nodes with word $w\,i$
+    are ordered first by the order of their parents, which have word $w$,
+    and then, for a common parent, by the nice order of class $i$ of their
+    parent cliques. Nodes with the same parent clique are ordered
+    arbitrarily.
+
+    \emph{Tracks.} A vertex $v\in T_x$ gets the track $(i_v,j_v)$, where
+    $i_v$ is the track of $v$ in $\Th(T_x)$ and $j_v=\kappa(w(x))$. There
+    are $t\cdot(c+2)$ tracks. On each track, the vertices are ordered first
+    by the word of their node in the order of color $j_v$, then by their
+    node in the node order, and then by the order of $\Th(T_x)$.
+
+    \emph{Adjacent vertices lie on distinct tracks.} An edge within a bag
+    $T_x$ joins two tracks of $\Th(T_x)$. An edge between two bags joins
+    the bags of a node and its child, whose words are adjacent in $W$ and
+    hence have distinct colors.
+
+    \emph{No X-crossing.} Let $(u_1,v_1)$ and $(u_2,v_2)$ be independent
+    edges with $u_1,u_2$ on one track of color $\alpha$ and $v_1,v_2$ on
+    one track of color $\beta$. If $\alpha=\beta$, both edges lie within
+    bags. Within one bag, the layout of the bag applies. Otherwise the
+    order of the two nodes, which is the same on all tracks of color
+    $\alpha$, decides both comparisons.
+
+    If $\alpha\ne\beta$, each edge $(u_s,v_s)$ joins the bags of a node
+    $p_s$ and a child $x_s$ of $p_s$, for $s=1,2$, and the words of $p_s$
+    and $x_s$ form an edge of $W$. If the two edges of $W$ differ, the order
+    of their ends agrees in both colors by \cref{lem:words}(b). Otherwise
+    $p_1,p_2$ have the same word, and so do $x_1,x_2$. If $x_1\ne x_2$ and
+    $p_1\ne p_2$, then $x_1$ precedes $x_2$ if and only if $p_1$ precedes
+    $p_2$. If $x_1\ne x_2$ and $p_1=p_2$, say $x_1$ precedes $x_2$, then
+    the parent clique of $x_1$ precedes that of $x_2$ in a nice order. The
+    ends of the edges in $T_{p_1}$ lie in these parent cliques, so they
+    occur in nondecreasing order. If $x_1=x_2$, the ends in $T_{p_1}$ lie
+    on one track and in the parent clique of $x_1$, so they coincide and
+    the edges are not independent.
+
+    \emph{Clique classes.} Let $c$ be even and let $G$ have at least $k+1$
+    vertices. Then the maximal cliques of $G$ are its $(k+1)$-cliques. A
+    $(k+1)$-clique $C$ meets at least two bags, since the bags are partial
+    $(k-1)$-trees and have clique number at most $k$. The nodes whose bags
+    meet $C$ are pairwise adjacent in $T$, so $C$ meets exactly the bags of
+    a node $p$ and of a child $x$ of $p$. Its vertices in $T_p$ lie in the
+    parent clique of $x$.
+
+    Since $c+2$ is even, the pairs of colors can be partitioned into $c+1$
+    perfect matchings $M_0,\ldots,M_c$. For instance, label the colors by
+    $\infty$ and the integers modulo $c+1$, and let $M_s$ pair $\infty$
+    with $s$ and $s-j$ with $s+j$ for $1\le j\le c/2$. The class of $C$ is
+    $(s,i)$, where $M_s$ contains the pair $\{\kappa(w(p)),\kappa(w(x))\}$
+    and $i$ is the class of $C\cap T_x$ in $\Th(T_x)$. There are $c(c+1)$
+    classes.
+
+    Within a class $(s,i)$, cliques with distinct pairs of colors in $M_s$
+    use disjoint sets of tracks, so we may order these groups arbitrarily.
+    For one pair of colors, order the cliques by the edge of $W$ formed by
+    $w(p)$ and $w(x)$, in the order of \cref{lem:words}(b), then by $x$ in
+    the node order, and then by $C\cap T_x$ in the nice order of class $i$
+    of $\Th(T_x)$. We check that $C_1\prec C_2$ whenever $C_1$ comes first,
+    on every track shared by $C_1$ and $C_2$, with nodes $p_1,x_1$ and
+    $p_2,x_2$. For distinct edges of $W$, the ends of these edges decide
+    the order on both colors. Let the edge of $W$ be the same and $x_1$
+    precede $x_2$. On a track of the children, the vertex of $C_1$
+    precedes that of $C_2$. On a track of the parents, the vertices lie in
+    the parent cliques of $x_1$ and $x_2$; if $p_1\ne p_2$, then $p_1$
+    precedes $p_2$, and if $p_1=p_2$, the parent cliques are in nice order.
+    For $x_1=x_2$, the nice order of class $i$ of $\Th(T_{x_1})$ decides the
+    order on the child side, and both cliques meet a parent track in the
+    same vertex of the parent clique.
+\end{proof}
+
+\upperthm*
+\begin{proof}
+    Apply \cref{lem:upper} with the tree-partition of \cref{lem:tpart}. We
+    may assume that the graph has more vertices than the size of its
+    initial clique, since otherwise one track per vertex suffices.
+
+    The bags of a $2$-tree are partial $1$-trees, that is, forests. They
+    have $2$-clique-colorable $3$-track layouts by \cref{lem:base}. Hence
+    $2$-trees admit $6$-clique-colorable layouts on $4\cdot3=12$ tracks.
+    The bags of a $3$-tree are partial $2$-trees, which are subgraphs of
+    $2$-trees with at least three vertices~\cite{Bod98}. Restricting the layouts of these $2$-trees
+    gives $6$-clique-colorable $12$-track layouts of the bags, and
+    \cref{lem:upper} gives $(6+2)\cdot12=96$ tracks. The bags of a planar
+    $3$-tree are outerplanar, so they have $2$-clique-colorable $5$-track
+    layouts by \cref{lem:base}, and \cref{lem:upper} gives $4\cdot5=20$
+    tracks.
+\end{proof}
+
+Iterating \cref{lem:upper} gives, for every $k$, a $c_k$-clique-colorable
+$t_k$-track layout of every $k$-tree with at least $k+1$ vertices, where
+\[
+    (t_1,c_1)=(3,2),\qquad t_{k+1}=(c_k+2)\,t_k,\qquad c_{k+1}=c_k(c_k+1),
+\]
+and every $c_k$ is even. Hence $k$-trees have track number at most $t_k$. For instance, $c_3=42$ and $t_4=4{,}224$.
+
+\planarcor*
+\begin{proof}
+    By \cref{lem:hpart}, a planar graph $G$ has an $H$-partition of
+    layered width $3$, where $H$ is planar with treewidth at most $3$.
+    Such a graph $H$ is a subgraph of a planar
+    $3$-tree~\cite[Lemma~2]{BDHK26}, so $\tn(H)\le20$ by
+    \cref{thm:upper}. By \cref{lem:lift},
+    $\tn(G)\le3\cdot3\cdot20=180$.
+\end{proof}
+
+\section{Tools for Lower Bounds}
+\label{sec:tools}
+
+The lower bounds rely on two facts about a track layout. Both follow
+directly from the absence of X-crossings. Throughout, ``first'', ``last'',
+``before'' and ``after'' refer to the order on a track, while ``created
+before'' refers to the round in which a vertex was created.
+
+\begin{itemize}[leftmargin=*,noitemsep]
+    \item \df{Order transfer.} If $x^-<x<x^+$ on a track and $y^-,y,y^+$
+    are respective neighbors on a second track, all distinct, then
+    $y^-<y<y^+$.
+    \item \df{Blocking.} If $u^-<u<u^+$ on a track and $z$ is a common
+    neighbor of $u^-$ and $u^+$, then $z$ is the only possible neighbor
+    of $u$ on $\tr{z}$. An edge from $u$ to a vertex before $z$ crosses
+    $(u^-,z)$, and an edge to a vertex after $z$ crosses $(u^+,z)$
+    (\cref{fig:blocking}). We say that $\tr{z}$ is \df{blocked} at $u$, with
+    \df{exception} $z$. Two such common neighbors block two tracks at
+    once, as in the Q-configuration of~\cite{Pup20}.
+\end{itemize}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[x=1.09cm,y=.89cm,font=\small,every node/.style={outer sep=1.8pt}]
+        \draw[dim,line width=.6pt] (0,0)--(9,0) (0,1.8)--(9,1.8);
+        \draw[teal,line width=1.4pt] (1,0)--(4.5,1.8)--(8,0);
+        \draw[rust,dashed,thick] (1,1.8)--(4.5,0)--(8,1.8);
+        \foreach \i in {1,4.5,8} {
+            \fill[teal] (\i,0) circle (2.6pt);
+        }
+        \fill[teal] (4.5,1.8) circle (2.6pt);
+        \foreach \i in {1,8} {
+            \draw[rust,fill=white,thick] (\i,1.8) circle (2.6pt);
+        }
+        \node[above] at (4.5,1.8) {$z$};
+        \node[below] at (4.5,0) {$u$};
+        \node[below] at (1,0) {$u^-$};
+        \node[below] at (8,0) {$u^+$};
+        \node[above,rust] at (1,1.8) {earlier};
+        \node[above,rust] at (8,1.8) {later};
+    \end{tikzpicture}
+    \caption{Blocking at $u$. Each dashed edge would form an X-crossing
+        with a solid edge.}
+    \label{fig:blocking}
+\end{figure}
+
+Combining the two facts gives the following lemma, which we apply to
+neighbors that share a track.
+
+\begin{lemma}
+    \label{lem:flank}
+    Let $x^-<x<x^+$ on a track, and let $y^-\ne y^+$ be neighbors of
+    $x^-$ and $x^+$, respectively, on a track $M$, both adjacent to a vertex
+    $a$. Then
+    $\tr{a}$ is blocked, with exception $a$, at every neighbor of $x$ on $M$
+    other than $y^-$ and $y^+$.
+\end{lemma}
+\begin{proof}
+    For such a neighbor $y$, order transfer gives $y^-<y<y^+$, and
+    blocking applies.
+\end{proof}
+
+The next lemma applies order transfer twice (\cref{fig:transfer}).
+
+\begin{lemma}
+    \label{lem:transfer}
+    Let $q_{-2}<q_{-1}<q<q_1<q_2$ lie on a track $Q$, let $i$ and $j$ be
+    tracks such that $i$, $j$ and $Q$ are distinct, and let $d$ be a
+    vertex. For each of the five vertices $w$, let $B_w$ be a set of
+    vertices, such that the five sets are pairwise disjoint and avoid the
+    five vertices. Suppose that
+    \begin{itemize}[noitemsep]
+        \item for $s=\pm2$, the vertex $q_s$ has a neighbor in $B_{q_s}$
+        on $j$ adjacent to $d$, and
+        \item for $s=\pm1$, the vertex $q_s$ has two adjacent neighbors in
+        $B_{q_s}$, one on $i$ and one on $j$.
+    \end{itemize}
+    Let $r,v\in B_q$ with $(q,r)$ and $(r,v)$ edges, $\tr{r}=i$ and
+    $\tr{v}=j$. Then $\tr{d}$ is blocked at $v$ with exception $d$.
+\end{lemma}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[x=1.22cm,y=.97cm,font=\small,every node/.style={outer sep=1.8pt}]
+        \foreach \y/\t in {2/Q,1/i,0/j} {
+            \draw[dim,line width=.6pt](-.3,\y)--(8.3,\y);
+            \node[left] at (-.35,\y) {$\t$};
+        }
+        \foreach \xx/\lab in {0/{q_{-2}},2/{q_{-1}},4/q,6/{q_1},8/{q_2}} {
+            \fill[ink] (\xx,2) circle(2.45pt);
+            \node[above] at (\xx,2){$\lab$};
+        }
+        \foreach \xx/\co in {2/teal,6/teal} {
+            \draw[\co,thick](\xx,2)--(\xx,1) (\xx,2)--(\xx+.75,0)--(\xx,1);
+            \fill[\co](\xx,1) circle(2.6pt);
+            \fill[\co](\xx+.75,0) circle(2.6pt);
+        }
+        \foreach \xx in {0,8} {
+            \draw[ink,thick] (\xx,2)--(\xx,0);
+            \fill[ink](\xx,0) circle(2.5pt);
+        }
+        \draw[rust,very thick](4,2)--(4,1)--(4.7,0);
+        \fill[rust](4,1)circle(2.6pt);
+        \fill[rust](4.7,0)circle(2.6pt);
+        \foreach \xx/\lab in {2/{r_-},4/r,6/{r_+}} {
+            \node[left] at (\xx,1.25){$\lab$};
+        }
+        \foreach \xx/\lab in {0/{z_-},2.75/{v_-},4.7/v,6.75/{v_+},8/{z_+}} {
+            \node[below] at (\xx,0){$\lab$};
+        }
+    \end{tikzpicture}
+    \caption{Two-step transfer from track $Q$ through $i$ to $j$. The
+        vertices $z_-$ and $z_+$ are adjacent to $d$, which is not shown.}
+    \label{fig:transfer}
+\end{figure}
+
+\begin{proof}
+    Let $z_-$ and $z_+$ be the neighbors of $q_{-2}$ and $q_2$ given by the
+    first assumption, and let $r_\pm$ and $v_\pm$ be the neighbors of
+    $q_{\pm1}$ on $i$ and $j$ given by the second. All compared vertices are
+    distinct, since the five sets are disjoint. Order transfer from $Q$ to $i$ gives $r_-<r<r_+$, and from $i$ to $j$
+    it gives $v_-<v<v_+$. Order transfer from $Q$ to $j$ along the edges
+    $(q_{-2},z_-)$, $(q_{-1},v_-)$, $(q_1,v_+)$ and $(q_2,z_+)$ gives
+    $z_-<v_-<v_+<z_+$. Thus $v$ lies between the neighbors $z_-$ and
+    $z_+$ of $d$, and blocking applies.
+\end{proof}
+
+\section{A 2-Tree Requiring Eight Tracks}
+\label{sec:two}
+
+Let $D_2$ be the $2$-tree obtained from an edge $(a,b)$ in $13$ rounds: in each
+round, add $105$ new vertices on every edge created in the preceding
+round, each adjacent to both ends of the edge. In the first round, $(a,b)$ is
+the only such edge. The $105$ vertices added on an edge are its
+\df{children}. The \df{branch} of a child consists of the child and all
+vertices generated recursively on its two new edges. Distinct children of
+an edge have disjoint branches. The \df{new neighbors} of a vertex are
+its neighbors created after it; they lie in its branch.
+
+\begin{theorem}
+    \label{thm:two}
+    The $2$-tree $D_2$ has track number at least $8$.
+\end{theorem}
+
+We first show that the new neighbors of a vertex cannot be squeezed onto
+few tracks.
+
+\begin{lemma}
+    \label{lem:path}
+    In a track layout of $D_2$, let $(x,s_0)$ be an edge created in a round at
+    most $9$, where $x$ is the later end. Suppose the new neighbors of $x$
+    lie on at most four tracks. Then there are vertices $s_1,\ldots,s_4$,
+    where $s_h$ is a child of $(x,s_{h-1})$, with the following properties.
+    \begin{enumerate}[label=(\alph*),noitemsep]
+        \item For $1\le h\le4$, at least $27$ children of $(x,s_{h-1})$ lie
+        on $\tr{s_h}$, and $s_h$ is neither the first nor the last of them.
+        Hence $\tr{x}$ and $\tr{s_{h-1}}$ are blocked at $s_h$ with exceptions
+        $x$ and $s_{h-1}$.
+        \item For $2\le h\le4$, the tracks $\tr{s_{h-2}}$, $\tr{s_{h-1}}$ and
+        $\tr{s_h}$ are distinct.
+    \end{enumerate}
+    In particular, the new neighbors of $x$ lie on at least three tracks,
+    and if they lie on exactly three tracks, then the edges $(s_1,s_2)$,
+    $(s_2,s_3)$ and $(s_3,s_4)$ join every two of them.
+\end{lemma}
+\begin{proof}
+    The $105$ children of $(x,s_{h-1})$ are new neighbors of $x$, so at least
+    $\lceil105/4\rceil=27$ of them lie on one track. Choose $s_h$ among
+    them, other than the first and the last. A sibling before $s_h$ and a
+    sibling after $s_h$ on its track are both adjacent to $x$ and
+    $s_{h-1}$, which gives~(a).
+    For~(b), $s_h$ is adjacent to $s_{h-1}$, and it is a neighbor of
+    $s_{h-1}$ other than $s_{h-2}$, so it avoids $\tr{s_{h-2}}$ by~(a)
+    applied to $s_{h-1}$. The vertex $s_4$ is created at most four rounds
+    after $(x,s_0)$, which is within the $13$ rounds. The last claims follow
+    from~(b): three consecutive terms use three tracks, and with three
+    tracks the terms $s_1,\ldots,s_4$ cycle through them.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:two}]
+    Assume a layout of $D_2$ on seven tracks. We choose vertices $x$, $q$
+    and $r$ in turn and use blocking to restrict the tracks available to
+    their new neighbors: four tracks at $x$ and three at $q$. By
+    \cref{lem:path}, the three tracks at $q$ and at its neighbors on its
+    track are joined by edges between every two of them, and these edges
+    are the witnesses for \cref{lem:transfer}. At $r$, either only two
+    tracks remain, contradicting \cref{lem:path}, or \cref{lem:path}
+    forces an edge that \cref{lem:transfer} excludes.
+
+    \emph{Choosing $x$.} The children of $(a,b)$ avoid $\tr{a}$ and $\tr{b}$.
+    Since $105>5\cdot18$, we can choose $19$ of them on one track $X$.
+    Discard the first and the last of these $19$, and keep the other $17$.
+    Both $\tr{a}$ and
+    $\tr{b}$ are blocked at each kept vertex $x$, with exceptions $a$ and $b$.
+    Thus all new neighbors of $x$ lie on the four tracks other than
+    $X$, $\tr{a}$ and $\tr{b}$.
+
+    For each kept $x$, choose a track with at least $27$ children of $(a,x)$,
+    its \df{$a$-mark}, and a track with at least $27$ children of $(b,x)$, its
+    \df{$b$-mark}. They may coincide. For each of the four possible marks
+    and each of the two sides, flag the first and the last kept vertex
+    with that mark. At most $4\cdot2\cdot2=16$ of the $17$ vertices are
+    flagged. Fix an unflagged $x$, and let $U$ and $V$ be its $a$-mark and
+    $b$-mark.
+
+    \begin{claim}
+        \label{cl:marks}
+        At every new neighbor of $x$ on $U$, the track $\tr{a}$ is blocked
+        with exception $a$. At every new neighbor of $x$ on $V$, the
+        track $\tr{b}$ is blocked with exception $b$.
+    \end{claim}
+    \begin{proof}
+        Some kept vertices before and after $x$ on $X$ have the $a$-mark
+        $U$, so each has a child of its edge to $a$ on $U$. These two
+        children are adjacent to $a$ and lie outside the branch of $x$, so
+        \cref{lem:flank} applies. The side of $b$ is symmetric.
+    \end{proof}
+
+    \emph{An edge with an extra blocked track.} We find an edge $(g_1,g_2)$, with
+    at least $27$ children on a track $Q$, such that a further track $K$,
+    distinct from $\tr{g_1}$, $\tr{g_2}$ and $Q$, is blocked at every such child with
+    an exception created before it. If $U=V$, take $(g_1,g_2)=(a,x)$ and
+    $Q=U$. Then $K=\tr{b}$ is blocked by \cref{cl:marks}. If $U\ne V$, apply
+    \cref{lem:path} at $x$ with $s_0=a$. By \cref{lem:path}(b),
+    $s_2,s_3,s_4$ lie on three distinct tracks among the four available
+    ones, two of which are unmarked. Hence some $s_h$ with $2\le h\le4$
+    lies on $U$ or on $V$. Take $(g_1,g_2)=(x,s_{h-1})$ and the at least $27$
+    children of $(g_1,g_2)$ on $Q=\tr{s_h}$. They are new neighbors of $x$ on a
+    mark, so $K=\tr{a}$ or $K=\tr{b}$ is blocked by \cref{cl:marks}. Neither
+    $x$ nor $s_{h-1}$ lies on $K$.
+
+    \emph{Three tracks at many vertices.} Choose $27$ children of
+    $(g_1,g_2)$ on $Q$, discard the first and the last of them, and keep the
+    other $25$. At each kept vertex $q$,
+    the tracks $\tr{g_1}$ and $\tr{g_2}$ are blocked, with exceptions $g_1$ and $g_2$,
+    and $K$ is blocked. All exceptions are created before $q$, so the new
+    neighbors of $q$ lie on the three tracks
+    \[
+        L=\{\text{all seven tracks}\}\setminus\{Q,\tr{g_1},\tr{g_2},K\}.
+    \]
+    By \cref{lem:path}, the new neighbors of every kept $q$ contain an
+    edge between every two tracks of $L$.
+
+    For each kept $q$, choose a track of $L$ with a child of $(g_1,q)$ and a
+    track of $L$ with a child of $(g_2,q)$. For each of the three tracks and
+    each of the two sides, flag the first two and the last two kept
+    vertices with that choice, or all of them if there are fewer. At most
+    $3\cdot2\cdot4=24$ of the $25$ vertices are flagged. Fix an unflagged
+    $q$, with choices $P_1$ and $P_2$. As in \cref{cl:marks}, $\tr{g_1}$ is
+    blocked with exception $g_1$ at every new neighbor of $q$ on $P_1$, and
+    $\tr{g_2}$ is blocked with exception $g_2$ at every new neighbor of $q$ on
+    $P_2$.
+
+    Two kept vertices before $q$ and two after $q$ chose $P_2$. Apply
+    \cref{lem:transfer} with $j=P_2$ and these five vertices, taking $B_w$
+    to be the branch of $w$ without $w$. The two outer vertices have
+    children on $j$ adjacent to $g_2$, and the two inner ones have adjacent
+    new neighbors on every two tracks of $L$. Hence, for every
+    $i\in L\setminus\{j\}$, the following holds. If $(q,r)$ and $(r,v)$
+    are edges with $r,v\in B_q$, $\tr{r}=i$ and $\tr{v}=j$, then $g_2$ is
+    the only possible neighbor of $v$ on $\tr{g_2}$. The same holds with $g_1$ and $P_1$ in place of $g_2$ and $P_2$.
+
+    \emph{The final path.} Apply \cref{lem:path} at $q$ with $s_0=g_1$. If
+    $P_1=P_2$, let $r$ be a term among $s_2,s_3,s_4$ on this track.
+    Otherwise one track of $L$ is unmarked; let $t$ be a term among
+    $s_1,s_2,s_3$ on it, and let $r$ be the next term. In both cases let
+    $t$ be the term before $r$, and exchange the names $g_1$ and $g_2$ if
+    needed so that $\tr{r}=P_1$.
+
+    By \cref{lem:path}(a), $Q$ and $\tr{t}$ are blocked at $r$, and $\tr{g_1}$ is
+    blocked at $r$ since $r$ is a new neighbor of $q$ on $P_1$. Together
+    with $\tr{r}$, these are four distinct tracks, and all exceptions are
+    created before $r$. If $P_1=P_2$, then $\tr{g_2}$ is also blocked, which
+    leaves two tracks for the new neighbors of $r$, contradicting
+    \cref{lem:path}. Otherwise the three remaining tracks contain $P_2$ and
+    $\tr{g_2}$. By \cref{lem:path} at $r$ with $s_0=t$, some new neighbor $v$
+    of $r$ on $P_2$ is adjacent to a new neighbor of $r$ on $\tr{g_2}$, which
+    differs from $g_2$. This contradicts the implication above with
+    $i=P_1$.
+
+    \emph{Rounds.} The vertices $x$, $q$ and $r$ are created by rounds
+    $1$, $5$ and $9$, respectively, and \cref{lem:path} at $r$ finishes by
+    round $13$. The applications of \cref{lem:path} at the other kept
+    vertices run in parallel in their own branches.
+\end{proof}
+
+The bound survives the addition of edges. Hence, if the new neighbors of
+a vertex contain a copy of $D_2$ and lie on at most eight tracks, then
+they use all of these tracks.
+
+\section{A 3-Tree Requiring Fourteen Tracks}
+\label{sec:three}
+
+Let $D_3$ be the $3$-tree obtained from a triangle in $36$ rounds: in each
+round, add $600$ new vertices on every triangle created in the preceding
+round, each adjacent to the three corners. Children, branches and new
+neighbors are defined as in \cref{sec:two}; each child creates three new
+triangles.
+
+\begin{theorem}
+    \label{thm:three}
+    The $3$-tree $D_3$ has track number at least $14$.
+\end{theorem}
+
+\begin{lemma}
+    \label{lem:copy}
+    Let $w$ be a vertex of $D_3$ created in a round at most $19$ on a
+    triangle $abc$. In every layout of $D_3$ on $13$ tracks, the new
+    neighbors of $w$ contain a copy of $D_2$ in which every vertex $y$ is a
+    child of a triangle $wst$, where $s$ and $t$ are new neighbors of $w$,
+    and lies between two siblings on its track.
+    In particular, $\tr{w}$, $\tr{s}$ and $\tr{t}$ are blocked at $y$ with
+    exceptions created before $y$.
+\end{lemma}
+\begin{proof}
+    Add successively $u_1,u_2,u_3,u_4$ on the triangles $wab$, $wbu_1$,
+    $wu_1u_2$ and $wu_2u_3$. Use $(u_3,u_4)$ as the initial edge of $D_2$, and
+    realize each batch of $D_2$ on an edge $(s,t)$ by $105$ children of the
+    triangle $wst$. In each batch, discard the first and the last child on
+    each track, at most $26$ of the $600$ children, and choose the $105$
+    vertices among the others; choose $u_1,\ldots,u_4$ in the same way.
+    This takes $4+13=17$ rounds.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:three}]
+    Assume a layout on $13$ tracks. We find copies of $D_2$ in vertex
+    neighborhoods by \cref{lem:copy}. By applying blocking twice, we force
+    one of them onto at most seven tracks, contradicting \cref{thm:two}.
+
+    \emph{Marks.} The children of the initial triangle $abc$ avoid the
+    three corner tracks. Since $600>10\cdot56$, we can choose $57$ of them
+    on one track $X$. Discard the first and the last of these $57$, and
+    keep the other $55$. At each kept $x$ the three corner tracks are blocked, so all
+    new neighbors of $x$ lie on a set $L$ of at most nine tracks,
+    excluding $X$.
+
+    For each of the triangles $xab$, $xbc$ and $xca$, choose at $x$ a
+    track of $L$ with at least $57$ children of that triangle, since
+    $600>9\cdot56$. Call it the $(a,b)$-mark, the $(b,c)$-mark and the
+    $(c,a)$-mark. For each corner pair and each track, flag the first and
+    the last kept vertex with that mark. At most $3\cdot9\cdot2=54$ of the $55$
+    vertices are flagged. Fix an unflagged $x$. By \cref{lem:flank},
+    applied to the two flanking vertices with the same mark, $\tr{a}$ and
+    $\tr{b}$ are blocked with exceptions $a$ and $b$ at every new neighbor
+    of $x$ on the $(a,b)$-mark, and similarly for the other two pairs.
+
+    \emph{The copy of $D_2$ at $x$ avoids the marks.} Take the copy of $D_2$
+    at $x$ given by \cref{lem:copy}. Suppose a vertex $y$ of this copy lies
+    on the $(a,b)$-mark, and let $xst$ be its triangle. Then $\tr{a}$, $\tr{b}$,
+    $\tr{x}$, $\tr{s}$ and $\tr{t}$ are blocked at $y$. These five tracks and $\tr{y}$
+    are distinct, since $s$, $t$ and $y$ are pairwise adjacent new
+    neighbors of $x$ on $L$, and all exceptions are created before $y$.
+    Hence the new neighbors of $y$ lie on at most seven tracks, but they
+    contain a copy of $D_2$ by \cref{lem:copy}, contradicting
+    \cref{thm:two}. The other two marks are excluded in the same way.
+
+    \emph{Counting.} The copy of $D_2$ at $x$ needs eight tracks of $L$ and
+    avoids the marks. Hence $|L|=9$ and the three marks coincide; call
+    this track $Z$. Choose $57$ children of $xab$ on $Z$, and discard the
+    first and the last of them. At each of the remaining $55$ children
+    $x'$, the tracks $\tr{x}$, $\tr{a}$ and $\tr{b}$ are blocked by its
+    siblings, and $\tr{c}$ is blocked with exception $c$ by the
+    $(b,c)$-mark, since $x'$ is a new neighbor of $x$ on $Z$. These four
+    tracks and $Z$ are distinct, so the new neighbors of $x'$ lie on a set
+    $L'$ of at most eight tracks.
+
+    We repeat the selection with the triangle $xab$ in place of $abc$.
+    Since $600>8\cdot56$, every remaining $x'$ has an $(x,a)$-mark, an
+    $(a,b)$-mark and a $(b,x)$-mark in $L'$, each with at least $57$
+    children. Flagging the first and the last vertex with each mark for
+    each corner pair flags at most $3\cdot8\cdot2=48$ of the $55$
+    vertices. For an unflagged $x'$, the argument above shows that the copy
+    of $D_2$ at $x'$ avoids its marks. It therefore lies on at most seven
+    tracks of $L'$, contradicting \cref{thm:two}.
+
+    \emph{Rounds.} The second chosen vertex is created in round $2$. The
+    copy of $D_2$ at it and the copies at its vertices fit by round
+    $2+17+17=36$.
+\end{proof}
+
+\section{A Planar 3-Tree Requiring Ten Tracks}
+\label{sec:planar}
+
+Let $D_P$ be the planar $3$-tree obtained from a triangle in $1{,}500$
+rounds: in each round, stack a vertex in every current triangular face
+inside the original triangle.
+
+\begin{theorem}
+    \label{thm:planar}
+    The planar $3$-tree $D_P$ has track number at least $10$.
+\end{theorem}
+
+\subsection{An Outerplanar Obstruction}
+
+Let $F_0$ be a triangle, and let $F_{d+1}$ be obtained from $F_d$ by
+gluing a new triangle onto every boundary edge, with a separate new vertex
+for each edge. The boundary length doubles in every round. Thus $F=F_6$
+is a maximal outerplanar graph with $3\cdot2^6=192$ vertices.
+
+\begin{lemma}
+    \label{lem:outerplanar}
+    In every five-track layout of $F$, allowing empty tracks, every two
+    tracks are joined by an edge.
+\end{lemma}
+\begin{proof}
+    The proof is computational. Suppose that some layout of $F$ on five
+    tracks, possibly with empty tracks, has no edge between two of its
+    tracks. We encode such a layout as a Boolean formula, similar to the
+    SAT formulation of~\cite[Section~5.2]{Pup20}: there are variables for
+    the track of every vertex and for the relative order of every two
+    vertices, and the clauses forbid adjacent vertices on one track,
+    edges between the two chosen tracks, and X-crossings. The symmetry of
+    $F$ under permutations of its central triangle lets us fix the tracks
+    of the central vertices. The formula is unsatisfiable, even without
+    requiring the orders to be transitive.
+\end{proof}
+
+In particular, every five-track layout of $F$ uses all five tracks, so
+$F$ has no layout on four tracks. Since $F$ is outerplanar, it has a
+five-track layout by \cref{lem:base}. Hence $\tn(F)=5$.
+
+\subsection{Fans and Copies of the Obstruction}
+
+In a triangular face of $D_P$ with edge $(a,b)$ and third corner $w_0$, a
+\df{fan} of length $m$ over $(a,b)$ (\cref{fig:fan}(a)) is the path of new vertices
+$w_1,\ldots,w_m$ obtained by repeatedly stacking a vertex in the face that
+contains $(a,b)$. Each $w_h$ is adjacent to $a$, $b$ and $w_{h-1}$, and its
+insertion creates the \df{side faces} $aw_{h-1}w_h$ and $bw_{h-1}w_h$.
+The vertices of a fan are new neighbors of $a$ and $b$, and they form a
+path.
+
+\begin{lemma}
+    \label{lem:frequent}
+    If a path with $m$ vertices lies on at most $\ell$ tracks and
+    $\lceil m/2\rceil+(\ell-1)(f-1)<m$, then at least two tracks contain at
+    least $f$ vertices of the path each.
+\end{lemma}
+\begin{proof}
+    A track contains at most $\lceil m/2\rceil$ vertices of the path, since
+    consecutive vertices lie on distinct tracks. If at most one track
+    contained at least $f$ vertices of the path, the path would have at most $\lceil m/2\rceil+(\ell-1)(f-1)$
+    vertices.
+\end{proof}
+
+\begin{lemma}
+    \label{lem:embed}
+    Let $v$ be a corner of a triangular face of $D_P$ created in a round at
+    most $1{,}500-192$. Then the new neighbors of $v$ inside this face
+    contain a copy of $F$.
+\end{lemma}
+\begin{proof}
+    Stack two vertices $x$ and $y$ to obtain a face $vxy$ with $x,y$ new.
+    Map an outer edge of $F$ to $(x,y)$, and root the tree of triangular faces
+    of $F$ at the face containing this edge. Glue each triangle of $F$ by
+    stacking a vertex on its base together with $v$ (\cref{fig:fan}(b)).
+    This needs at most $192$ rounds including the first two.
+\end{proof}
+
+By \cref{lem:outerplanar,lem:embed}, if the new neighbors of $v$ in a face
+lie on at most five tracks, then they contain an edge between every two
+of these tracks.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+        \coordinate (a) at (0,0);
+        \coordinate (b) at (5,0);
+        \coordinate (w0) at (2.5,3.6);
+        \coordinate (w1) at (2.5,2.6);
+        \coordinate (w2) at (2.5,1.7);
+        \coordinate (w3) at (2.5,.9);
+        \fill[teal!15] (a)--(w1)--(w2)--cycle (b)--(w1)--(w2)--cycle;
+        \draw[dim] (a)--(b)--(w0)--cycle;
+        \foreach \w in {w1,w2,w3} {\draw[dim] (a)--(\w)--(b);}
+        \draw[teal,thick] (w0)--(w1)--(w2)--(w3);
+        \foreach \w in {a,b,w0,w1,w2,w3} {\fill[ink] (\w) circle (2.2pt);}
+        \node[below left] at (a) {$a$};
+        \node[below right] at (b) {$b$};
+        \node[above] at (w0) {$w_0$};
+        \node[right] at (2.55,2.65) {$w_1$};
+        \node[right] at (2.55,1.75) {$w_2$};
+        \node[right] at (2.55,.95) {$w_3$};
+        \node at (2.5,-.7) {(a)};
+    \end{tikzpicture}\hspace{1.2cm}
+    \begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+        \coordinate (v) at (0,0);
+        \coordinate (p) at (-2.4,3.4);
+        \coordinate (q) at (2.4,3.4);
+        \coordinate (x) at (-.8,2.3);
+        \coordinate (y) at (.8,2.3);
+        \coordinate (z1) at (0,1.55);
+        \coordinate (z2) at (-.33,1.15);
+        \coordinate (z3) at (.33,1.15);
+        \fill[teal!15] (x)--(y)--(z1)--cycle (x)--(z1)--(z2)--cycle
+            (z1)--(y)--(z3)--cycle;
+        \draw[dim] (v)--(p)--(q)--cycle;
+        \draw[dim] (p)--(x)--(q) (q)--(y);
+        \foreach \u in {x,y,z1,z2,z3} {\draw[dim] (v)--(\u);}
+        \draw[teal,very thick] (x)--(y);
+        \draw[teal,thick] (x)--(z1)--(y) (x)--(z2)--(z1)--(z3)--(y);
+        \foreach \u in {v,p,q,x,y,z1,z2,z3} {\fill[ink] (\u) circle (2.2pt);}
+        \node[below] at (v) {$v$};
+        \node[above left] at (x) {$x$};
+        \node[above right] at (y) {$y$};
+        \node at (0,-.7) {(b)};
+    \end{tikzpicture}
+    \caption{(a)~A fan $w_1,w_2,w_3$ over $(a,b)$ in the face $abw_0$. The
+        side faces $aw_1w_2$ and $bw_1w_2$ of $w_2$ are shaded; the fan
+        continues in the face that contains $(a,b)$. (b)~The start of a
+        copy of $F$ on new neighbors of $v$, as in \cref{lem:embed}. Two
+        insertions create the face $vxy$, the edge $(x,y)$ is the initial
+        edge of the copy, and each shaded triangle of $F$ is obtained by
+        stacking a vertex on its base together with $v$.}
+    \label{fig:fan}
+\end{figure}
+
+\subsection{Proof of the Lower Bound}
+
+\begin{proof}[Proof of \cref{thm:planar}]
+    Assume a layout of $D_P$ on nine tracks. We use blocking to confine a
+    copy of $F$ to at most five tracks. By \cref{lem:outerplanar}, it has
+    an edge between every two of them, and \cref{lem:transfer} excludes one
+    such pair. Throughout, we use neighbors of a chosen vertex inside its
+    side faces.
+
+    \emph{The first fan.} Take a fan of length $183$ over an initial edge
+    $(a,b)$. Its vertices lie on at most seven tracks and $183>7\cdot26$, so
+    we can choose $27$ of them on one track $X$. Discard the first and the
+    last of these $27$, and keep the other $25$. At each kept $x$, the tracks $\tr{a}$ and $\tr{b}$ are blocked
+    with exceptions $a$ and $b$, so the new neighbors of $x$ lie on six
+    tracks.
+
+    For each kept $x$, take a fan of length $422$ over $(a,x)$ in the side
+    face of $x$ that contains $a$, and one over $(b,x)$ in the other side
+    face. By \cref{lem:frequent} with $\lceil422/2\rceil+5\cdot42=421$, on
+    each side at least two tracks contain at least $43$ fan vertices each.
+    Mark two such tracks on each side. For each of the six tracks and each
+    side, discard the first and the last kept vertex marking it; at most
+    $6\cdot2\cdot2=24$ of the $25$ vertices are discarded. Fix a remaining
+    $x$, and let $U$ and $V$ be its marked pairs on the sides of $a$ and
+    $b$. By \cref{lem:flank}, $\tr{a}$ is blocked with exception $a$ at every
+    new neighbor of $x$ on a track of $U$, and $\tr{b}$ is blocked with
+    exception $b$ at every new neighbor on a track of $V$.
+
+    \emph{A second fan with an extra blocked track.} If $U\cap V$ contains
+    a track $Y$, take $43$ vertices of the fan over $(a,x)$ on $Y$; at them
+    $\tr{b}$ is blocked as well. Otherwise $U\cup V$ contains four of the six
+    tracks available at $x$. Stack two vertices to obtain a face $xyz$ with
+    $y,z$ new, and take a fan of length $422$ over $(x,y)$. If a marked track
+    contains $43$ of its vertices, use them. Otherwise both frequent tracks
+    are unmarked; take a vertex $y'$ of the fan on one of them and repeat
+    over $(x,y')$ in a side face. The second fan avoids $\tr{y'}$, so only one
+    unmarked track remains for it, and one of its two frequent tracks is
+    marked.
+
+    In all cases we obtain $43$ common neighbors of an edge $(g_1,g_2)$ on a track
+    $Q$, at which a further track $K$, distinct from $\tr{g_1}$, $\tr{g_2}$ and $Q$,
+    is blocked with an exception created before them. If $U\cap V\ne
+    \varnothing$, then $(g_1,g_2)=(a,x)$ and $K=\tr{b}$. Otherwise $g_1=x$, $g_2$ is a new
+    neighbor of $x$, and $K$ is $\tr{a}$ or $\tr{b}$. Discard the first and
+    the last of these $43$ vertices, and keep the other $41$. The new
+    neighbors of
+    every kept $q$ lie on the five tracks
+    \[
+        L=\{\text{all nine tracks}\}\setminus\{\tr{g_1},\tr{g_2},Q,K\}.
+    \]
+    The kept vertices lie on one fan, and their side faces have disjoint
+    interiors, since the fan continues through the third face after each
+    insertion (\cref{fig:fan}(a)).
+
+    \emph{Applying the two-step transfer.} For each kept $q$, all new
+    neighbors of $q$ inside its two side faces lie on $L$. By the remark
+    after \cref{lem:embed}, they contain an edge between every two tracks
+    of $L$. Take a fan of length $18$ over $(g_1,q)$ and one over $(g_2,q)$ in the
+    respective side faces. By \cref{lem:frequent} with $9+4\cdot2<18$, each
+    has two tracks with at least three vertices each; mark them, giving
+    sets $P_1$ and $P_2$. For each of the five tracks and each side, discard
+    the first two and the last two kept vertices marking it, at most
+    $5\cdot2\cdot4=40$ of the $41$ vertices. Fix a remaining $q$ with marked
+    sets $P_1$ and $P_2$. By \cref{lem:flank}, $\tr{g_1}$ is blocked with
+    exception $g_1$ at every new neighbor of $q$ on a track of $P_1$, and
+    similarly for $P_2$ and $g_2$.
+
+    For $j\in P_2$, two kept vertices before $q$ and two after $q$ mark
+    $j$ on the side of $g_2$. Apply \cref{lem:transfer} to these five
+    vertices, where $B_w$ consists of the vertices inserted strictly inside
+    the two side faces of $w$. The outer vertices have fan vertices on $j$
+    adjacent to $g_2$, and the inner ones have edges between $j$ and every
+    other track of $L$ among their new neighbors. This gives the
+    following claim.
+
+    \begin{claim}
+        \label{cl:consequence}
+        Let $r,v\in B_q$ with $(q,r)$ and $(r,v)$ edges, $\tr{r}\in L$ and $\tr{v}\in
+        P_2$. Then $\tr{g_2}$ is blocked at $v$ with exception $g_2$. The same
+        holds with $g_1$ and $P_1$ in place of $g_2$ and $P_2$.
+    \end{claim}
+
+    \emph{Finding a fan with a marked track.} At most three tracks of $L$
+    are unmarked. Stack two vertices to obtain a face $qyz$ with $y,z$ new
+    inside a side face of $q$, and take a fan of length $18$ over $(q,y)$. If
+    neither of its frequent tracks is marked, take a vertex $y'$ on an
+    unmarked frequent track, and take a fan over $(q,y')$ in a side face. If
+    again neither frequent track is marked, choose a vertex $y''$ between
+    two other vertices of this second fan on an unmarked frequent track.
+    A third fan over $(q,y'')$ avoids $\tr{y''}$ by adjacency and $\tr{y'}$ by
+    blocking at $y''$. Then at most one unmarked track remains, and a
+    frequent track of the third fan is marked.
+
+    \emph{The last copy of $F$.} Let $(q,t)$ be the edge of the successful
+    fan and $i$ its marked frequent track. Choose $r$ between two other fan
+    vertices on $i$. Then $Q$ and $\tr{t}$ are blocked at $r$, and, after
+    exchanging the names $g_1$ and $g_2$ if needed, $\tr{g_1}$ is blocked at $r$
+    since $i\in P_1$. A copy of $F$ on new neighbors of $r$, given by
+    \cref{lem:embed}, avoids these three tracks and $i$. If also $i\in
+    P_2$, it avoids $\tr{g_2}$, which leaves four tracks, contradicting
+    \cref{lem:outerplanar}.
+
+    Otherwise choose $j\in P_2\setminus\{\tr{t}\}$; then $j\ne i$. The five
+    tracks left for the copy include $j$ and $\tr{g_2}$, so the copy contains
+    an edge between them by \cref{lem:outerplanar}. Its end $v$ on $j$
+    satisfies the assumptions of \cref{cl:consequence} with $\tr{r}=i\in L$,
+    and its other end is new, hence differs from $g_2$. This is a
+    contradiction.
+
+    \emph{Rounds.} Along every branch,
+    \[
+        183+2+2\cdot422+2+3\cdot18+192=1{,}277<1{,}500
+    \]
+    rounds suffice. The fans that mark $U$ and $V$ and the search for the
+    second fan start in the same side faces and grow in parallel. The fans
+    of length $18$ that choose the marks and the copies of $F$ that give
+    all pairs of tracks can use the full branches, since all strict
+    comparisons are between different branches.
+\end{proof}
+
+\Cref{thm:planar} also gives the lower bound of ten for planar graphs in
+\cref{tab:bounds}.
+
+\section{Conclusions}
+\label{sec:conclusions}
+
+The $20$-track layout of planar $3$-trees in \cref{thm:upper} gives a
+$180$-track layout of planar graphs by \cref{cor:planar}, and
+\cref{thm:planar} gives a lower bound of ten for both classes. The
+remaining gaps are $[8,12]$ for $2$-trees, $[14,96]$ for $3$-trees,
+$[10,20]$ for planar $3$-trees and $[10,180]$ for planar graphs. By
+\cref{lem:lift}, a $19$-track layout of every planar $3$-tree would give
+$171$ tracks for planar graphs.
+
+\bibliographystyle{abbrv}
+\bibliography{refs}
+
+\end{document}
