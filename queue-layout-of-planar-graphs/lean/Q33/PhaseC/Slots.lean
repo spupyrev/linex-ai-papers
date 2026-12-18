@@ -360,7 +360,7 @@ include hdeg hG tri3 in
 theorem lev_within {t₀ N : DTree G} (g : Good R hr0 hpar d_out t₀) (h : t₀.Sub N) :
     Within (levV R hr0 hpar t₀) N := by
   obtain ⟨envN, hE⟩ := subE_of_sub R hr0 hpar d_out levF g (fun _ => 0) h
-  have hw := within_subE R hr0 hpar d_out hdeg hG tri3 g (fun _ _ _ _ => Nat.le_succ 0) hE
+  have hw := within_subE R hr0 hpar d_out hG tri3 g (fun _ _ _ _ => Nat.le_succ 0) hE
   intro x hx y hy
   have e1 : levV R hr0 hpar t₀ x = envN x := (env_bdry R hr0 hpar d_out hdeg hG levF tri3 g hE hx).symm
   have e2 : levV R hr0 hpar t₀ y = envN y := (env_bdry R hr0 hpar d_out hdeg hG levF tri3 g hE hy).symm
@@ -464,11 +464,7 @@ theorem toGT_left {L : V → ℕ} {s : G.Dart → F2} {P : Fin 3 → List G.Dart
       refine ⟨fun e he => ?_, fun q => ?_, fun f hf => ?_⟩
       · simp only [GT.edges, List.mem_append, List.mem_map]
         refine .inl (.inl (.inr ⟨mP (mE 0 (.inl false) (.inl false)) e, ?_, rfl⟩))
-        first
-          | exact .inl (.inl (.inr ⟨e, he, rfl⟩))
-          | exact .inl (.inr ⟨e, he, rfl⟩)
-          | exact .inr ⟨e, he, rfl⟩
-          | (simp only [List.mem_append, List.mem_map]; exact .inl (.inl (.inr ⟨e, he, rfl⟩)))
+        exact .inl (.inl (.inr ⟨e, he, rfl⟩))
       · simp only [GT.aug, GT.hgt, List.cons_append, List.nil_append, if_true, Bool.false_eq_true, if_false]
       · simp only [GT.ofaces, List.mem_append, List.mem_map, Bool.false_eq_true, if_false, List.nil_append,
           if_true]
@@ -523,9 +519,7 @@ theorem toGT_right {L : V → ℕ} {s : G.Dart → F2} {P : Fin 3 → List G.Dar
       refine ⟨fun e he => ?_, fun q => ?_, fun f hf => ?_⟩
       · simp only [GT.edges, List.mem_append, List.mem_map]
         refine .inr ⟨mP (mE 2 (.inl true) (.inl true)) e, ?_, rfl⟩
-        first
-          | exact .inr ⟨e, he, rfl⟩
-          | (simp only [List.mem_append, List.mem_map]; exact .inr ⟨e, he, rfl⟩)
+        exact .inr ⟨e, he, rfl⟩
       · simp only [GT.aug, GT.hgt, List.cons_append, List.nil_append, if_true, Bool.false_eq_true, if_false]
       · simp only [GT.ofaces, List.mem_append, List.mem_map, Bool.false_eq_true, if_false, List.nil_append,
           if_true]
@@ -651,6 +645,7 @@ open SimpleGraph Classical P3T
 variable {V : Type} [Fintype V] {G : SimpleGraph V} (R : Rotation G) {r : V} {par : V → V}
   {lay : V → ℕ} (hr0 : lay r = 0) (hpar : ∀ v, v ≠ r → G.Adj v (par v) ∧ lay (par v) + 1 = lay v)
 
+omit [Fintype V] in
 theorem pick_spec {L : V → ℕ} {m : ℕ} {ch : Fin 3 → DTree G} {k : Fin 4}
     (h : ∃ j, ctype L m (ch j) = k) : ctype L m (ch (pick L m ch k)) = k := by
   unfold pick
@@ -707,6 +702,7 @@ variable {V : Type} [Fintype V] {G : SimpleGraph V} (R : Rotation G) {r : V} {pa
   (d_out : G.Dart) (hdeg : ∀ v : V, ∃ e : G.Dart, e.fst = v) (hG : G.Connected)
   (tri3 : ∀ e, (R.face ^ 3) e = e)
 
+omit [Fintype V] in
 theorem minLev_eq {L : V → ℕ} {N : DTree G} {m : ℕ}
     (hge : ∀ x ∈ N.bdry.map (fun e => e.fst), m ≤ L x) (hlo : ∃ x ∈ N.bdry.map (fun e => e.fst), L x = m) :
     minLev L N = m := by
@@ -763,7 +759,7 @@ variable {V : Type} [Fintype V] {G : SimpleGraph V} (R : Rotation G) {r : V} {pa
   (tri3 : ∀ e, (R.face ^ 3) e = e)
 
 theorem cyc_flat (lv : Fin 3 → ℕ) (m : ℕ) (hr : ∀ k, lv k = m ∨ lv k = m + 1)
-    (lo : ∃ k, lv k = m) (hi : ∃ k, lv k = m + 1) (nf : ¬ ∃ k, lv k = m + 1 ∧ lv (k + 1) = m + 1) :
+    (lo : ∃ k, lv k = m) (_hi : ∃ k, lv k = m + 1) (nf : ¬ ∃ k, lv k = m + 1 ∧ lv (k + 1) = m + 1) :
     ∃ k, lv k = m ∧ lv (k + 1) = m := by
   rcases hr 0 with a|a <;> rcases hr 1 with b|b <;> rcases hr 2 with c|c
   · exact ⟨0, a, b⟩
@@ -1280,7 +1276,7 @@ theorem cyc_unique (lv : Fin 3 → ℕ) {a b : ℕ} (hab : a ≠ b) {k k' : Fin 
       rw [add_assoc, this, add_zero]
     have := h'.2; rw [e, h.1] at this; exact hab this
 
-theorem cyc_not_both (lv : Fin 3 → ℕ) (m : ℕ) (hr : ∀ k, lv k = m ∨ lv k = m + 1)
+theorem cyc_not_both (lv : Fin 3 → ℕ) (m : ℕ) (_hr : ∀ k, lv k = m ∨ lv k = m + 1)
     (h1 : ∃ k, lv k = m ∧ lv (k + 1) = m) (h2 : ∃ k, lv k = m + 1 ∧ lv (k + 1) = m + 1) : False := by
   obtain ⟨k, a, b⟩ := h1
   obtain ⟨k', c, e⟩ := h2
@@ -1321,6 +1317,7 @@ variable {V : Type} [Fintype V] {G : SimpleGraph V} (R : Rotation G) {r : V} {pa
 /-- A region all of whose boundary vertices lie on one level. -/
 def RootT (L : V → ℕ) (N : DTree G) : Prop := ∀ x ∈ N.bdry.map (fun e => e.fst), L x = minLev L N
 
+omit [Fintype V] in
 theorem rootT_of {L : V → ℕ} {N : DTree G} {m : ℕ} (hne : N.bdry ≠ [])
     (h : ∀ x ∈ N.bdry.map (fun e => e.fst), L x = m) : RootT L N := by
   have hm : minLev L N = m := by
@@ -1996,7 +1993,7 @@ theorem low_labels {t₀ F F' : DTree G} (g : Good R hr0 hpar d_out t₀) (hF : 
     have gN := good_sub R hr0 hpar d_out g hsub
     obtain ⟨hrs, -⟩ := gN.2.2.1
     have mge : ℓ ≤ minLev (levV R hr0 hpar t₀) (.node s P d ch) := by
-      obtain ⟨⟨hne, -⟩, -⟩ := node_closed R hr0 hpar d_out hdeg hG gN
+      obtain ⟨⟨hne, -⟩, -⟩ := node_closed R hr0 hpar d_out hG gN
       have hne' : (DTree.node s P d ch).bdry.map (fun e => levV R hr0 hpar t₀ e.fst) ≠ [] := by
         intro e; apply hne; exact List.map_eq_nil_iff.mp e
       obtain ⟨e, he, ee⟩ := List.mem_map.mp (lmin_mem hne')
@@ -2041,6 +2038,7 @@ theorem size_sub {t N : DTree G} (g : Good R hr0 hpar d_out t) (h : t.Sub N) :
   simp only [Finset.mem_filter, Finset.mem_univ, true_and] at he ⊢
   exact reg_sub R hr0 hpar d_out g h e he
 
+omit [Fintype V] in
 theorem sub_inv {t N : DTree G} (h : t.Sub N) : N = t ∨ ∃ s P d ch j, t.Sub (.node s P d ch) ∧ N = ch j := by
   cases h with
   | refl => exact .inl rfl

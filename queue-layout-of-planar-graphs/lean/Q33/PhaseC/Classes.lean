@@ -439,7 +439,7 @@ theorem queue {a b c d : V} (e : G.Adj a b) (f : G.Adj c d) (hab : S.tri a ≠ S
     rw [hxa, hxb, hxc, hxd] at ecls
     have span : C.H (S.vtx b).2 - C.H (S.vtx a).2 = C.H (S.vtx d).2 - C.H (S.vtx c).2 := by
       unfold Sp at sp1 sp2
-      split_ifs at ecls <;> first | omega | exact absurd ecls (by decide)
+      split_ifs at ecls <;> omega
     rcases E1 with q1|q1 <;> rcases E2 with q2|q2 <;>
       exact GC.queue C (s := C.H (S.vtx b).2 - C.H (S.vtx a).2) q1 q2
         (by first | exact .inl rfl | exact .inr rfl) (by first | exact .inl rfl | exact .inr rfl)
@@ -468,7 +468,7 @@ theorem queue {a b c d : V} (e : G.Adj a b) (f : G.Adj c d) (hab : S.tri a ≠ S
 
 /-! ## Levels and parents of edges -/
 
-theorem level_lev {u v : V} (h : S.tri u ≠ S.tri v) (hc : (S.tcls (S.tri u) (S.tri v)).val < 2) :
+theorem level_lev {u v : V} (_h : S.tri u ≠ S.tri v) (hc : (S.tcls (S.tri u) (S.tri v)).val < 2) :
     S.tlev (S.tri u) = S.tlev (S.tri v) := (S.tcls_lt2 _ _).mp hc
 
 theorem binding_lev {u v : V} (e : G.Adj u v) (h : S.tri u ≠ S.tri v) (hc : 2 ≤ (S.tcls (S.tri u) (S.tri v)).val) :
@@ -480,7 +480,7 @@ theorem binding_lev {u v : V} (e : G.Adj u v) (h : S.tri u ≠ S.tri v) (hc : 2 
 
 /-- **Binding edges to one child component share their parent tripod.** -/
 theorem binding_parent {a b c d : V} (e : G.Adj a b) (f : G.Adj c d)
-    (hc : S.tcls (S.tri a) (S.tri b) = S.tcls (S.tri c) (S.tri d)) (h2 : 2 ≤ (S.tcls (S.tri a) (S.tri b)).val)
+    (hc : S.tcls (S.tri a) (S.tri b) = S.tcls (S.tri c) (S.tri d)) (_h2 : 2 ≤ (S.tcls (S.tri a) (S.tri b)).val)
     (l1 : S.tlev (S.tri a) + 1 = S.tlev (S.tri b)) (l2 : S.tlev (S.tri c) + 1 = S.tlev (S.tri d))
     (hk : S.tcomp (S.tri b) = S.tcomp (S.tri d)) : S.tri a = S.tri c := by
   rw [S.tlev_tri, S.tlev_tri] at l1 l2

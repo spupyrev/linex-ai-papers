@@ -17,16 +17,14 @@ vertices. A region `s` is bounded by `B` if `D₂ s = listChain B`.
 namespace Q33.PhaseC
 open SimpleGraph Classical
 
-variable {V : Type} [Fintype V] {G : SimpleGraph V}
+variable {V : Type} {G : SimpleGraph V}
 
-omit [Fintype V] in
 theorem pairf_supp {b d : G.Dart} (h : pairf b d ≠ 0) : d = b ∨ d = b.symm := by
   by_contra hn
   push_neg at hn
   apply h
   simp [pairf, Pi.single_apply, hn.1, hn.2]
 
-omit [Fintype V] in
 theorem listChain_supp {L : List G.Dart} {d : G.Dart} (h : listChain L d ≠ 0) :
     ∃ b ∈ L, d = b ∨ d = b.symm := by
   induction L with
@@ -89,6 +87,7 @@ theorem ends_of_chain {d : G.Dart} (h : listChain B.L d ≠ 0) :
 variable (R : Rotation G) {s : G.Dart → F2} (hs : s ∈ Inv R) (hsB : D2 s = listChain B.L)
 include hs hsB
 
+omit hs in
 theorem mem_of_onBoundary {v : V} (h : ¬ OffBoundary s v) : v ∈ B.verts := by
   unfold OffBoundary at h
   push_neg at h
@@ -198,7 +197,7 @@ theorem region_cut {arc₁ arc₂ chord : List G.Dart} (ne1 : arc₁ ≠ []) (ne
       ((arc₂ ++ arc₁).head (List.append_ne_nil_of_left_ne_nil ne2 _)).fst := by
     rw [List.getLast_append_of_ne_nil _ ne1, List.head_append_of_ne_nil ne2]; exact wrapB
   obtain ⟨ch1, nd1, w1⟩ := cut_one ne1 ne2 nec hB wrapB ndB hc c0 c1 ndc avoid
-  obtain ⟨ch2, nd2, w2⟩ := cut_two ne1 ne2 nec hB wrapB ndB hc c0 c1 ndc avoid
+  obtain ⟨ch2, nd2, w2⟩ := cut_two ne1 ne2 nec hB ndB hc c0 c1 ndc avoid
   let CB := SimpleCycle.ofList (arc₂ ++ arc₁) mB lB hB (by convert wB) ndB
   have D₁ : D1 (listChain (chord ++ arc₁)) = 0 := D1_listChain_closed
     (List.append_ne_nil_of_left_ne_nil nec _) ch1 (by
@@ -256,7 +255,7 @@ end Q33.PhaseC
 
 namespace Q33.PhaseC
 open SimpleGraph Classical
-variable {V : Type} [Fintype V] {G : SimpleGraph V}
+variable {V : Type} {G : SimpleGraph V}
 
 namespace Bdry
 variable (B : Bdry G)

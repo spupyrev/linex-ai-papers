@@ -313,7 +313,7 @@ theorem pf_unique {c : DTree G} (ne : ∃ e, c.reg e = 1) {x x' : DTree G × DTr
       S.t₀.Sub (.node s P d ch) → (DTree.node s P d ch).bdry ≠ [] := by
     intro s P d ch h
     have gN := good_sub S.R S.hr0 S.hpar S.o S.g h
-    exact (node_closed S.R S.hr0 S.hpar S.o S.hdeg S.hG gN).1.1
+    exact (node_closed S.R S.hr0 S.hpar S.o S.hG gN).1.1
   have same : ch j = ch' j' := by
     rcases laminar S.R S.hr0 S.hpar S.o S.g t0 t0' ⟨e, ej, ej'⟩ with q|q
     · rcases S.sub_child_inv t0 tN' ⟨e, ej'⟩ q with q|q

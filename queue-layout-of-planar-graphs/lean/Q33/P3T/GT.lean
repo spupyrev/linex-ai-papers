@@ -405,11 +405,11 @@ theorem planar : ∀ (t : GT) (a b : ℕ), Bs a b → Planar (t.H a b) bef3 (t.f
         · rcases ends_cls (.inl rfl) (H := (node two lτ rτ l t r).H a b) (fun q => rfl) hf hx with
             rfl|rfl|⟨q, rfl, hq⟩ <;>
           rcases ends_cls (.inl rfl) (H := (node two lτ rτ l t r).H a b) (fun q => rfl) hf hy with
-            rfl|rfl|⟨q', rfl, hq'⟩ <;> (try simp [H, hgt] at hq) <;> (try simp [H, hgt] at hq') <;> simp [bef3, in3, H, hgt] <;> omega
+            rfl|rfl|⟨q', rfl, hq'⟩ <;> (try simp [H, hgt] at hq) <;> (try simp [H, hgt] at hq') <;> simp [bef3, in3, H, hgt]
       · rcases ends_cls br (H := (node two lτ rτ l t r).H a b) (fun q => rfl) hf hx with
           rfl|rfl|⟨q, rfl, hq⟩ <;>
         rcases ends_cls br (H := (node two lτ rτ l t r).H a b) (fun q => rfl) hf hy with
-          rfl|rfl|⟨q', rfl, hq'⟩ <;> (try cases rτ) <;> (try simp [H, hgt] at hq) <;> (try simp [H, hgt] at hq') <;> simp [bef3, in3, H, hgt] <;> omega)
+          rfl|rfl|⟨q', rfl, hq'⟩ <;> (try cases rτ) <;> (try simp [H, hgt] at hq) <;> (try simp [H, hgt] at hq') <;> simp [bef3, in3, H, hgt])
     have A2 := planar_add bef3_irrefl A1 (.inr []) (.inl true) (by show apex a b ≠ b; exact n2) (by
       intro f hf x y hx hy
       rcases List.mem_append.mp hf with hf|hf
@@ -418,8 +418,7 @@ theorem planar : ∀ (t : GT) (a b : ℕ), Bs a b → Planar (t.H a b) bef3 (t.f
           · rcases ends_cls bl (H := (node two lτ rτ l t r).H a b) (fun q => rfl) hf hx with
               rfl|rfl|⟨q, rfl, hq⟩ <;>
             rcases ends_cls bl (H := (node two lτ rτ l t r).H a b) (fun q => rfl) hf hy with
-              rfl|rfl|⟨q', rfl, hq'⟩ <;> (try cases lτ) <;> (try simp [H, hgt] at hq) <;> (try simp [H, hgt] at hq') <;> simp [bef3, in3, H, hgt] <;>
-              omega
+              rfl|rfl|⟨q', rfl, hq'⟩ <;> (try cases lτ) <;> (try simp [H, hgt] at hq) <;> (try simp [H, hgt] at hq') <;> simp [bef3, in3, H, hgt]
           · rcases ends_cls (.inl rfl) (H := (node two lτ rτ l t r).H a b) (fun q => rfl) hf hx with
               rfl|rfl|⟨q, rfl, hq⟩ <;>
             rcases ends_cls (.inl rfl) (H := (node two lτ rτ l t r).H a b) (fun q => rfl) hf hy with
@@ -430,7 +429,7 @@ theorem planar : ∀ (t : GT) (a b : ℕ), Bs a b → Planar (t.H a b) bef3 (t.f
             rfl|rfl|⟨q', rfl, hq'⟩ <;> (try cases rτ) <;> (try simp [H, hgt] at hq) <;> (try simp [H, hgt] at hq') <;> simp [bef3, in3, H, hgt] <;>
             omega
       · rw [List.mem_singleton] at hf; subst hf
-        rcases hx with rfl|rfl <;> rcases hy with rfl|rfl <;> simp [bef3, in3, H, hgt] <;> omega)
+        rcases hx with rfl|rfl <;> rcases hy with rfl|rfl <;> simp [bef3, in3, H, hgt])
     -- all ends are outer or above the lower outer end
     have hi : ∀ f ∈ ((((l.full a (if lτ then apex a b else a)).map
         (mP (mE 0 (.inl false) (if lτ then .inr [] else .inl false))) ++

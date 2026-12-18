@@ -138,7 +138,7 @@ theorem face_ne_symm (c : G.Dart) : R.face c ≠ R.face.symm c := fun e => by
   conv_rhs => rw [← Equiv.apply_symm_apply R.face c]
   rw [e]
 
-omit [Fintype V] in
+omit [Fintype V] long in
 theorem symm_ne (c : G.Dart) : R.face.symm c ≠ c := fun e => by
   have := congrArg R.face e
   rw [Equiv.apply_symm_apply] at this
@@ -158,7 +158,7 @@ theorem succ_adj {a b : W R} (h : (T R).Adj a b) : (T R).Adj b (succ R b a) := b
     · simp only [succ, if_pos rfl]
       exact ⟨by simp, .inr (.inr rfl)⟩
     · simp only [succ, if_neg (face_symm_fst_ne c)]
-      refine ⟨fun e => symm_ne long c (by simpa using e.symm), .inr ?_⟩
+      refine ⟨fun e => symm_ne c (by simpa using e.symm), .inr ?_⟩
       simp [Rel]
     · exact h.elim
   · rcases h with h|h <;> exact h.elim
@@ -282,6 +282,7 @@ theorem succ_iter_comm (n : ℕ) (x : (T R).Dart) :
     · simp only [phi, Dart.symm_toProd, Prod.fst_swap, Prod.snd_swap]
       rw [Function.iterate_succ_apply']
 
+omit long in
 /-- Around a centre vertex the successor runs backwards through the face. -/
 theorem cyc_ctr (O : FaceL R) {w w' : W R} (h : (T R).Adj (Sum.inr (Sum.inr O)) w)
     (h' : (T R).Adj (Sum.inr (Sum.inr O)) w') :
@@ -346,6 +347,7 @@ theorem cyc_cor (d : G.Dart) {w w' : W R} (h : (T R).Adj (Sum.inr (Sum.inl d)) w
   rw [← Function.iterate_add_apply, show j + 5 - i + i = j + 5 by omega,
     Function.iterate_add_apply, i5]
 
+omit long in
 /-- Around an original vertex the successor visits every corner. -/
 theorem cyc_vtx (v₀ : V) {w w' : W R} (h : (T R).Adj (Sum.inl v₀) w)
     (h' : (T R).Adj (Sum.inl v₀) w') :
@@ -410,9 +412,9 @@ theorem cyc (x x' : (T R).Dart) (h : x.fst = x'.fst) :
     have hx' := x'.adj
     rw [← h] at hx'
     rcases hv : x.fst with v₀ | d | O <;> rw [hv] at hx hx'
-    · exact cyc_vtx long v₀ hx hx'
+    · exact cyc_vtx v₀ hx hx'
     · exact cyc_cor long d hx hx'
-    · exact cyc_ctr long O hx hx'
+    · exact cyc_ctr O hx hx'
   obtain ⟨n, hn⟩ := nb
   refine ⟨n, ?_⟩
   rw [succ_iter_comm]

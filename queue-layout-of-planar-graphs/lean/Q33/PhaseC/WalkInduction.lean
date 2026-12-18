@@ -30,6 +30,7 @@ theorem rs_untouched {β : Type} {it : G.Dart → β} {sl : β → Prop} {Ord : 
   exact hno _ (on_bdry_of_dart R (good_inv R hr0 hpar d_out gF) (good_D2 R hr0 hpar d_out gF)
     (closed_of_good R hr0 hpar d_out gF ⟨e, Ee⟩) Ee (hXint _ xe)) xe
 
+omit [Fintype V] in
 /-- No darts with selected items: `RS` holds trivially. -/
 theorem rs_none {β : Type} {it : G.Dart → β} {sl : β → Prop} {Ord : β → β → Prop}
     {C : List G.Dart} {Dt E : G.Dart → F2}

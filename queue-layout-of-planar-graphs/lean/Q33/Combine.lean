@@ -14,7 +14,7 @@ This handles disconnected inputs one component at a time (Phase C, step 1).
 namespace Q33
 open QueueProof
 
-variable {V : Type} [Fintype V] {G : SimpleGraph V} {ι : Type} {k : ℕ}
+variable {V : Type} {G : SimpleGraph V} {ι : Type} {k : ℕ}
 
 /-- The part of the partition with index `i`. -/
 abbrev part (G : SimpleGraph V) (f : V → ι) (i : ι) : SimpleGraph {v // f v = i} :=

@@ -103,6 +103,7 @@ theorem finrank_map_add_inf_ker {M N : Type} [AddCommGroup M] [Module F2 M]
 
 /-! ### Edge chains have dimension at most `|E|` -/
 
+omit [Fintype V] in
 theorem exists_dart_of_edge (e : G.edgeSet) : ∃ d : G.Dart, d.edge = e.1 := by
   obtain ⟨e, he⟩ := e
   induction e using Sym2.ind with
@@ -137,8 +138,10 @@ theorem finrank_sym_le : finrank F2 (Sym G) ≤ G.edgeFinset.card := by
 noncomputable def walkChain {a b : V} (w : G.Walk a b) : G.Dart → F2 :=
   (w.darts.map fun d => Pi.single d 1 + Pi.single d.symm 1).sum
 
+omit [Fintype V] in
 theorem walkChain_nil (a : V) : walkChain (Walk.nil : G.Walk a a) = 0 := rfl
 
+omit [Fintype V] in
 theorem walkChain_cons {a b c : V} (h : G.Adj a b) (w : G.Walk b c) :
     walkChain (Walk.cons h w) =
       (Pi.single ⟨(a, b), h⟩ 1 + Pi.single (Dart.symm ⟨(a, b), h⟩) 1) + walkChain w := by
@@ -167,6 +170,7 @@ theorem single_add_mem_sym (d : G.Dart) :
   intro x
   rw [pair_apply, pair_apply, Dart.edge_symm]
 
+omit [Fintype V] in
 theorem walkChain_mem {a b : V} (w : G.Walk a b) : walkChain w ∈ Sym G := by
   induction w with
   | nil => exact (Sym G).zero_mem
@@ -235,11 +239,14 @@ theorem finrank_D1_ge (hG : G.Connected) (r : V) :
 section Faces
 variable (R : Rotation G)
 
+omit [Fintype V] in
 theorem face_pow_add (m n : ℕ) (d : G.Dart) : (R.face ^ m) ((R.face ^ n) d) = (R.face ^ (m + n)) d := by
   rw [pow_add, Equiv.Perm.mul_apply]
 
+omit [Fintype V] in
 theorem sameFace_refl (d : G.Dart) : R.SameFace d d := ⟨0, rfl⟩
 
+omit [Fintype V] in
 theorem sameFace_trans {a b c : G.Dart} (h : R.SameFace a b) (h' : R.SameFace b c) :
     R.SameFace a c := by
   obtain ⟨m, hm⟩ := h; obtain ⟨n, hn⟩ := h'
@@ -257,6 +264,7 @@ theorem sameFace_symm {a b : G.Dart} (h : R.SameFace a b) : R.SameFace b a := by
       _ = _ := by rw [this]
   rw [this, pow_mul, pow_orderOf_eq_one, one_pow, Equiv.Perm.one_apply]
 
+omit [Fintype V] in
 theorem sameFace_face (d : G.Dart) : R.SameFace d (R.face d) := ⟨1, rfl⟩
 
 /-- The face of a dart, as a finite set of darts. -/
@@ -318,6 +326,7 @@ theorem finrank_inv_ge : faceCount R ≤ finrank F2 (Inv R) := by
 
 theorem add_eq_zero_F2 : ∀ x y : F2, x + y = 0 → y = x := by decide
 
+omit [Fintype V] in
 /-- On a connected graph, a face chain without boundary is constant. -/
 theorem inv_ker_const (hG : G.Connected) {f : G.Dart → F2} (hf : f ∈ Inv R)
     (h0 : f ∈ LinearMap.ker D2) : ∀ d d', f d = f d' := by
@@ -349,6 +358,7 @@ theorem inv_ker_const (hG : G.Connected) {f : G.Dart → F2} (hf : f ∈ Inv R)
   obtain ⟨p⟩ := hG.preconnected d.fst d'.fst
   exact walk p d d' rfl rfl
 
+omit [Fintype V] in
 theorem finrank_inv_ker_le (hG : G.Connected) :
     finrank F2 ↥(Inv R ⊓ LinearMap.ker D2) ≤ 1 := by
   have le : Inv R ⊓ LinearMap.ker (D2 (G := G)) ≤ Submodule.span F2 {(fun _ => 1 : G.Dart → F2)} := by

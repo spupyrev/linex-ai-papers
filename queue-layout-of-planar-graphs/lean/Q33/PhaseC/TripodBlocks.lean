@@ -58,6 +58,7 @@ section
 variable {s : G.Dart → F2} {P : Fin 3 → List G.Dart} {d : G.Dart} {ch : Fin 3 → DTree G}
 
 include tri3 in
+omit [Fintype V] in
 theorem corner_face (j : Fin 3) :
     ((R.face ^ (j : ℕ)) d).fst = corner R d j ∧ ((R.face ^ (j : ℕ)) d).snd = corner R d (j + 1) := by
   have f1 : (R.face d).fst = d.snd := face_fst' R d
@@ -71,10 +72,10 @@ theorem corner_face (j : Fin 3) :
   · exact ⟨by simp [f1, corner], by simp [corner]⟩
   · exact ⟨by simp [pow_two, f2, corner], by simp [pow_two, s3, corner]⟩
 
+omit [Fintype V] in
 theorem bch_chain (hrs : ¬ Interior s r) (j : Fin 3) :
     (bch R hr0 hpar hrs d j).Chain' fun a b : G.Dart => a.snd = b.fst := chordOf_chain hr0 hpar hrs _
 
-include tri3 in
 theorem bch_in (g : Good R hr0 hpar d_out (.node s P d ch)) (hx : Excl (.node s P d ch))
     (hrs : ¬ Interior s r) (j : Fin 3) :
     ∀ i (h : i < (bch R hr0 hpar hrs d j).length), (bch R hr0 hpar hrs d j)[i] ∈ (ch j).bdry := by
@@ -87,6 +88,7 @@ theorem bch_in (g : Good R hr0 hpar d_out (.node s P d ch)) (hx : Excl (.node s 
   · exact List.mem_append_right _ e
 
 include tri3 in
+omit [Fintype V] in
 theorem bch_tv (hrs : ¬ Interior s r) (j : Fin 3) :
     ∀ i (h : i + 1 < (bch R hr0 hpar hrs d j).length), TV R hr0 hpar hrs d (bch R hr0 hpar hrs d j)[i].snd := by
   intro i h
@@ -141,7 +143,7 @@ theorem bch_inj (g : Good R hr0 hpar d_out (.node s P d ch)) (hrs : ¬ Interior 
     (hj := by simpa using h')).mp (by simpa using e)
   exact this
 
-include tri3 hdeg hG in
+include tri3 in
 /-- **The interval of a block.** -/
 theorem block_tsc (g : Good R hr0 hpar d_out (.node s P d ch)) (hx : Excl (.node s P d ch))
     (hrs : ¬ Interior s r) (j : Fin 3) (h2 : 2 ≤ (bch R hr0 hpar hrs d j).length) :
@@ -149,7 +151,7 @@ theorem block_tsc (g : Good R hr0 hpar d_out (.node s P d ch)) (hx : Excl (.node
   have cons : ∀ i (h : i + 1 < (bch R hr0 hpar hrs d j).length),
       (bch R hr0 hpar hrs d j)[i].snd = (bch R hr0 hpar hrs d j)[i + 1].fst := by
     intro i h; have := List.chain'_iff_get.mp (bch_chain R hr0 hpar (d := d) hrs j) i (by omega); simpa using this
-  have hin := bch_in R hr0 hpar d_out tri3 g hx hrs j
+  have hin := bch_in R hr0 hpar d_out g hx hrs j
   refine ⟨Nat.zero_le _, by omega, fun i h _ _ => hin (i + 1) h, ?_, ⟨by omega, ?_⟩⟩
   · intro v hv htv
     have := tv_on_child R hr0 hpar d_out tri3 g hx hrs j hv htv
@@ -267,7 +269,7 @@ end Q33.PhaseC
 namespace Q33.PhaseC
 open SimpleGraph Classical
 
-variable {V : Type} [Fintype V] {G : SimpleGraph V} (R : Rotation G)
+variable {V : Type} {G : SimpleGraph V} (R : Rotation G)
 
 /-- Chord index of a vertex. -/
 noncomputable def cidx (C : List G.Dart) (v : V) : ℕ := (C.map fun e => e.snd).idxOf v
@@ -276,7 +278,6 @@ noncomputable def cidx (C : List G.Dart) (v : V) : ℕ := (C.map fun e => e.snd)
 noncomputable def keyC (C : List G.Dart) (e : G.Dart) : ℕ × ℕ :=
   (cidx C e.fst, rd R e ((C.getD (cidx C e.fst) e)).symm)
 
-omit [Fintype V] in
 theorem cidx_eq {C : List G.Dart} (cinj : ChordInj C) {i : ℕ} (h : i < C.length) : cidx C C[i].snd = i := by
   unfold cidx
   have nd : (C.map fun e => e.snd).Nodup := by
@@ -287,7 +288,6 @@ theorem cidx_eq {C : List G.Dart} (cinj : ChordInj C) {i : ℕ} (h : i < C.lengt
   have : (C.map fun e => e.snd)[i]'(by simpa using h) = C[i].snd := by simp
   rw [← this, List.idxOf_getElem nd]
 
-omit [Fintype V] in
 theorem keyC_eq {C : List G.Dart} (cinj : ChordInj C) {i : ℕ} (h : i < C.length) {e : G.Dart}
     (f : e.fst = C[i].snd) : keyC R C e = (i, rd R e C[i].symm) := by
   unfold keyC
@@ -298,7 +298,7 @@ end Q33.PhaseC
 namespace Q33.PhaseC
 open SimpleGraph Classical
 
-variable {V : Type} [Fintype V] {G : SimpleGraph V} (R : Rotation G) {r : V} {par : V → V}
+variable {V : Type} {G : SimpleGraph V} (R : Rotation G) {r : V} {par : V → V}
   {lay : V → ℕ} (hr0 : lay r = 0) (hpar : ∀ v, v ≠ r → G.Adj v (par v) ∧ lay (par v) + 1 = lay v)
   (d_out : G.Dart)
 
@@ -331,7 +331,7 @@ end Q33.PhaseC
 namespace Q33.PhaseC
 open SimpleGraph Classical
 
-variable {V : Type} [Fintype V] {G : SimpleGraph V} (R : Rotation G)
+variable {V : Type} {G : SimpleGraph V} (R : Rotation G)
 
 /-- Darts at tripod vertices of the chord, inside the block region. -/
 def OnC (C : List G.Dart) (Dt : G.Dart → F2) (e : G.Dart) : Prop :=

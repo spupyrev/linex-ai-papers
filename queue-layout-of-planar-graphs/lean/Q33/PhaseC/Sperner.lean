@@ -56,7 +56,7 @@ theorem sperner (tri : ∀ d, (R.face ^ 3) d = d) {s : G.Dart → F2} (hs : s �
     intro d
     simp only [h, ind01]
     rcases F2_cases (s d) with a|a <;> rcases F2_cases (s d.symm) with b|b <;>
-      by_cases c : Is01 col d <;> simp [a, b, c] <;> decide
+      by_cases c : Is01 col d <;> simp [a, b, c]
   have inner : (∑ d : G.Dart, s d * s d.symm * ind01 col d) = 0 := by
     apply Finset.sum_ninvolution Dart.symm
     · intro d
@@ -171,12 +171,12 @@ theorem sperner_bichromatic (tri : ∀ d, (R.face ^ 3) d = d) {s : G.Dart → F2
       s d * (1 + s d.symm) * (if col d.fst ≠ col d.snd then 1 else 0) := by
     intro d
     rcases F2_cases (s d) with a|a <;> rcases F2_cases (s d.symm) with b|b <;>
-      by_cases c : col d.fst ≠ col d.snd <;> simp [a, b, c] <;> decide
+      by_cases c : col d.fst ≠ col d.snd <;> simp [a, b, c]; decide
   have ind' : ∀ d : G.Dart, (if s d = 1 ∧ Is01 col d ∧ s d.symm = 0 then (1 : F2) else 0) =
       s d * (1 + s d.symm) * (if Is01 col d then 1 else 0) := by
     intro d
     rcases F2_cases (s d) with a|a <;> rcases F2_cases (s d.symm) with b|b <;>
-      by_cases c : Is01 col d <;> simp [a, b, c] <;> decide
+      by_cases c : Is01 col d <;> simp [a, b, c]; decide
   rw [Finset.sum_congr rfl (fun d _ => ind' d)]
   rw [Finset.sum_congr rfl (fun d _ => ind d)] at hb
   have ev := boundary_colour_even R hs col 2
@@ -185,7 +185,7 @@ theorem sperner_bichromatic (tri : ∀ d, (R.face ^ 3) d = d) {s : G.Dart → F2
       s d * (1 + s d.symm) * ((if col d.fst = 2 then 1 else 0) + (if col d.snd = 2 then 1 else 0)) := by
     intro d
     rw [bichromatic_split, Is01]
-    ring
+    ring_nf
   rw [Finset.sum_congr rfl (fun d _ => this d), Finset.sum_add_distrib, ev, add_zero] at hb
   exact hb
 

@@ -12,9 +12,8 @@ import Q33.PhaseC.Boundary
 namespace Q33.PhaseC
 open SimpleGraph Classical
 
-variable {V : Type} [Fintype V] {G : SimpleGraph V}
+variable {V : Type} {G : SimpleGraph V}
 
-omit [Fintype V] in
 theorem split_at {L : List G.Dart} {i j : ℕ} (hij : i < j) (hj : j < L.length) :
     L = L.take i ++ (L.drop i).take (j - i) ++ L.drop j ∧
     ∃ hY : (L.drop i).take (j - i) ≠ [], ∃ hZ : L.drop j ≠ [],
@@ -33,7 +32,6 @@ theorem split_at {L : List G.Dart} {i j : ℕ} (hij : i < j) (hj : j < L.length)
   · rw [List.head_eq_getElem]; simp
   · rw [List.head_eq_getElem]; simp
 
-omit [Fintype V] in
 theorem split3 {L : List G.Dart} {w₁ w₂ : V} (h₁ : w₁ ∈ L.map fun d => d.fst)
     (h₂ : w₂ ∈ L.map fun d => d.fst) (ne : w₁ ≠ w₂) :
     ∃ X Y Z : List G.Dart, L = X ++ Y ++ Z ∧ ∃ hY : Y ≠ [], ∃ hZ : Z ≠ [],
@@ -57,7 +55,7 @@ include hs hsB
 
 theorem hit_mem {v : V} {e : G.Dart} (he : e.fst = v) (hse : s e = 1) :
     hit hr0 hpar hrs v ∈ B.verts := by
-  apply B.mem_of_onBoundary R hs hsB
+  apply B.mem_of_onBoundary hsB
   rcases Nat.eq_zero_or_pos (hitN hr0 hpar hrs v) with h|h
   · have hv : hit hr0 hpar hrs v = v := by unfold hit; rw [h]; rfl
     have ni := hit_not_interior hr0 hpar hrs v
@@ -84,7 +82,7 @@ end Q33.PhaseC
 
 namespace Q33.PhaseC
 open SimpleGraph Classical
-variable {V : Type} [Fintype V] {G : SimpleGraph V}
+variable {V : Type} {G : SimpleGraph V}
 
 /-- A chord of the region `s` from `a` to `b`. -/
 structure ChordOK (s : G.Dart → F2) (chord : List G.Dart) (a b : V) : Prop where
@@ -96,7 +94,6 @@ structure ChordOK (s : G.Dart → F2) (chord : List G.Dart) (a b : V) : Prop whe
   inner : ∀ x ∈ (chord.map fun d => d.fst).tail, Interior s x
   touch : ∀ e ∈ chord, s e = 1 ∨ s e.symm = 1
 
-omit [Fintype V] in
 theorem ChordOK.rev {s : G.Dart → F2} {chord : List G.Dart} {a b : V} (h : ChordOK s chord a b)
     (hb : ¬ Interior s b) : ChordOK s (revWalk chord) b a where
   ne := revWalk_ne h.ne
@@ -206,7 +203,7 @@ theorem chord_cut_oriented {s : G.Dart → F2} (hs : s ∈ Inv R) (B : Bdry G)
   obtain ⟨x₁, hx₁, x₂, hx₂, d₁, d₂, sum, dis, s₁, s₂⟩ := region_cut R hG euler hZX hY hc.ne lB ch wr nd
     hc.chain c0 c1 hc.nd avoid hs (by rw [hsB, eB, lc]) hout hc.touch
   obtain ⟨k1, n1, w1⟩ := cut_one hZX hY hc.ne ch wr nd hc.chain c0 c1 hc.nd avoid
-  obtain ⟨k2, n2, w2⟩ := cut_two hZX hY hc.ne ch wr nd hc.chain c0 c1 hc.nd avoid
+  obtain ⟨k2, n2, w2⟩ := cut_two hZX hY hc.ne ch nd hc.chain c0 c1 hc.nd avoid
   have hBv : ∀ x ∈ (X ++ Y ++ Z).map (fun d => d.fst), x ∈ B.verts := by
     intro x hx; unfold Bdry.verts; rw [eB]; exact hx
   have hbB : b ∈ B.verts := by
@@ -305,7 +302,7 @@ end Q33.PhaseC
 
 namespace Q33.PhaseC
 open SimpleGraph Classical
-variable {V : Type} [Fintype V] {G : SimpleGraph V} {r : V} {par : V → V} {lay : V → ℕ}
+variable {V : Type} {G : SimpleGraph V} {r : V} {par : V → V} {lay : V → ℕ}
   (hr0 : lay r = 0) (hpar : ∀ v, v ≠ r → G.Adj v (par v) ∧ lay (par v) + 1 = lay v)
   {s : G.Dart → F2} (hrs : ¬ Interior s r)
 
@@ -326,7 +323,7 @@ end Q33.PhaseC
 
 namespace Q33.PhaseC
 open SimpleGraph Classical
-variable {V : Type} [Fintype V] {G : SimpleGraph V} (R : Rotation G) {r : V} {par : V → V}
+variable {V : Type} {G : SimpleGraph V} (R : Rotation G) {r : V} {par : V → V}
   {lay : V → ℕ}
   (hr0 : lay r = 0) (hpar : ∀ v, v ≠ r → G.Adj v (par v) ∧ lay (par v) + 1 = lay v)
   {s : G.Dart → F2} (hrs : ¬ Interior s r)
@@ -356,7 +353,7 @@ end Q33.PhaseC
 
 namespace Q33.PhaseC
 open SimpleGraph Classical
-variable {V : Type} [Fintype V] {G : SimpleGraph V}
+variable {V : Type} {G : SimpleGraph V}
 
 /-- A closed list of length at least three is a boundary. -/
 def Bdry.ofClosed {L : List G.Dart} (h : Closed L) (h3 : 3 ≤ L.length) : Bdry G where
@@ -367,7 +364,6 @@ def Bdry.ofClosed {L : List G.Dart} (h : Closed L) (h3 : 3 ≤ L.length) : Bdry 
   wrap := h.2.2.1
   nd := h.2.2.2
 
-omit [Fintype V] in
 theorem Bdry.ofClosed_L {L : List G.Dart} (h : Closed L) (h3 : 3 ≤ L.length) :
     (Bdry.ofClosed h h3).L = L := rfl
 

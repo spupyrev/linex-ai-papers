@@ -15,7 +15,7 @@ Bookkeeping uses hits: every end of an edge of the tree path of `v` has hit
 namespace Q33.PhaseC
 open SimpleGraph Classical
 
-variable {V : Type} [Fintype V] {G : SimpleGraph V} (R : Rotation G)
+variable {V : Type} {G : SimpleGraph V} (R : Rotation G)
   {r : V} {par : V → V} {lay : V → ℕ}
   (hr0 : lay r = 0) (hpar : ∀ v, v ≠ r → G.Adj v (par v) ∧ lay (par v) + 1 = lay v)
   {s : G.Dart → F2} (hrs : ¬ Interior s r)
@@ -108,9 +108,8 @@ end Q33.PhaseC
 namespace Q33.PhaseC
 open SimpleGraph Classical
 
-variable {V : Type} [Fintype V] {G : SimpleGraph V} (R : Rotation G)
+variable {V : Type} {G : SimpleGraph V} (R : Rotation G)
 
-omit [Fintype V] in
 /-- A closed list is long or has zero chain (a back-and-forth edge). -/
 theorem closed_short {L : List G.Dart} (h : Closed L) : 3 ≤ L.length ∨ listChain L = 0 := by
   obtain ⟨hne, ch, wr, nd⟩ := h
@@ -140,6 +139,8 @@ theorem closed_chain_one' {L : List G.Dart} (h : Closed L) (hz : listChain L ≠
   rcases hc with hc|hc
   · exact closed_chain_one h hz hc
   · rw [← listChain_symm_eq]; exact closed_chain_one h hz hc
+
+variable [Fintype V]
 
 /-- The boundary chain of a triangular face is the chain of its three darts. -/
 theorem D2_face_chain (tri3 : ∀ e, (R.face ^ 3) e = e) (d : G.Dart) :
@@ -175,6 +176,7 @@ variable {V : Type} [Fintype V] {G : SimpleGraph V} (R : Rotation G) (hG : G.Con
   (hr0 : lay r = 0) (hpar : ∀ v, v ≠ r → G.Adj v (par v) ∧ lay (par v) + 1 = lay v)
   {s : G.Dart → F2} (hrs : ¬ Interior s r)
 
+omit [Fintype V] in
 /-- Arcs of a closed list: walks with known ends, avoiding the third vertex. -/
 theorem arc_facts {A₃ A₁ A₂ : List G.Dart} (k₃ : A₃ ≠ []) (k₁ : A₁ ≠ []) (k₂ : A₂ ≠ [])
     (cl : Closed (A₃ ++ A₁ ++ A₂)) :
@@ -249,6 +251,7 @@ variable {V : Type} [Fintype V] {G : SimpleGraph V} (R : Rotation G) (hG : G.Con
   (hr0 : lay r = 0) (hpar : ∀ v, v ≠ r → G.Adj v (par v) ∧ lay (par v) + 1 = lay v)
   {s : G.Dart → F2} (hrs : ¬ Interior s r)
 
+omit [Fintype V] in
 /-- A boundary-region argument: if all darts of `Z ⊆ s` at a vertex `w` of `∂s`
 that are boundary darts of `Z` are boundary darts of `s`, and some dart of
 `s` at `w` is not in `Z`, then some dart of `B` at `w` is not on `∂Z`. -/

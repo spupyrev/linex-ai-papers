@@ -19,14 +19,14 @@ variable {V : Type} [Fintype V] {G : SimpleGraph V} (R : Rotation G) (hG : G.Con
 /-- The root segments: the three outer darts. -/
 noncomputable def rootSeg : Fin 3 → List G.Dart := ![[o], [R.face o], [R.face (R.face o)]]
 
-include euler tri3 hdeg in
+include euler tri3 in
 /-- **The root tree.** -/
 theorem root_tree : ∃ t₀ : DTree G,
     Good R ((SimpleGraph.dist_self : G.dist o.fst o.fst = 0)) (fun v h => bfsPar_spec hG o.fst v h) o t₀ ∧
       t₀.reg = inner R o ∧ t₀.seg = rootSeg R o := by
   have hrs : ¬ Interior (inner R o) o.fst := by
     rw [interior_inner R tri3]; exact fun h => h (.inl rfl)
-  exact exists_good R hG euler ((SimpleGraph.dist_self : G.dist o.fst o.fst = 0)) (fun v h => bfsPar_spec hG o.fst v h) o tri3 hdeg
+  exact exists_good R hG euler ((SimpleGraph.dist_self : G.dist o.fst o.fst = 0)) (fun v h => bfsPar_spec hG o.fst v h) o tri3
     (size (inner R o)) (inner R o) (rootSeg R o) le_rfl
     ⟨inner_mem R o, by simpa [rootSeg] using inner_boundary R tri3 o,
       by rw [inner_apply R tri3]; simp, hrs, fun _ => by simpa [rootSeg] using outer_closed R tri3 o⟩
@@ -219,6 +219,7 @@ variable {V : Type} [Fintype V] {G : SimpleGraph V} (R : Rotation G) {r : V} {pa
   (d_out : G.Dart) (hdeg : ∀ v : V, ∃ e : G.Dart, e.fst = v) (hG : G.Connected)
   (tri3 : ∀ e, (R.face ^ 3) e = e)
 
+omit [Fintype V] in
 /-- A tree path meets each layer at most once. -/
 theorem onPath_inj {s : G.Dart → F2} (hrs : ¬ Interior s r) {c u v : V}
     (hu : OnPath hr0 hpar hrs c u) (hv : OnPath hr0 hpar hrs c v) (hl : lay u = lay v) : u = v := by
@@ -287,7 +288,7 @@ theorem later_miss {t₀ : DTree G} (g : Good R hr0 hpar d_out t₀) {s : G.Dart
   have gN := good_sub R hr0 hpar d_out g hN
   obtain ⟨s', P', d', ch', hsub', hrs', hpx, hox⟩ := node_of R hr0 hpar d_out hdeg hG tri3 g hxi
   -- a dart of `x` in the region of the node
-  obtain ⟨cl, nz⟩ := node_closed R hr0 hpar d_out hdeg hG gN
+  obtain ⟨cl, nz⟩ := node_closed R hr0 hpar d_out hG gN
   obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hx
   have hb1 : D2 s c ≠ 0 := by
     rw [gN.1.2.1]; have := closed_chain_one cl nz hc; rw [this]; decide
@@ -489,7 +490,7 @@ theorem tri_low {t₀ : DTree G} (g : Good R hr0 hpar d_out t₀) {a : V} (ha : 
     rw [hb'] at hp'
     exact hit_not_interior hr0 hpar hrs c (onPath_interior hr0 hpar hrs hp')
   · have hb : par (par^[n - 1] c) ∈ (DTree.node s P d ch).bdry.map (fun e => e.fst) :=
-      nbr_on_bdry R gN.1.1 gN.1.2.1 (node_closed R hr0 hpar d_out hdeg hG gN).1
+      nbr_on_bdry R gN.1.1 gN.1.2.1 (node_closed R hr0 hpar d_out hG gN).1
         (onPath_interior hr0 hpar hrs ha') (hpar _ ne).1.symm (by rw [hb']; exact hit_not_interior hr0 hpar hrs c)
     have := (bdry_range R hr0 hpar d_out hdeg hG tri3 g hsub _ hb).2
     rw [lev_tri R hr0 hpar d_out hdeg hG tri3 g hsub hrs hpa]

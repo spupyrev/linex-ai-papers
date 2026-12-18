@@ -15,22 +15,19 @@ darts between two consecutive boundary darts. Hence
 namespace Q33.PhaseC
 open SimpleGraph Classical
 
-variable {V : Type} [Fintype V] {G : SimpleGraph V} (R : Rotation G)
+variable {V : Type} {G : SimpleGraph V} (R : Rotation G)
 
-omit [Fintype V] in
 /-- Membership propagates around a vertex: `Z (next c) = Z c.symm`. -/
 theorem next_mem_eq {Z : G.Dart → F2} (hZ : Z ∈ Inv R) (c : G.Dart) : Z (R.next c) = Z c.symm := by
   have := hZ c.symm
   rw [R.face_apply, Dart.symm_symm] at this
   exact this
 
-omit [Fintype V] in
 theorem next_pow_fst (c : G.Dart) (n : ℕ) : ((R.next ^ n) c).fst = c.fst := by
   induction n with
   | zero => rfl
   | succ n ih => rw [pow_succ', Equiv.Perm.mul_apply, R.fst_next, ih]
 
-omit [Fintype V] in
 /-- The first time the rotation reaches `c'` from `c`. -/
 theorem exists_reach (c c' : G.Dart) (h : c.fst = c'.fst) : ∃ n, (R.next ^ n) c = c' :=
   R.cyclic c c' h

@@ -12,7 +12,7 @@ incoming chord dart (`klt`).
 namespace Q33.PhaseC
 open SimpleGraph Classical
 
-variable {V : Type} [Fintype V] {G : SimpleGraph V} (R : Rotation G) {r : V} {par : V → V}
+variable {V : Type} {G : SimpleGraph V} (R : Rotation G) {r : V} {par : V → V}
   {lay : V → ℕ} (hr0 : lay r = 0) (hpar : ∀ v, v ≠ r → G.Adj v (par v) ∧ lay (par v) + 1 = lay v)
   (d_out : G.Dart)
 
@@ -63,6 +63,7 @@ theorem klt_trans {e₁ e₂ e₃ : G.Dart} (h₁ : klt R hr0 hpar hrs d ch e₁
 end
 
 section
+variable [Fintype V]
 variable {s : G.Dart → F2} {P : Fin 3 → List G.Dart} {d : G.Dart} {ch : Fin 3 → DTree G}
   (tri3 : ∀ e, (R.face ^ 3) e = e) (hdeg : ∀ v : V, ∃ e : G.Dart, e.fst = v) (hG : G.Connected)
 

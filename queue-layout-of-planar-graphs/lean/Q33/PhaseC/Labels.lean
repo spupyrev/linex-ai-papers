@@ -110,7 +110,7 @@ end Q33.PhaseC
 
 namespace Q33.PhaseC
 open SimpleGraph Classical
-variable {V : Type} [Fintype V] {G : SimpleGraph V}
+variable {V : Type} {G : SimpleGraph V}
 
 /-- The colouring of three runs: `0` on the first, `1` on the second, `2` on the rest. -/
 noncomputable def runArc (A B : List G.Dart) (v : V) : Fin 3 :=
@@ -243,7 +243,7 @@ end Q33.PhaseC
 
 namespace Q33.PhaseC
 open SimpleGraph Classical
-variable {V : Type} [Fintype V] {G : SimpleGraph V}
+variable {V : Type} {G : SimpleGraph V}
 
 /-- An infix of a walk is a walk. -/
 theorem chain_infix {X Y Z : List G.Dart} (h : (X ++ Y ++ Z).Chain' fun d e : G.Dart => d.snd = e.fst) :
@@ -296,7 +296,7 @@ end Q33.PhaseC
 
 namespace Q33.PhaseC
 open SimpleGraph Classical
-variable {V : Type} [Fintype V] {G : SimpleGraph V}
+variable {V : Type} {G : SimpleGraph V}
 
 /-- **The boundary of a child.** In a closed list `A₁ A₂ B₁ B₂ C`, the forward
 arc `A₂ ++ B₁` closed by a chord `K` from the head of `B₂` back to the head of
@@ -349,7 +349,7 @@ variable {V : Type} [Fintype V] {G : SimpleGraph V}
 rotation of the boundary, `x, y, z` are the hits in the three runs, `Arc` the
 arc from `x` to `y` avoiding `z`, and `c` a chord from `x` to `y`. The child is
 bounded by `X₂ ++ Y₁ ++ revWalk c` with explicit segments. -/
-theorem child_fwd (B : Bdry G) {X Y Z : List G.Dart} (hX : X ≠ []) (hY : Y ≠ []) (hZ : Z ≠ [])
+theorem child_fwd (B : Bdry G) {X Y Z : List G.Dart} (hX : X ≠ []) (hY : Y ≠ []) (_hZ : Z ≠ [])
     (cl : Closed (X ++ Y ++ Z)) (onL : ∀ e ∈ X ++ Y ++ Z, e ∈ B.L ∨ e.symm ∈ B.L)
     (vL : ∀ v ∈ (X ++ Y ++ Z).map (fun d => d.fst), v ∈ B.verts)
     {x y z : V} (hx : x ∈ X.map fun d => d.fst) (hy : y ∈ Y.map fun d => d.fst)
@@ -423,7 +423,7 @@ variable {V : Type} [Fintype V] {G : SimpleGraph V}
 /-- **A child boundary, hits in backward run order.** As `child_fwd`, with
 `x` in the second run and `y` in the first; the child is bounded by
 `X₂ ++ Y₁ ++ c`. -/
-theorem child_rev (B : Bdry G) {X Y Z : List G.Dart} (hX : X ≠ []) (hY : Y ≠ []) (hZ : Z ≠ [])
+theorem child_rev (B : Bdry G) {X Y Z : List G.Dart} (hX : X ≠ []) (hY : Y ≠ []) (_hZ : Z ≠ [])
     (cl : Closed (X ++ Y ++ Z)) (onL : ∀ e ∈ X ++ Y ++ Z, e ∈ B.L ∨ e.symm ∈ B.L)
     (vL : ∀ v ∈ (X ++ Y ++ Z).map (fun d => d.fst), v ∈ B.verts)
     {x y z : V} (hx : x ∈ Y.map fun d => d.fst) (hy : y ∈ X.map fun d => d.fst)
@@ -665,7 +665,7 @@ end Q33.PhaseC
 namespace Q33.PhaseC
 open SimpleGraph Classical
 
-variable {V : Type} [Fintype V] {G : SimpleGraph V} (R : Rotation G)
+variable {V : Type} {G : SimpleGraph V} (R : Rotation G)
   {r : V} {par : V → V} {lay : V → ℕ}
   (hr0 : lay r = 0) (hpar : ∀ v, v ≠ r → G.Adj v (par v) ∧ lay (par v) + 1 = lay v)
   {s : G.Dart → F2} (hrs : ¬ Interior s r)

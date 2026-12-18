@@ -106,10 +106,11 @@ variable {V : Type} [Fintype V] {G : SimpleGraph V} (R : Rotation G) (hG : G.Con
   (hr0 : lay r = 0) (hpar : ∀ v, v ≠ r → G.Adj v (par v) ∧ lay (par v) + 1 = lay v)
   (d_out : G.Dart) (tri3 : ∀ e, (R.face ^ 3) e = e) (hdeg : ∀ v : V, ∃ e : G.Dart, e.fst = v)
 
+omit [Fintype V] in
 theorem vec3 (P : Fin 3 → List G.Dart) : ![P 0, P 1, P 2] = P := by
   funext j; fin_cases j <;> rfl
 
-include hG euler tri3 hdeg in
+include hG euler tri3 in
 /-- **Good decomposition trees exist.** -/
 theorem exists_good : ∀ (n : ℕ) (s : G.Dart → F2) (P : Fin 3 → List G.Dart), size s ≤ n →
     RegOK R (r := r) d_out s P → ∃ t : DTree G, Good R hr0 hpar d_out t ∧ t.reg = s ∧ t.seg = P := by

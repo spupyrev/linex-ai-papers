@@ -88,12 +88,12 @@ noncomputable def levF (env : V → ℕ) (_ : G.Dart → F2) (P : Fin 3 → List
 def Within (env : V → ℕ) (t : DTree G) : Prop :=
   ∀ x ∈ t.bdry.map (fun e => e.fst), ∀ y ∈ t.bdry.map (fun e => e.fst), env x ≤ env y + 1
 
-include hG hdeg in
+include hG in
 theorem within_bounds {s : G.Dart → F2} {P : Fin 3 → List G.Dart} {d : G.Dart}
     {ch : Fin 3 → DTree G} (g : Good R hr0 hpar d_out (.node s P d ch)) {env : V → ℕ}
     (hw : Within env (.node s P d ch)) {y : V} (hy : y ∈ (DTree.node s P d ch).bdry.map fun e => e.fst) :
     levF env s P d ≤ env y + 1 ∧ env y ≤ levF env s P d := by
-  obtain ⟨⟨hne, -⟩, -⟩ := node_closed R hr0 hpar d_out hdeg hG g
+  obtain ⟨⟨hne, -⟩, -⟩ := node_closed R hr0 hpar d_out hG g
   have hb : (DTree.node s P d ch).bdry = P 0 ++ P 1 ++ P 2 := rfl
   have mem := lmin_mem (l := (P 0 ++ P 1 ++ P 2).map fun e => env e.fst) (by simpa using hne)
   obtain ⟨y₀, hy₀, e₀⟩ := List.mem_map.mp mem
@@ -104,7 +104,7 @@ theorem within_bounds {s : G.Dart → F2} {P : Fin 3 → List G.Dart} {d : G.Dar
   simp only at e₀ hle
   constructor <;> omega
 
-include hG hdeg tri3 in
+include hG tri3 in
 /-- **Levels on every boundary differ by at most one.** -/
 theorem within_subE {t N : DTree G} (g : Good R hr0 hpar d_out t) {env envN : V → ℕ}
     (h0 : Within env t) (h : t.SubE R hr0 hpar levF env N envN) : Within envN N := by
@@ -118,7 +118,7 @@ theorem within_subE {t N : DTree G} (g : Good R hr0 hpar d_out t) {env envN : V 
       intro x hx
       unfold DTree.upd
       rcases child_bdry_cases R hr0 hpar d_out hG tri3 gn hrs j hx with ⟨hb, hn⟩|hp
-      · rw [if_neg hn]; exact within_bounds R hr0 hpar d_out hdeg hG gn ih hb
+      · rw [if_neg hn]; exact within_bounds R hr0 hpar d_out hG gn ih hb
       · rw [if_pos hp]; omega
     intro x hx y hy
     have := vals x hx; have := vals y hy
@@ -139,7 +139,7 @@ theorem lev_edge {t₀ : DTree G} (g : Good R hr0 hpar d_out t₀) {a b : V}
   obtain ⟨s, P, d, ch, hsub, H⟩ := edge_label R hr0 hpar d_out hdeg hG tri3 g ha hab hne
   obtain ⟨envN, hE⟩ := subE_of_sub R hr0 hpar d_out levF g (fun _ => 0) hsub
   have gn := good_sub R hr0 hpar d_out g hsub
-  have hw := within_subE R hr0 hpar d_out hdeg hG tri3 g (fun _ _ _ _ => Nat.le_succ 0) hE
+  have hw := within_subE R hr0 hpar d_out hG tri3 g (fun _ _ _ _ => Nat.le_succ 0) hE
   have key : ∀ x y, (∃ hrs : ¬ Interior s r, ∃ i, OnPath hr0 hpar hrs (corner R d i) x) →
       y ∈ (DTree.node s P d ch).bdry.map (fun e => e.fst) →
       levV R hr0 hpar t₀ y ≤ levV R hr0 hpar t₀ x ∧ levV R hr0 hpar t₀ x ≤ levV R hr0 hpar t₀ y + 1 := by
@@ -150,7 +150,7 @@ theorem lev_edge {t₀ : DTree G} (g : Good R hr0 hpar d_out t₀) {a b : V}
         assign_path R hr0 hpar levF envN hrs hx]
     have e2 : levV R hr0 hpar t₀ y = envN y :=
       (env_bdry R hr0 hpar d_out hdeg hG levF tri3 g hE hy).symm
-    have := within_bounds R hr0 hpar d_out hdeg hG gn hw hy
+    have := within_bounds R hr0 hpar d_out hG gn hw hy
     rw [e1, e2]; omega
   rcases H with ⟨-, hx, hy⟩|⟨-, hx, hy⟩
   · have := key a b hx hy; omega

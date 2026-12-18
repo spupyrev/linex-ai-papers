@@ -10,9 +10,8 @@ separation lemma supply the starting data for the recursive partition.
 namespace Q33.PhaseC
 open SimpleGraph Classical
 
-variable {V : Type} [Fintype V] {G : SimpleGraph V} (R : Rotation G)
+variable {V : Type} {G : SimpleGraph V} (R : Rotation G)
 
-omit [Fintype V] in
 theorem face_fst' (x : G.Dart) : (R.face x).fst = x.snd := by rw [R.face_apply, R.fst_next]; rfl
 
 /-- The outer triangle as a closed list. -/
@@ -52,6 +51,8 @@ theorem sameFace_tri (tri3 : ∀ e, (R.face ^ 3) e = e) {o x : G.Dart} :
     · exact ⟨0, rfl⟩
     · exact ⟨1, rfl⟩
     · exact ⟨2, rfl⟩
+
+variable [Fintype V]
 
 /-- The region of all faces but the outer one. -/
 noncomputable def inner (o : G.Dart) : G.Dart → F2 := (fun _ => 1) + ind (orbit R o)
@@ -100,7 +101,7 @@ end Q33.PhaseC
 
 namespace Q33.PhaseC
 open SimpleGraph Classical
-variable {V : Type} [Fintype V] {G : SimpleGraph V} (R : Rotation G)
+variable {V : Type} {G : SimpleGraph V} (R : Rotation G)
 
 /-- A BFS parent function. -/
 noncomputable def bfsPar (hG : G.Connected) (r : V) (v : V) : V :=
@@ -114,7 +115,7 @@ end Q33.PhaseC
 
 namespace Q33.PhaseC
 open SimpleGraph Classical
-variable {V : Type} [Fintype V] {G : SimpleGraph V} (R : Rotation G) (hG : G.Connected)
+variable {V : Type} {G : SimpleGraph V} (R : Rotation G) (hG : G.Connected)
   {r : V} {par : V → V} {lay : V → ℕ}
   (hr0 : lay r = 0) (hpar : ∀ v, v ≠ r → G.Adj v (par v) ∧ lay (par v) + 1 = lay v)
   {s : G.Dart → F2} (hrs : ¬ Interior s r)
@@ -142,7 +143,7 @@ theorem path3_interior (hs : s ∈ Inv R) (B : Bdry G) (hsB : D2 s = listChain B
     · exact h
     exfalso
     rw [efst] at hu
-    rcases VX u (BX.mem_of_onBoundary R hX dLX h) with h1|h1
+    rcases VX u (BX.mem_of_onBoundary dLX h) with h1|h1
     · exact B.not_interior R hs hsB h1 (onPath_interior hr0 hpar hrs hu)
     · exact not_chord_vert hr0 hpar hrs hu (fun w h => d13 w ⟨h.1, h.2⟩)
         (fun w h => d23 w ⟨h.1, h.2⟩) h1

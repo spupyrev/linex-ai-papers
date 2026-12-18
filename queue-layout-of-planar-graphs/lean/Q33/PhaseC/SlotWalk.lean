@@ -350,6 +350,7 @@ open SimpleGraph Classical P3T
 variable {V : Type} [Fintype V] {G : SimpleGraph V} (R : Rotation G) {r : V} {par : V → V}
   {lay : V → ℕ} (hr0 : lay r = 0) (hpar : ∀ v, v ≠ r → G.Adj v (par v) ∧ lay (par v) + 1 = lay v)
 
+omit [Fintype V] in
 /-- The first vertices of the two parent segments of a child lie on the runs. -/
 theorem seg_heads (tri3 : ∀ e, (R.face ^ 3) e = e) {s : G.Dart → F2} {P : Fin 3 → List G.Dart} {d : G.Dart}
     {ch : Fin 3 → DTree G} {hrs : ¬ Interior s r}

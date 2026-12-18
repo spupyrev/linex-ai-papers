@@ -83,7 +83,7 @@ theorem child_or_boundary {e : G.Dart} (ta : S.tri e.fst = u) (nb : S.tri e.snd 
   rcases part.1 e (N.interior ta e rfl) with ⟨j, hj⟩|h
   · left; rwa [blk_eq S.R S.hr0 S.hpar S.o g hj]
   right
-  obtain ⟨cl, -⟩ := node_closed S.R S.hr0 S.hpar S.o S.hdeg S.hG g
+  obtain ⟨cl, -⟩ := node_closed S.R S.hr0 S.hpar S.o S.hG g
   apply nbr_on_bdry S.R g.1.1 g.1.2.1 cl (N.interior ta) e.adj.symm
   intro hi
   have hm : e ∈ [N.d, S.R.face N.d, S.R.face (S.R.face N.d)] := by

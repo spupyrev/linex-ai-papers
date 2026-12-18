@@ -76,6 +76,7 @@ theorem tid_sub {t t' : DTree G} (g : Good R hr0 hpar d_out t) (h : t.Sub t') {u
 
 variable {s : G.Dart → F2} (hrs : ¬ Interior s r)
 
+omit [Fintype V] in
 /-- Inner vertices of a chord lie on its two tree paths. -/
 theorem chord_tail_onPath {d : G.Dart} {x : V}
     (hx : x ∈ ((chordOf hr0 hpar hrs d).map fun e => e.fst).tail) :
@@ -90,6 +91,7 @@ theorem chord_tail_onPath {d : G.Dart} {x : V}
     · exact absurd hi ni
   · exact .inr h
 
+omit [Fintype V] in
 /-- Inner vertices of the three chords of a tripod lie on its paths. -/
 theorem chord_tail_corner (tri3 : ∀ e, (R.face ^ 3) e = e) {d : G.Dart} (j : Fin 3) {x : V}
     (hx : x ∈ ((chordOf hr0 hpar hrs ((R.face ^ (j : ℕ)) d)).map fun e => e.fst).tail) :
@@ -216,7 +218,7 @@ theorem node_of_interior {t : DTree G} (g : Good R hr0 hpar d_out t) {u : V} (hu
   obtain ⟨P, ch, hs⟩ := sub_of_nodes t hm
   exact ⟨s', P, d', ch, hs, hrs', hp, ht⟩
 
-include hG hdeg in
+include hG in
 /-- The boundary list of a node is closed and nonzero. -/
 theorem node_closed {s : G.Dart → F2} {P : Fin 3 → List G.Dart} {d : G.Dart} {ch : Fin 3 → DTree G}
     (g : Good R hr0 hpar d_out (.node s P d ch)) :
@@ -228,6 +230,7 @@ theorem node_closed {s : G.Dart → F2} {P : Fin 3 → List G.Dart} {d : G.Dart}
     have := kc e₀ d_out; rw [he₀, hout] at this; exact absurd this (by decide)
   exact ⟨hcl hM, hM⟩
 
+omit [Fintype V] in
 theorem closed_snd_mem {L : List G.Dart} (h : Closed L) {e : G.Dart} (he : e ∈ L) :
     e.snd ∈ L.map fun d => d.fst := by
   obtain ⟨hne, ch, wr, -⟩ := h
@@ -239,6 +242,7 @@ theorem closed_snd_mem {L : List G.Dart} (h : Closed L) {e : G.Dart} (he : e ∈
   · have : L[i] = L.getLast hne := by rw [List.getLast_eq_getElem]; congr 1; omega
     rw [this, wr]; exact List.mem_map_of_mem (List.head_mem hne)
 
+omit [Fintype V] in
 /-- A non-interior neighbour of an interior vertex is on the boundary list. -/
 theorem nbr_on_bdry {Z : G.Dart → F2} (hZ : Z ∈ Inv R) {L : List G.Dart} (hZL : D2 Z = listChain L)
     (cl : Closed L) {a b : V} (hb : Interior Z b) (hab : G.Adj a b) (ha : ¬ Interior Z a) :
@@ -273,7 +277,7 @@ theorem edge_label {t₀ : DTree G} (g : Good R hr0 hpar d_out t₀) {a b : V}
   have hsa : Interior s a := onPath_interior hr0 hpar hrs hp
   have hs : s ∈ Inv R := gn.1.1
   have hsL : D2 s = listChain (P 0 ++ P 1 ++ P 2) := gn.1.2.1
-  obtain ⟨cl, -⟩ := node_closed R hr0 hpar d_out hdeg hG gn
+  obtain ⟨cl, -⟩ := node_closed R hr0 hpar d_out hG gn
   by_cases hbi : Interior s b
   · -- `b` lies in a child: the edge reaches the boundary of `b`'s node
     have hb0 : Interior t₀.reg b := fun e he => rs e (hbi e he)
@@ -293,7 +297,7 @@ theorem edge_label {t₀ : DTree G} (g : Good R hr0 hpar d_out t₀) {a b : V}
       have rs' := reg_sub R hr0 hpar d_out gj hs'
       have na : ¬ Interior s' a := fun h' =>
         path_not_child R hr0 hpar d_out hdeg hG gn hrs j a ⟨_, hp⟩ (fun e he => rs' e (h' e he))
-      obtain ⟨cl', -⟩ := node_closed R hr0 hpar d_out hdeg hG gN
+      obtain ⟨cl', -⟩ := node_closed R hr0 hpar d_out hG gN
       refine ⟨s', P', d', ch', hsub.trans ((DTree.Sub.child j .refl).trans hs'), .inr ⟨ob, ⟨hrs', _, hp'⟩, ?_⟩⟩
       exact nbr_on_bdry R gN.1.1 gN.1.2.1 cl' (onPath_interior hr0 hpar hrs' hp') hab na
     rcases hm with h|(h|h)|h
@@ -304,6 +308,7 @@ theorem edge_label {t₀ : DTree G} (g : Good R hr0 hpar d_out t₀) {a b : V}
     · exact child 2 h
   · exact ⟨s, P, d, ch, hsub, .inl ⟨oa, ⟨hrs, _, hp⟩, nbr_on_bdry R hs hsL cl hsa hab.symm hbi⟩⟩
 
+omit [Fintype V] in
 /-- A non-interior vertex with a dart in a region is on its boundary list. -/
 theorem on_bdry_of_dart {Z : G.Dart → F2} (hZ : Z ∈ Inv R) {L : List G.Dart}
     (hZL : D2 Z = listChain L) (cl : Closed L) {e : G.Dart} (he : Z e = 1)
@@ -349,7 +354,7 @@ theorem corner_adj (d : G.Dart) {i j : Fin 3} (h : i ≠ j) : G.Adj (corner R d 
 theorem three_cover : ∀ a b c m : Fin 3, a ≠ b → b ≠ c → a ≠ c → m = a ∨ m = b ∨ m = c := by
   decide
 
-include hG hdeg tri3 in
+include hG tri3 in
 /-- **A nonempty tripod touches every label.** Every vertex of a segment of the
 region of a node shares its label with a neighbour of the node's tripod. -/
 theorem touch_labels {s : G.Dart → F2} {P : Fin 3 → List G.Dart} {d : G.Dart} {ch : Fin 3 → DTree G}
@@ -357,7 +362,7 @@ theorem touch_labels {s : G.Dart → F2} {P : Fin 3 → List G.Dart} {d : G.Dart
     (ho : SegOwned own' (.node s P d ch)) (hrs : ¬ Interior s r)
     (hne : ∃ i v, OnPath hr0 hpar hrs (corner R d i) v) (k : Fin 3) {x : G.Dart} (hx : x ∈ P k) :
     ∃ a b, (∃ i, OnPath hr0 hpar hrs (corner R d i) a) ∧ G.Adj a b ∧ own' b = own' x.fst := by
-  obtain ⟨cl, -⟩ := node_closed R hr0 hpar d_out hdeg hG g
+  obtain ⟨cl, -⟩ := node_closed R hr0 hpar d_out hG g
   obtain ⟨ok, -, ⟨hrs', step⟩, -⟩ := g
   obtain ⟨A, B', C, hA, hB, hC, eR, iA, iB, iC, -, hd, tri, -⟩ := step
   have hs : s ∈ Inv R := ok.1

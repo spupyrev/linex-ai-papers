@@ -106,6 +106,7 @@ theorem revWalk_getLast {L : List G.Dart} (h : L ≠ []) :
     (revWalk L).getLast (revWalk_ne h) = (L.head h).symm := by
   simp [revWalk, List.getLast_reverse]
 
+omit wrapB in
 /-- The second cycle `arc₂ ++ reverse chord`. -/
 theorem cut_two :
     (arc₂ ++ revWalk chord).Chain' (fun d e : G.Dart => d.snd = e.fst) ∧

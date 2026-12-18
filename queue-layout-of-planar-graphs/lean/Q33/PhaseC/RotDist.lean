@@ -12,34 +12,28 @@ exactly the darts closer (in rotation steps) to `b.symm` than `b'` is
 namespace Q33.PhaseC
 open SimpleGraph Classical
 
-variable {V : Type} [Fintype V] {G : SimpleGraph V} (R : Rotation G)
+variable {V : Type} {G : SimpleGraph V} (R : Rotation G)
 
 /-- Rotation steps from `c` to `c'`. -/
 noncomputable def rd (c c' : G.Dart) : ℕ :=
   if h : c.fst = c'.fst then Nat.find (exists_reach R c c' h) else 0
 
-omit [Fintype V] in
 theorem rd_spec {c c' : G.Dart} (h : c.fst = c'.fst) : (R.next ^ rd R c c') c = c' := by
   unfold rd; rw [dif_pos h]; exact Nat.find_spec (exists_reach R c c' h)
 
-omit [Fintype V] in
 theorem rd_min {c c' : G.Dart} {k : ℕ} (hk : (R.next ^ k) c = c') : rd R c c' ≤ k := by
   have h : c.fst = c'.fst := by rw [← hk, next_pow_fst]
   unfold rd; rw [dif_pos h]; exact Nat.find_min' _ hk
 
-omit [Fintype V] in
 theorem rd_self (c : G.Dart) : rd R c c = 0 :=
   Nat.le_zero.mp (rd_min R (k := 0) rfl)
 
-omit [Fintype V] in
 theorem rd_eq_zero {c c' : G.Dart} (h : c.fst = c'.fst) (h0 : rd R c c' = 0) : c = c' := by
   have := rd_spec R h; rw [h0, pow_zero] at this; exact this
 
-omit [Fintype V] in
 theorem pow_inj {k : ℕ} {c c' : G.Dart} (h : (R.next ^ k) c = (R.next ^ k) c') : c = c' :=
   (R.next ^ k).injective h
 
-omit [Fintype V] in
 /-- Additivity of rotation steps along the rotation. -/
 theorem rd_add {c c' c'' : G.Dart} (h1 : c.fst = c'.fst) (h2 : c'.fst = c''.fst)
     (hle : rd R c c' ≤ rd R c c'') : rd R c c'' = rd R c c' + rd R c' c'' := by
@@ -59,7 +53,6 @@ theorem rd_add {c c' c'' : G.Dart} (h1 : c.fst = c'.fst) (h2 : c'.fst = c''.fst)
   have := rd_min R e2
   omega
 
-omit [Fintype V] in
 /-- Darts with the same distance to a dart coincide. -/
 theorem rd_inj {c₁ c₂ c' : G.Dart} (h1 : c₁.fst = c'.fst) (h2 : c₂.fst = c'.fst)
     (e : rd R c₁ c' = rd R c₂ c') : c₁ = c₂ := by
@@ -68,7 +61,6 @@ theorem rd_inj {c₁ c₂ c' : G.Dart} (h1 : c₁.fst = c'.fst) (h2 : c₂.fst =
   rw [e] at a
   exact pow_inj R (a.trans b.symm)
 
-omit [Fintype V] in
 theorem rd_pow {c c' : G.Dart} {k : ℕ} (hk : (R.next ^ k) c = c') (hmin : ∀ j < k, (R.next ^ j) c ≠ c') :
     rd R c c' = k := by
   have h : c.fst = c'.fst := by rw [← hk, next_pow_fst]

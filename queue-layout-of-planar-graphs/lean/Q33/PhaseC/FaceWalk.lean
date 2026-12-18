@@ -49,7 +49,6 @@ theorem fi_child {β : Type} {X : V → Prop} {oi : V → β} {u1 u2 : β} {F : 
 
 variable (tri3 : ∀ e, (R.face ^ 3) e = e)
 
-include tri3 in
 /-- **Runs next to a tripod run** in the order required by `FI`. -/
 theorem fi_runs {β : Type} {X : V → Prop} {oi : V → β} {u1 u2 : β} (n12 : u1 ≠ u2)
     {s : G.Dart → F2} {P : Fin 3 → List G.Dart} {d : G.Dart} {ch : Fin 3 → DTree G}
@@ -191,7 +190,7 @@ theorem rs_face (oi : V → β) (u1 u2 : β) (h12 : Ord u1 u2) (n12 : u1 ≠ u2)
     obtain ⟨Qc, runO, cj, tj, sF₀⟩ := NF s P d ch h fi hrs A B' C' k Y₁ k₀ ND
     have gN := good_sub R hr0 hpar d_out gF₀ h
     have parts := node_parts R hr0 hpar d_out gN
-    have FR := fi_runs R hr0 hpar d_out tri3 n12 gN hrs ND (hsegX _ h) (hsegO _ h) fi c r1 r0 r2
+    have FR := fi_runs R hr0 hpar d_out n12 gN hrs ND (hsegX _ h) (hsegO _ h) fi c r1 r0 r2
     obtain ⟨eR, hrun, hk, hs1, hs2, hP, clc, hhead, hin, hall⟩ := ND
     have kc2 : k (c + 1) = k c - 1 := by have := hk c; rw [← this]; ring
     have kc3 : k (c + 1) + 1 = k c := hk c

@@ -144,12 +144,12 @@ theorem nbr : ∀ (t : GT) (a b : ℕ), Bs a b →
       rcases eadj_append h with h|h
       rcases eadj_append h with h|h
       · left
-        rcases h with h|h <;> simp at h <;> exact ⟨h, rfl⟩
+        rcases h with h|h <;> simp at h; exact ⟨h, rfl⟩
       · exfalso
         obtain ⟨x', y', -, -, ey⟩ := eadj_map h
         rcases mE_true ey with ⟨-, h⟩|⟨-, h⟩
         · cases h
-        · split_ifs at h <;> cases h
+        · split_ifs at h; cases h
       · exfalso
         obtain ⟨x', y', -, -, ey⟩ := eadj_map h
         rcases mE_true ey with ⟨-, h⟩|⟨-, h⟩ <;> cases h
@@ -175,7 +175,7 @@ theorem nbr : ∀ (t : GT) (a b : ℕ), Bs a b →
       rcases eadj_append h with h|h
       rcases eadj_append h with h|h
       · left
-        rcases h with h|h <;> simp at h <;> exact ⟨h, rfl⟩
+        rcases h with h|h <;> simp at h; exact ⟨h, rfl⟩
       · obtain ⟨x', y', hxy, ex, ey⟩ := eadj_map h
         rcases mE_inr' ex with ⟨-, h⟩|⟨-, h⟩|⟨q', rfl, rfl⟩
         · cases h
@@ -199,7 +199,7 @@ theorem nbr : ∀ (t : GT) (a b : ℕ), Bs a b →
       · exfalso
         obtain ⟨x', y', -, -, ey⟩ := eadj_map h
         rcases mE_false ey with ⟨-, h⟩|⟨-, h⟩
-        · split_ifs at h <;> cases h
+        · split_ifs at h; cases h
         · cases h
 
 end GT

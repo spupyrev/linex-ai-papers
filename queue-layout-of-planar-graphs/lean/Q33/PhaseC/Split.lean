@@ -16,12 +16,12 @@ parity.
 namespace Q33.PhaseC
 open SimpleGraph Classical
 
+theorem F2_add_self (a : F2) : a + a = 0 := by
+  rcases F2_cases a with e|e <;> rw [e] <;> rfl
+
 variable {V : Type} [Fintype V] {G : SimpleGraph V} (R : Rotation G)
   (hG : G.Connected) (euler : G.edgeFinset.card + 2 ≤ Fintype.card V + faceCount R)
 include hG euler
-
-theorem F2_add_self (a : F2) : a + a = 0 := by
-  rcases F2_cases a with e|e <;> rw [e] <;> rfl
 
 /-- A face chain with prescribed boundary, vanishing at a chosen dart. -/
 theorem exists_side_at {c : G.Dart → F2} (hc : c ∈ Sym G) (hb : D1 c = 0) (d₀ : G.Dart) :
@@ -50,7 +50,7 @@ theorem chord_split {m : ℕ} (C : SimpleCycle G m) {s : G.Dart → F2} (hs : s 
   obtain ⟨y, hy, hyb, reach⟩ := C.jordan_sides R hG euler d_out
   have sy : D2 (s + y) = 0 := by
     rw [map_add, hsC, hyb]; funext e
-    simp only [Pi.add_apply, Pi.zero_apply]; exact F2_add_self R hG euler _
+    simp only [Pi.add_apply, Pi.zero_apply]; exact F2_add_self _
   have ys : ∀ d, s d = 0 → Relation.ReflTransGen (Step R C.chain) d_out d := by
     intro d hd
     rw [reach]

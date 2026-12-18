@@ -184,7 +184,7 @@ end Q33.PhaseC
 namespace Q33.PhaseC
 open SimpleGraph Classical P3T
 
-variable {V : Type} [Fintype V] {G : SimpleGraph V}
+variable {V : Type} {G : SimpleGraph V}
 
 namespace DTree
 

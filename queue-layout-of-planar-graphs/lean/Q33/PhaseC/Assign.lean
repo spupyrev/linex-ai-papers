@@ -115,6 +115,7 @@ theorem assign_out {t : DTree G} (g : Good R hr0 hpar d_out t) (env : V → β) 
       hv' fun e he => child_reg_sub R hr0 hpar d_out g j e (h e he)
     simp only [DTree.assign, dif_pos hrs, if_neg hpn, if_neg (nc 0), if_neg (nc 1), if_neg (nc 2)]
 
+omit [Fintype V] in
 theorem subE_sub {t N : DTree G} {env envN : V → β} (h : t.SubE R hr0 hpar f env N envN) : t.Sub N := by
   induction h with
   | refl => exact .refl

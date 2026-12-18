@@ -118,7 +118,7 @@ theorem pull (ne : u ≠ v) (lev : S.tlev v ≤ S.tlev u)
     (S.not_mono sub ne lev other .refl) (good_inv S.R S.hr0 S.hpar S.o gj) B
     (by rw [eb]; exact good_D2 S.R S.hr0 S.hpar S.o gj)
     (by rw [eb]; exact xj) lift _ (bch_chain S.R S.hr0 S.hpar N.hrs j)
-    (by rw [eb]; exact bch_in S.R S.hr0 S.hpar S.o S.tri3 g x N.hrs j)
+    (by rw [eb]; exact bch_in S.R S.hr0 S.hpar S.o g x N.hrs j)
     (bch_inj S.R S.hr0 S.hpar S.o S.tri3 g N.hrs j) (N.chord_tv j) ts
   exact rs e f (S.onC_block N.sub N.hrs j a ((N.vertices _).mpr te))
     (S.onC_block N.sub N.hrs j b ((N.vertices _).mpr tf)) me mf

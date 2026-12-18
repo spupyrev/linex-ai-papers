@@ -256,14 +256,14 @@ theorem nsl1 (tri3 : ∀ e, (R.face ^ 3) e = e) {β : Type} {it : G.Dart → β}
       have b1 : (ch (c + 1)).reg e' = 1 := by
         by_cases hb : (ch (c + 1)).reg e' = 1
         · exact hb
-        · simp only [pt, hb, if_false] at p0; split_ifs at p0 <;> omega
+        · simp only [pt, hb, if_false] at p0; split_ifs at p0
       exact IHa e e' he he' a1 b1 l s1 s2 n
     · by_cases a2 : (ch c).reg e = 1
       · have p2 : pt e' = 2 := by rw [← hpt]; simp [pt, a1, a2]
         have b2 : (ch c).reg e' = 1 := by
           by_cases hb : (ch c).reg e' = 1
           · exact hb
-          · simp only [pt, hb, if_false] at p2; split_ifs at p2 <;> omega
+          · simp only [pt, hb, if_false] at p2; split_ifs at p2; omega
         exact IHb e e' he he' a2 b2 l s1 s2 n
       · have h1 : pt e = 1 := by simp [pt, a1, a2]
         obtain ⟨rfl, -⟩ := pt1 e he se h1

@@ -70,7 +70,7 @@ theorem boundary_edge {c : DTree G} (hc : S.IsRoot c) {x : V}
   have ho := owned_sub S.R S.hr0 S.hpar S.o S.hdeg S.hG S.tri3 S.g
     (segOwned_root S.R S.o _ S.hseg) hs
   obtain ⟨b, a, ⟨i, hi⟩, hba, ea⟩ :=
-    touch_labels S.R S.hr0 S.hpar S.o S.hdeg S.hG S.tri3 gs ho hrs ht j hj
+    touch_labels S.R S.hr0 S.hpar S.o S.hG S.tri3 gs ho hrs ht j hj
   have hat : AtE S.R S.hr0 S.hpar S.L S.t₀ (.node s P d ch) b (.inr []) :=
     .inl ⟨⟨s, P, d, ch, hrs, i, rfl, hi⟩, rfl, hs, fun _ hy => hr _ (List.mem_map_of_mem hy)⟩
   obtain ⟨_, eb⟩ := S.vtx_atE hat

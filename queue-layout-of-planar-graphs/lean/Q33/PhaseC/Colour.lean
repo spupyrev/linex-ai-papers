@@ -54,7 +54,7 @@ theorem sperner_count {s : G.Dart → F2} {L : List G.Dart} (hsL : D2 s = listCh
     intro d
     change _ = s d + s d.symm
     simp only [w, Dart.symm_symm]
-    rcases F2_cases (s d) with a|a <;> rcases F2_cases (s d.symm) with b|b <;> simp [a, b] <;> decide
+    rcases F2_cases (s d) with a|a <;> rcases F2_cases (s d.symm) with b|b <;> simp [a, b]; decide
   have hu : ∀ d, u d + u d.symm = D2 s d := by
     intro d; rw [hsL, listChain_apply_nodup nd]
   have lhs : (∑ d : G.Dart, if s d = 1 ∧ s d.symm = 0 ∧ arc d.fst ≠ arc d.snd then (1 : F2) else 0) =
@@ -62,7 +62,7 @@ theorem sperner_count {s : G.Dart → F2} {L : List G.Dart} (hsL : D2 s = listCh
     refine Finset.sum_congr rfl (fun d _ => ?_)
     simp only [w, bich]
     by_cases h1 : s d = 1 ∧ s d.symm = 0 <;> by_cases h2 : arc d.fst ≠ arc d.snd <;>
-      simp [h1, h2, and_assoc] <;> tauto
+      simp [h1, h2, and_assoc]
   have rhs : (L.map fun d => if arc d.fst ≠ arc d.snd then (1 : F2) else 0).sum =
       ∑ d, u d * bich d := by
     simp only [u, ite_mul, one_mul, zero_mul]

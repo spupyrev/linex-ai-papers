@@ -14,11 +14,10 @@ inside `W` contains every dart of `W` at `y` (`wedge`), but not the dart
 namespace Q33.PhaseC
 open SimpleGraph Classical
 
-variable {V : Type} [Fintype V] {G : SimpleGraph V} (R : Rotation G)
+variable {V : Type} {G : SimpleGraph V} (R : Rotation G)
 
 theorem F2_self : ∀ t : F2, t + t = 0 := by decide
 
-omit [Fintype V] in
 /-- A vertex on the boundary of a region has a dart outside it. -/
 theorem out_dart {Z : G.Dart → F2} (hZ : Z ∈ Inv R) {u : V} (hu : ¬ OffBoundary Z u) :
     ∃ c : G.Dart, c.fst = u ∧ Z c = 0 := by
@@ -35,7 +34,6 @@ theorem out_dart {Z : G.Dart → F2} (hZ : Z ∈ Inv R) {u : V} (hu : ¬ OffBoun
     · exact q'
     · rw [q, q'] at h; exact absurd rfl h
 
-omit [Fintype V] in
 /-- A vertex on the boundary of a region has a dart inside it. -/
 theorem in_dart {Z : G.Dart → F2} (hZ : Z ∈ Inv R) {u : V} (hu : ¬ OffBoundary Z u) :
     ∃ c : G.Dart, c.fst = u ∧ Z c = 1 := by
@@ -75,7 +73,6 @@ theorem wedge {Z W : G.Dart → F2} (hZ : Z ∈ Inv R) (hW : W ∈ Inv R)
     · rw [q] at this; exact absurd this (by decide)
     · exact q
 
-omit [Fintype V] in
 /-- Every vertex of a boundary cycle is the end of one of its darts. -/
 theorem Bdry.snd_of_vert (B : Bdry G) {v : V} (hv : v ∈ B.verts) : ∃ b ∈ B.L, b.snd = v := by
   have hne : B.L ≠ [] := by intro h; have := B.hm; simp [h] at this
@@ -107,7 +104,7 @@ theorem Bdry.at_vert (B : Bdry G) {v : V} (hv : v ∈ B.verts) :
   obtain ⟨b, hb, sb⟩ := B.snd_of_vert hv
   exact ⟨a, ha, b, hb, fa, sb, B.ne_symm_of ha hb⟩
 
-variable (hG : G.Connected) (euler : G.edgeFinset.card + 2 ≤ Fintype.card V + faceCount R)
+variable [Fintype V] (hG : G.Connected) (euler : G.edgeFinset.card + 2 ≤ Fintype.card V + faceCount R)
 include hG euler
 
 /-- **Crossing chords.** See the module docstring. -/
@@ -363,6 +360,7 @@ variable {V : Type} [Fintype V] {G : SimpleGraph V} (R : Rotation G) (hG : G.Con
   (hr0 : lay r = 0) (hpar : ∀ v, v ≠ r → G.Adj v (par v) ∧ lay (par v) + 1 = lay v)
   {s : G.Dart → F2} (hrs : ¬ Interior s r)
 
+omit [Fintype V] in
 /-- A dart of a prefix of a tree path is a dart of the tree path. -/
 theorem upDarts_sub {v : V} {n : ℕ} {h} (hn : n ≤ hitN hr0 hpar hrs v) {e : G.Dart}
     (he : e ∈ upDarts hpar v n h) : e ∈ pathTo hr0 hpar hrs v := by
@@ -376,6 +374,7 @@ theorem upDarts_sub {v : V} {n : ℕ} {h} (hn : n ≤ hitN hr0 hpar hrs v) {e : 
     · rw [h2]; exact g.2.symm
   rw [this]; exact List.getElem_mem _
 
+omit [Fintype V] in
 /-- Vertices of a tree path, by layer. -/
 theorem onPath_layer {v a e : V} (ha : OnPath hr0 hpar hrs v a) (he : OnPath hr0 hpar hrs v e)
     (hl : lay a + 1 = lay e) :

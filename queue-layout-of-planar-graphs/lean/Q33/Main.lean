@@ -31,7 +31,7 @@ theorem ports_of_triangulation {W : Type} [Fintype W] {T : SimpleGraph W}
   have hdeg := PhaseC.dart_at conn card
   obtain ⟨v⟩ := conn.nonempty
   obtain ⟨o, _⟩ := hdeg v
-  obtain ⟨t₀, g, hreg, hseg⟩ := PhaseC.root_tree R conn eul tri3 hdeg o
+  obtain ⟨t₀, g, hreg, hseg⟩ := PhaseC.root_tree R conn eul tri3 o
   let S : PhaseC.Setup W T := ⟨R, conn, eul, tri3, hdeg, o, t₀, g, hreg, hseg, fun _ => 0⟩
   exact S.ports
 

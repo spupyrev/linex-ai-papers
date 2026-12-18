@@ -83,6 +83,7 @@ theorem bxs_path {s : G.Dart → F2} {P : Fin 3 → List G.Dart} {d : G.Dart} {c
           exact hit_not_interior hr0 hpar hrs δ.snd (this ▸ hint)
     exact ⟨onj1, fun h => corner_disj R hr0 hpar d_out g hrs nj1 h onj1⟩
 
+omit [Fintype V] in
 /-- The tripod vertices of a block are the ends of the chord darts. -/
 theorem bxs_get {s : G.Dart → F2} (hrs : ¬ Interior s r) (d : G.Dart) (j : Fin 3) (i : ℕ)
     (hi : i < (bxs R hr0 hpar hrs d j).length) :
@@ -94,6 +95,7 @@ theorem bxs_get {s : G.Dart → F2} (hrs : ¬ Interior s r) (d : G.Dart) (j : Fi
   unfold bxs
   simp only [List.getElem_tail, List.getElem_map]
 
+omit [Fintype V] in
 theorem bxs_len {s : G.Dart → F2} (hrs : ¬ Interior s r) (d : G.Dart) (j : Fin 3) :
     (bxs R hr0 hpar hrs d j).length + 1 = (bch R hr0 hpar hrs d j).length := by
   unfold bxs
@@ -114,6 +116,7 @@ variable {V : Type} [Fintype V] {G : SimpleGraph V} (R : Rotation G) {r : V} {pa
   (hG : G.Connected)
 
 include tri3 in
+omit [Fintype V] in
 /-- The darts of a triangular face are distinct. -/
 theorem face_pow_inj (d : G.Dart) {i i' : Fin 3} (h : (R.face ^ (i : ℕ)) d = (R.face ^ (i' : ℕ)) d) :
     i = i' := by

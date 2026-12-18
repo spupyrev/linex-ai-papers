@@ -91,7 +91,7 @@ theorem touch_node {t : DTree G} (hs : S.t₀.Sub t) {a x : V}
     · exact ⟨1, he⟩
     · exact ⟨2, he⟩
   have ho := owned_sub S.R S.hr0 S.hpar S.o S.hdeg S.hG S.tri3 S.g (segOwned_root S.R S.o _ S.hseg) hs
-  obtain ⟨b, y, hb, by', ey⟩ := touch_labels S.R S.hr0 S.hpar S.o S.hdeg S.hG S.tri3
+  obtain ⟨b, y, hb, by', ey⟩ := touch_labels S.R S.hr0 S.hpar S.o S.hG S.tri3
     (good_sub S.R S.hr0 S.hpar S.o S.g hs) ho hrs ⟨i,a,hi⟩ j hj
   exact ⟨b, y, by', Subtype.ext ((S.tv_own hs hrs hi b).mp hb), Subtype.ext ey⟩
 
@@ -101,7 +101,7 @@ theorem down_edge {a : V} (pos : 0 < S.L a) :
   have g := good_sub S.R S.hr0 S.hpar S.o S.g N.sub
   have nn : N.node.bdry ≠ [] := by
     intro h
-    have z := (node_closed S.R S.hr0 S.hpar S.o S.hdeg S.hG g).2
+    have z := (node_closed S.R S.hr0 S.hpar S.o S.hG g).2
     apply z
     change listChain N.node.bdry = 0
     rw [h]; rfl

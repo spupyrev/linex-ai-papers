@@ -18,7 +18,7 @@ theorem interior_above {B : DTree G} (hs : S.t₀.Sub B) {m : ℕ}
     (good_sub S.R S.hr0 S.hpar S.o S.g hs) hv
   have g := good_sub S.R S.hr0 S.hpar S.o S.g (hs.trans sub)
   have low := (low_labels S.R S.hr0 S.hpar S.o S.hdeg S.hG S.tri3 S.g hs bd sub).1
-  have hn : (DTree.node s P d ch).bdry ≠ [] := (node_closed S.R S.hr0 S.hpar S.o S.hdeg S.hG g).1.1
+  have hn : (DTree.node s P d ch).bdry ≠ [] := (node_closed S.R S.hr0 S.hpar S.o S.hG g).1.1
   have hn' : (DTree.node s P d ch).bdry.map (fun e => S.L e.fst) ≠ [] := by simpa using hn
   obtain ⟨e,he,eq⟩ := List.mem_map.mp (lmin_mem hn')
   have l : m ≤ S.L e.fst := low e.fst (List.mem_map_of_mem he)
@@ -137,7 +137,7 @@ theorem face_order {e f : G.Dart} (a : Neighbor S u e) (b : Neighbor S u f)
   have oe := N.before_inside a.1 a.2.1 be of' ord
   have h2 : 2 ≤ (N.chord j).length := by
     obtain ⟨⟨i,hi,-⟩,-⟩ := oe; omega
-  have T := block_tsc S.R S.hr0 S.hpar S.o S.tri3 S.hdeg S.hG g x N.hrs j h2
+  have T := block_tsc S.R S.hr0 S.hpar S.o S.tri3 g x N.hrs j h2
   have te : TV S.R S.hr0 S.hpar N.hrs N.d = fun v => S.tri v = u :=
     funext fun v => propext (N.vertices v)
   rw [te] at T
@@ -162,7 +162,7 @@ theorem face_order {e f : G.Dart} (a : Neighbor S u e) (b : Neighbor S u f)
     (good_inv S.R S.hr0 S.hpar S.o gj) B (by rw [eb]; exact good_D2 S.R S.hr0 S.hpar S.o gj)
     (by rw [eb]; exact xj) (fun v => S.tri v = u) (N.chord j)
     (bch_chain S.R S.hr0 S.hpar N.hrs j)
-    (by rw [eb]; exact bch_in S.R S.hr0 S.hpar S.o S.tri3 g x N.hrs j)
+    (by rw [eb]; exact bch_in S.R S.hr0 S.hpar S.o g x N.hrs j)
     (bch_inj S.R S.hr0 S.hpar S.o S.tri3 g N.hrs j) (N.chord_tv j)
     S.tri (S.tri f.snd) (S.tri e.snd) rfl ne.symm (fun _ => rfl)
     (fun _ hx h' => h'.elim (fun eq => b.2.1 (eq.symm.trans hx)) (fun eq => a.2.1 (eq.symm.trans hx)))

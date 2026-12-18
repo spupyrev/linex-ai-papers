@@ -60,7 +60,7 @@ theorem chord_tsc (te : S.tri e.fst = u) (me : (N.ch j).reg e = 1) :
   have oe := S.onC_block N.sub N.hrs j me ((N.vertices _).mpr te)
   have len : 2 ≤ (N.chord j).length := by
     obtain ⟨⟨i,hi,-⟩,-⟩ := oe; unfold chord; omega
-  have ts := block_tsc S.R S.hr0 S.hpar S.o S.tri3 S.hdeg S.hG g ex N.hrs j len
+  have ts := block_tsc S.R S.hr0 S.hpar S.o S.tri3 g ex N.hrs j len
   have eq : TV S.R S.hr0 S.hpar N.hrs N.d = S.AtT u := funext fun v => propext (N.vertices v)
   rw [eq] at ts
   exact ⟨_,_,ts⟩

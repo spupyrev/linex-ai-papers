@@ -81,7 +81,7 @@ theorem chord_mem (j : Fin 3) {e : G.Dart} (he : e ∈ N.chord j) : e ∈ (N.ch 
   have g := good_sub S.R S.hr0 S.hpar S.o S.g N.sub
   have x := excl_sub S.R S.hr0 S.hpar S.o S.g S.excl_root N.sub
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem he
-  exact bch_in S.R S.hr0 S.hpar S.o S.tri3 g x N.hrs j i hi
+  exact bch_in S.R S.hr0 S.hpar S.o g x N.hrs j i hi
 
 theorem sweep {j : Fin 3} (ne : ∃ e, (N.ch j).reg e = 1) :
     Sweep S.R (N.chord j) (N.ch j).reg := by

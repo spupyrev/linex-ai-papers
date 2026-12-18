@@ -15,7 +15,7 @@ connected.
 namespace Q33.PhaseC
 open SimpleGraph Classical
 
-variable {V : Type} [Fintype V] {G : SimpleGraph V} (R : Rotation G)
+variable {V : Type} {G : SimpleGraph V} (R : Rotation G)
 
 /-- A step along a face, or across an unblocked edge. -/
 def Step (b : G.Dart → F2) (d e : G.Dart) : Prop := e = R.face d ∨ (e = d.symm ∧ b d = 0)
@@ -31,6 +31,7 @@ theorem chain_mem : C.chain ∈ Sym G := by
   unfold chain
   exact Submodule.sum_mem _ (fun i _ => single_add_mem_sym _)
 
+variable [Fintype V] in
 theorem D1_chain : D1 C.chain = 0 := by
   unfold chain
   rw [map_sum]
@@ -88,7 +89,7 @@ theorem reach_side {x : G.Dart → F2} (hx : x ∈ Inv R) (hxb : ∀ d, x d + x 
       rw [e, ← ih]
       exact add_eq_zero_F2 _ _ this
 
-variable (hG : G.Connected) (euler : G.edgeFinset.card + 2 ≤ Fintype.card V + faceCount R)
+variable [Fintype V] (hG : G.Connected) (euler : G.edgeFinset.card + 2 ≤ Fintype.card V + faceCount R)
 include hG euler
 
 /-- **Jordan's theorem for a simple cycle.** -/

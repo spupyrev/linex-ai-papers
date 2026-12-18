@@ -14,12 +14,12 @@ touch the region (`chordOf_props`). These are the hypotheses of `region_cut`.
 namespace Q33.PhaseC
 open SimpleGraph Classical
 
-variable {V : Type} [Fintype V] {G : SimpleGraph V} {r : V} {par : V → V} {lay : V → ℕ}
+variable {V : Type} {G : SimpleGraph V} {r : V} {par : V → V} {lay : V → ℕ}
   (hr0 : lay r = 0) (hpar : ∀ v, v ≠ r → G.Adj v (par v) ∧ lay (par v) + 1 = lay v)
   {s : G.Dart → F2} (hrs : ¬ Interior s r)
 
 theorem iter_ne_root (v : V) : ∀ i < hitN hr0 hpar hrs v, par^[i] v ≠ r :=
-  fun i hi e => hrs (e ▸ interior_before hr0 hpar hrs v hi)
+  fun _ hi e => hrs (e ▸ interior_before hr0 hpar hrs v hi)
 
 /-- The tree path from `v` to the boundary. -/
 noncomputable def pathTo (v : V) : List G.Dart :=
@@ -128,7 +128,7 @@ end Q33.PhaseC
 namespace Q33.PhaseC
 open SimpleGraph Classical
 
-variable {V : Type} [Fintype V] {G : SimpleGraph V} {r : V} {par : V → V} {lay : V → ℕ}
+variable {V : Type} {G : SimpleGraph V} {r : V} {par : V → V} {lay : V → ℕ}
   (hr0 : lay r = 0) (hpar : ∀ v, v ≠ r → G.Adj v (par v) ∧ lay (par v) + 1 = lay v)
   {s : G.Dart → F2} (hrs : ¬ Interior s r)
 

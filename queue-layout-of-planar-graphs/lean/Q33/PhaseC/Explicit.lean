@@ -225,6 +225,7 @@ namespace Q33.PhaseC
 open SimpleGraph Classical
 variable {V : Type} [Fintype V] {G : SimpleGraph V}
 
+omit [Fintype V] in
 /-- **Three arcs.** Three vertices `w₁, w₂, w₃` of a boundary cycle split it
 into arcs `A₃ : w₁ → w₂`, `A₁ : w₂ → w₃`, `A₂ : w₃ → w₁` (each avoiding the
 third vertex), in the orientation of the cycle or the reverse one. -/
@@ -251,7 +252,7 @@ theorem three_arcs (B : Bdry G) {w₁ w₂ w₃ : V} (h₁ : w₁ ∈ B.verts) (
         simp [revWalk, List.reverse_append]
       rw [← this]; exact cr
     · have : listChain (revWalk Q ++ revWalk P₂ ++ revWalk P₁) = listChain (P₁ ++ P₂ ++ Q) := by
-        rw [← listChain_rev (P₁ ++ P₂ ++ Q)]; congr 1; simp [revWalk, List.reverse_append]
+        rw [← listChain_rev (P₁ ++ P₂ ++ Q)]; simp [revWalk, List.reverse_append]
       rw [this, lc]
     · intro e he
       right

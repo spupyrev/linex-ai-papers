@@ -11,13 +11,13 @@ reversed incoming dart of the outer one (`sub_region_wedge`).
 namespace Q33.PhaseC
 open SimpleGraph Classical
 
-variable {V : Type} [Fintype V] {G : SimpleGraph V} (R : Rotation G)
+variable {V : Type} {G : SimpleGraph V} (R : Rotation G)
 
 /-- Darts of an excluding region at a boundary vertex. -/
 theorem excl_wedge {Z : G.Dart → F2} (hZ : Z ∈ Inv R) (B : Bdry G) (hZB : D2 Z = listChain B.L)
     (hx : ∀ b ∈ B.L, Z b = 0) {b b' : G.Dart} (hb : b ∈ B.L) (hb' : b' ∈ B.L) (hcon : b.snd = b'.fst) :
     ∀ c, c.fst = b'.fst → (Z c = 1 ↔ rd R c b.symm < rd R b' b.symm) :=
-  fun c hc => wedge_iff R hZ B hZB hx hb hb' hcon hc
+  fun _ hc => wedge_iff R hZ B hZB hx hb hb' hcon hc
 
 theorem excl_rev_mem {Z : G.Dart → F2} (B : Bdry G) (hZB : D2 Z = listChain B.L)
     (hx : ∀ b ∈ B.L, Z b = 0) {b : G.Dart} (hb : b ∈ B.L) : Z b.symm = 1 := by
@@ -66,7 +66,7 @@ end Q33.PhaseC
 namespace Q33.PhaseC
 open SimpleGraph Classical
 
-variable {V : Type} [Fintype V] {G : SimpleGraph V} (R : Rotation G)
+variable {V : Type} {G : SimpleGraph V} (R : Rotation G)
 
 /-- Lexicographic order of keys `(position, steps)`. -/
 def klex (a b : ℕ × ℕ) : Prop := a.1 < b.1 ∨ (a.1 = b.1 ∧ a.2 < b.2)
@@ -77,7 +77,7 @@ theorem inc_convex {D E : G.Dart → F2} (hD : D ∈ Inv R) (hE : E ∈ Inv R) (
     (xD : ∀ b ∈ BD.L, D b = 0) (xE : ∀ b ∈ BE.L, E b = 0) (sub : ∀ e, E e = 1 → D e = 1)
     (C : List G.Dart) (chC : C.Chain' fun a b : G.Dart => a.snd = b.fst)
     (CD : ∀ i (h : i < C.length), C[i] ∈ BD.L)
-    {lo hi : ℕ} (hlh : lo ≤ hi) (hhi : hi + 1 < C.length)
+    {lo hi : ℕ} (_hlh : lo ≤ hi) (hhi : hi + 1 < C.length)
     (CE : ∀ i (h : i + 1 < C.length), lo ≤ i → i < hi → C[i + 1] ∈ BE.L)
     (vE : ∀ i (h : i + 1 < C.length), C[i].snd ∈ BE.verts → lo ≤ i ∧ i ≤ hi)
     {i₁ i₂ i₃ : ℕ} (h₁ : i₁ + 1 < C.length) (h₂ : i₂ + 1 < C.length) (h₃ : i₃ + 1 < C.length)
@@ -143,7 +143,7 @@ theorem inc_convex {D E : G.Dart → F2} (hD : D ∈ Inv R) (hE : E ∈ Inv R) (
     · have e1 : i₁ = i₂ := by omega
       subst e1
       have d12 : rd R e₁ C[i₁].symm < rd R e₂ C[i₁].symm := by
-        rcases l₁ with h|⟨-, h⟩ <;> simp at h <;> omega
+        rcases l₁ with h|⟨-, h⟩ <;> simp at h; omega
       have k1 := (sub_region_wedge R hD hE BD BE hDB hEB xD xE sub iD oD hiE hoE (cons i₁ h₂)
         (siE.trans foE.symm) (foE.trans (cons i₁ h₂)) e₁ (f₁.trans (cons i₁ h₂))).mp E₁
       omega
@@ -154,7 +154,7 @@ theorem inc_convex {D E : G.Dart → F2} (hD : D ∈ Inv R) (hE : E ∈ Inv R) (
     · have e3 : i₃ = i₂ := by omega
       subst e3
       have d23 : rd R e₂ C[i₃].symm < rd R e₃ C[i₃].symm := by
-        rcases l₂ with h|⟨-, h⟩ <;> simp at h <;> omega
+        rcases l₂ with h|⟨-, h⟩ <;> simp at h; omega
       have k3 := (sub_region_wedge R hD hE BD BE hDB hEB xD xE sub iD oD hiE hoE (cons i₃ h₂)
         (siE.trans foE.symm) (foE.trans (cons i₃ h₂)) e₃ (f₃.trans (cons i₃ h₂))).mp E₃
       omega
@@ -272,7 +272,7 @@ end Q33.PhaseC
 namespace Q33.PhaseC
 open SimpleGraph Classical
 
-variable {V : Type} [Fintype V] {G : SimpleGraph V} (R : Rotation G) {r : V} {par : V → V}
+variable {V : Type} {G : SimpleGraph V} (R : Rotation G) {r : V} {par : V → V}
   {lay : V → ℕ} (hr0 : lay r = 0) (hpar : ∀ v, v ≠ r → G.Adj v (par v) ∧ lay (par v) + 1 = lay v)
 
 /-- **Junction of consecutive chords** at a hit: the last dart of the chord of
@@ -312,6 +312,7 @@ theorem good_D2 {t : DTree G} (g : Good R hr0 hpar d_out t) : D2 t.reg = listCha
   | leaf s P => exact g.1.2.1
   | node s P d ch => exact g.1.2.1
 
+omit [Fintype V] in
 theorem face_pred (tri3 : ∀ e, (R.face ^ 3) e = e) (d : G.Dart) (c : Fin 3) :
     R.face ((R.face ^ ((c - 1 : Fin 3) : ℕ)) d) = (R.face ^ (c : ℕ)) d := by
   fin_cases c
@@ -656,7 +657,7 @@ end Q33.PhaseC
 namespace Q33.PhaseC
 open SimpleGraph Classical
 
-variable {V : Type} [Fintype V] {G : SimpleGraph V} (R : Rotation G)
+variable {V : Type} {G : SimpleGraph V} (R : Rotation G)
 
 /-- The far end of a dart of a region lies on its boundary or inside it. -/
 theorem far_end {Z : G.Dart → F2} (hZ : Z ∈ Inv R) {L : List G.Dart} (hZL : D2 Z = listChain L)

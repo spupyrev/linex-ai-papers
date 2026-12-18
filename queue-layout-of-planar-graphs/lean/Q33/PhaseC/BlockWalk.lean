@@ -72,7 +72,7 @@ theorem rs_block {s : G.Dart → F2} {P : Fin 3 → List G.Dart} {d : G.Dart} {c
   obtain ⟨Bt, eBt⟩ := good_bdry S.R S.hr0 S.hpar S.o gj hne
   have hXe : (fun v => S.own v = S.own x₀) = TV S.R S.hr0 S.hpar hrs d :=
     funext fun v => propext (S.tv_own hsub hrs hx₀ v).symm
-  have T := block_tsc S.R S.hr0 S.hpar S.o S.tri3 S.hdeg S.hG gN xN hrs j h2
+  have T := block_tsc S.R S.hr0 S.hpar S.o S.tri3 gN xN hrs j h2
   rw [← hXe] at T
   have hXB : ∀ v, S.own v = S.own x₀ → ¬ Interior (ch j).reg v := by
     intro v hv hint
@@ -82,7 +82,7 @@ theorem rs_block {s : G.Dart → F2} {P : Fin 3 → List G.Dart} {d : G.Dart} {c
   have nLR : ∀ (h : eL ≠ ax), eR = ax := fun h => (hend.resolve_left (Ne.symm h)).symm
   refine S.rs_slot hc₀ hB hat xj hXB (good_inv S.R S.hr0 S.hpar S.o gj) Bt
     (by rw [eBt]; exact good_D2 S.R S.hr0 S.hpar S.o gj) (by rw [eBt]; exact xj) (fun _ h => h)
-    _ (bch_chain S.R S.hr0 S.hpar hrs j) (by rw [eBt]; exact bch_in S.R S.hr0 S.hpar S.o S.tri3 gN xN hrs j)
+    _ (bch_chain S.R S.hr0 S.hpar hrs j) (by rw [eBt]; exact bch_in S.R S.hr0 S.hpar S.o gN xN hrs j)
     (bch_inj S.R S.hr0 S.hpar S.o S.tri3 gN hrs j)
     (fun i' h => (S.tv_own hsub hrs hx₀ _).mp (bch_tv S.R S.hr0 S.hpar S.tri3 hrs j i' h))
     (ch j) ⟨[], eL, eR, iL, iR, by simpa using hB, hend, .refl, ?_, ?_⟩ _ _ T

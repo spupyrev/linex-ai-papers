@@ -31,7 +31,7 @@ theorem block_compare (addr : ∀ {v}, S.tri v = u → S.AtAddr D (.inr p) v) {s
   have of' := S.onC_block N.sub N.hrs j mf ((N.vertices _).mpr tf)
   have h2 : 2 ≤ (N.chord j).length := by
     obtain ⟨⟨i,hi,-⟩,-⟩ := oe; unfold chord; omega
-  have T := block_tsc S.R S.hr0 S.hpar S.o S.tri3 S.hdeg S.hG g x N.hrs j h2
+  have T := block_tsc S.R S.hr0 S.hpar S.o S.tri3 g x N.hrs j h2
   have eq : TV S.R S.hr0 S.hpar N.hrs N.d = S.AtAddr D (.inr p) := by
     ext v
     exact ⟨fun a => addr ((N.vertices _).mp a),
@@ -39,7 +39,7 @@ theorem block_compare (addr : ∀ {v}, S.tri v = u → S.AtAddr D (.inr p) v) {s
         Subtype.ext ((S.atE_X (addr te) a).mp rfl)).trans te)⟩
   rw [eq] at T
   have rs := cmp B (by rw [eb]; exact good_D2 S.R S.hr0 S.hpar S.o gj)
-    (by rw [eb]; exact xj) (by rw [eb]; exact bch_in S.R S.hr0 S.hpar S.o S.tri3 g x N.hrs j)
+    (by rw [eb]; exact xj) (by rw [eb]; exact bch_in S.R S.hr0 S.hpar S.o g x N.hrs j)
     (fun i hi => addr (N.chord_tv j i hi)) _ _ T
   have key := N.block_order te tf (blk_eq S.R S.hr0 S.hpar S.o g me)
     (blk_eq S.R S.hr0 S.hpar S.o g mf) lt

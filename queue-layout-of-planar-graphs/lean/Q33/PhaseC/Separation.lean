@@ -89,6 +89,7 @@ variable {V : Type} [Fintype V] {G : SimpleGraph V} {r : V} {par : V → V} {lay
   (hr0 : lay r = 0) (hpar : ∀ v, v ≠ r → G.Adj v (par v) ∧ lay (par v) + 1 = lay v)
   {s : G.Dart → F2} (hrs : ¬ Interior s r)
 
+omit [Fintype V] in
 /-- The ends of the darts of the second chord. -/
 theorem chord2_ends {e c : G.Dart} (hc : c ∈ chord2 hr0 hpar hrs e) (x : V)
     (hx : x = c.fst ∨ x = c.snd) :
@@ -122,8 +123,8 @@ variable {V : Type} [Fintype V] {G : SimpleGraph V} (R : Rotation G) (hG : G.Con
 include hG in
 /-- **Separation of `R₂`.** Vertices interior to `R₂` are not adjacent to the
 second tree path. -/
-theorem ext_R2 (tri3 : ∀ e, (R.face ^ 3) e = e) (hs : s ∈ Inv R) (B : Bdry G) (hsB : D2 s = listChain B.L)
-    {d_out : G.Dart} (hout : s d_out = 0) {d : G.Dart} (hd : s d = 1)
+theorem ext_R2 (tri3 : ∀ e, (R.face ^ 3) e = e) (_hs : s ∈ Inv R) (B : Bdry G) (_hsB : D2 s = listChain B.L)
+    {d_out : G.Dart} (hout : s d_out = 0) {d : G.Dart} (_hd : s d = 1)
     (hw : hit hr0 hpar hrs d.fst ≠ hit hr0 hpar hrs d.snd)
     (d12 : ∀ u, ¬ (OnPath hr0 hpar hrs d.fst u ∧ OnPath hr0 hpar hrs d.snd u))
     (d23 : ∀ u, ¬ (OnPath hr0 hpar hrs d.snd u ∧ OnPath hr0 hpar hrs (R.face d).snd u))
@@ -452,12 +453,13 @@ variable {V : Type} [Fintype V] {G : SimpleGraph V} (R : Rotation G) (hG : G.Con
   (hr0 : lay r = 0) (hpar : ∀ v, v ≠ r → G.Adj v (par v) ∧ lay (par v) + 1 = lay v)
   {s : G.Dart → F2} (hrs : ¬ Interior s r)
 
+omit [Fintype V] in
 /-- The only dart of the second chord with an end at `v₁ = e.snd` is its last
 dart `e` (when `v₁` is not on the third path). -/
 theorem chord2_at {e c : G.Dart} (hc : c ∈ chord2 hr0 hpar hrs e)
     (h : c.fst = e.snd ∨ c.snd = e.snd)
     (n1 : ¬ OnPath hr0 hpar hrs e.fst e.snd) (n2 : e.snd ≠ hit hr0 hpar hrs e.fst)
-    (n3 : e.snd ≠ e.fst) : c = e := by
+    (_n3 : e.snd ≠ e.fst) : c = e := by
   unfold chord2 at hc
   rcases List.mem_append.mp hc with h'|h'
   · exfalso
@@ -513,8 +515,8 @@ variable {V : Type} [Fintype V] {G : SimpleGraph V} (R : Rotation G) (hG : G.Con
 include hG in
 /-- **Separation of `R₁`.** Vertices interior to `R₁` are not adjacent to the
 first tree path. -/
-theorem ext_R1 (tri3 : ∀ e, (R.face ^ 3) e = e) (hs : s ∈ Inv R) (B : Bdry G)
-    (hsB : D2 s = listChain B.L) {d_out : G.Dart} (hout : s d_out = 0) {d : G.Dart}
+theorem ext_R1 (tri3 : ∀ e, (R.face ^ 3) e = e) (_hs : s ∈ Inv R) (B : Bdry G)
+    (_hsB : D2 s = listChain B.L) {d_out : G.Dart} (hout : s d_out = 0) {d : G.Dart}
     (hw12 : hit hr0 hpar hrs d.fst ≠ hit hr0 hpar hrs d.snd)
     (hw13 : hit hr0 hpar hrs d.fst ≠ hit hr0 hpar hrs (R.face d).snd)
     (d12 : ∀ u, ¬ (OnPath hr0 hpar hrs d.fst u ∧ OnPath hr0 hpar hrs d.snd u))

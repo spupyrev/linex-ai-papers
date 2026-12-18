@@ -12,7 +12,7 @@ Jordan arguments in Phase C (a cycle has no proper nonempty even subset).
 namespace Q33.PhaseC
 open SimpleGraph Classical
 
-variable {V : Type} [Fintype V] {G : SimpleGraph V}
+variable {V : Type} {G : SimpleGraph V}
 
 /-- A simple closed walk of length `m+3`. -/
 structure SimpleCycle (G : SimpleGraph V) (m : ℕ) where
@@ -45,6 +45,8 @@ theorem two_darts_ne (i : Fin (m + 3)) : C.c (i + 1) ≠ (C.c i).symm := by
     rw [Fin.val_one']; exact Nat.mod_eq_of_lt (by omega)
   rw [this, Nat.mod_eq_of_lt (by omega)] at h4
   omega
+
+variable [Fintype V]
 
 /-- **An even edge chain on a simple cycle is constant along it.** -/
 theorem even_constant {g : G.Dart → F2} (hs : g ∈ Sym G) (hb : D1 g = 0)

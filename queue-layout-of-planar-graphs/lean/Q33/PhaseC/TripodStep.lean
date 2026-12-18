@@ -45,7 +45,7 @@ end Q33.PhaseC
 namespace Q33.PhaseC
 open SimpleGraph Classical
 
-variable {V : Type} [Fintype V] {G : SimpleGraph V} (R : Rotation G)
+variable {V : Type} {G : SimpleGraph V} (R : Rotation G)
   {r : V} {par : V → V} {lay : V → ℕ}
   (hr0 : lay r = 0) (hpar : ∀ v, v ≠ r → G.Adj v (par v) ∧ lay (par v) + 1 = lay v)
   {s : G.Dart → F2} (hrs : ¬ Interior s r)
@@ -54,7 +54,7 @@ variable {V : Type} [Fintype V] {G : SimpleGraph V} (R : Rotation G)
 along `e`. -/
 noncomputable def chord2 (e : G.Dart) : List G.Dart := revWalk (pathTo hr0 hpar hrs e.fst) ++ [e]
 
-theorem chord2_ok {X : G.Dart → F2} (hX : X ∈ Inv R) {e : G.Dart} (hXe : X e = 1)
+theorem chord2_ok {X : G.Dart → F2} (_hX : X ∈ Inv R) {e : G.Dart} (hXe : X e = 1)
     (pin : ∀ u, OnPath hr0 hpar hrs e.fst u → Interior X u) :
     ChordOK X (chord2 hr0 hpar hrs e) (hit hr0 hpar hrs e.fst) e.snd where
   ne := by simp [chord2]
@@ -133,7 +133,7 @@ end Q33.PhaseC
 namespace Q33.PhaseC
 open SimpleGraph Classical
 
-variable {V : Type} [Fintype V] {G : SimpleGraph V} (R : Rotation G)
+variable {V : Type} {G : SimpleGraph V} (R : Rotation G)
   {r : V} {par : V → V} {lay : V → ℕ}
   (hr0 : lay r = 0) (hpar : ∀ v, v ≠ r → G.Adj v (par v) ∧ lay (par v) + 1 = lay v)
   {s : G.Dart → F2} (hrs : ¬ Interior s r)
@@ -186,7 +186,7 @@ include hG euler in
 /-- **Second cut.** The side `X` of the first cut containing the face `t₀`
 is cut along `w₃ … v₃ v₁`. -/
 theorem second_cut (hs : s ∈ Inv R) (B : Bdry G) (hsB : D2 s = listChain B.L)
-    {d_out : G.Dart} (hout : s d_out = 0) (arc : V → Fin 3) {d : G.Dart} (hd : s d = 1)
+    {d_out : G.Dart} (hout : s d_out = 0) (arc : V → Fin 3) {d : G.Dart} (_hd : s d = 1)
     (tri3 : ∀ e, (R.face ^ 3) e = e)
     (tri : Trichromatic R (arc ∘ hit hr0 hpar hrs) d)
     (d13 : ∀ u, ¬ (OnPath hr0 hpar hrs d.fst u ∧ OnPath hr0 hpar hrs (R.face d).snd u))
@@ -231,7 +231,7 @@ theorem second_cut (hs : s ∈ Inv R) (B : Bdry G) (hsB : D2 s = listChain B.L)
     · exact h
     exfalso
     rw [efst] at hu
-    have hm := BX.mem_of_onBoundary R hX hXB h
+    have hm := BX.mem_of_onBoundary hXB h
     rcases vX u hm with h1|h1
     · exact B.not_interior R hs hsB h1 (onPath_interior hr0 hpar hrs hu)
     · exact not_chord_vert hr0 hpar hrs hu (fun w h => d13 w ⟨h.1, h.2⟩)
@@ -241,7 +241,7 @@ theorem second_cut (hs : s ∈ Inv R) (B : Bdry G) (hsB : D2 s = listChain B.L)
     sX e' (hi e' he')
   -- the two ends of the chord lie on the boundary of `X`
   have hw : hit hr0 hpar hrs e.fst ∈ BX.verts := by
-    apply BX.mem_of_onBoundary R hX hXB
+    apply BX.mem_of_onBoundary hXB
     rcases Nat.eq_zero_or_pos (hitN hr0 hpar hrs e.fst) with z|z
     · have hv : hit hr0 hpar hrs e.fst = e.fst := by unfold hit; rw [z]; rfl
       rw [hv]
@@ -292,9 +292,8 @@ end Q33.PhaseC
 namespace Q33.PhaseC
 open SimpleGraph Classical
 
-variable {V : Type} [Fintype V] {G : SimpleGraph V}
+variable {V : Type} {G : SimpleGraph V}
 
-omit [Fintype V] in
 /-- A dart lying (up to reversal) on a closed list has its ends among the
 start vertices of the list. -/
 theorem ends_mem_closed {L : List G.Dart} (hL : Closed L) {c : G.Dart} (h : c ∈ L ∨ c.symm ∈ L) :
@@ -335,7 +334,7 @@ variable {V : Type} [Fintype V] {G : SimpleGraph V} (R : Rotation G) (hG : G.Con
 include hG euler in
 /-- **Third cut.** The part `Y` containing the face `t₀ = (d, φd, φ²d)` is cut
 along the edge `φd` from `v₂` to `v₃`. -/
-theorem third_cut (tri3 : ∀ e, (R.face ^ 3) e = e) {d d_out : G.Dart}
+theorem third_cut (_tri3 : ∀ e, (R.face ^ 3) e = e) {d d_out : G.Dart}
     {Ly : List G.Dart} {Y : G.Dart → F2} (hY : Y ∈ Inv R) (hYL : D2 Y = listChain Ly)
     (cY : Closed Ly) (hout : Y d_out = 0) (hYd : Y d = 1) (hYds : Y d.symm = 0)
     (h2 : (R.face ^ 2) d ∈ Ly ∨ ((R.face ^ 2) d).symm ∈ Ly) :
@@ -355,7 +354,7 @@ theorem third_cut (tri3 : ∀ e, (R.face ^ 3) e = e) {d d_out : G.Dart}
   have hφ : Y (R.face d) = 1 := by rw [hY]; exact hYd
   -- `v₂ = (φ d).fst` is a boundary vertex: it has darts in and out of `Y`
   have hv2 : (R.face d).fst ∈ BY.verts := by
-    apply BY.mem_of_onBoundary R hY hYB
+    apply BY.mem_of_onBoundary hYB
     apply mixed_on_boundary R hY rfl hφ (d₀ := d.symm) (by rw [fst1]; rfl) hYds
   -- `v₃ = (φ d).snd = (φ² d).fst` is a boundary vertex
   have hv3 : (R.face d).snd ∈ BY.verts := by
@@ -386,9 +385,8 @@ end Q33.PhaseC
 
 namespace Q33.PhaseC
 open SimpleGraph Classical
-variable {V : Type} [Fintype V] {G : SimpleGraph V}
+variable {V : Type} {G : SimpleGraph V}
 
-omit [Fintype V] in
 /-- A dart of `s = x₁ + x₂` lies in exactly one part. -/
 theorem part_of {s x₁ x₂ : G.Dart → F2} (sum : x₁ + x₂ = s) {d : G.Dart} (hd : s d = 1) :
     (x₁ d = 1 ∧ x₂ d = 0) ∨ (x₂ d = 1 ∧ x₁ d = 0) := by
@@ -422,7 +420,7 @@ include hG in
 /-- **The face part is the face.** A region bounded by a closed list, containing
 the face of `d` and having the three edges of that triangle on its boundary,
 is exactly that face. -/
-theorem part_eq_face (tri3 : ∀ e, (R.face ^ 3) e = e) {T₀ : G.Dart → F2} {L₀ : List G.Dart}
+theorem part_eq_face (_tri3 : ∀ e, (R.face ^ 3) e = e) {T₀ : G.Dart → F2} {L₀ : List G.Dart}
     (hT : T₀ ∈ Inv R) (hTL : D2 T₀ = listChain L₀) (cT : Closed L₀) {d d_out : G.Dart}
     (hTd : T₀ d = 1) (hout : T₀ d_out = 0)
     (bnd : ∀ n : ℕ, D2 T₀ ((R.face ^ n) d) = 1) (hsymm : ¬ R.SameFace d d.symm) :
@@ -809,7 +807,7 @@ end Q33.PhaseC
 namespace Q33.PhaseC
 open SimpleGraph Classical
 
-variable {V : Type} [Fintype V] {G : SimpleGraph V} (R : Rotation G)
+variable {V : Type} {G : SimpleGraph V} (R : Rotation G)
   {r : V} {par : V → V} {lay : V → ℕ}
   (hr0 : lay r = 0) (hpar : ∀ v, v ≠ r → G.Adj v (par v) ∧ lay (par v) + 1 = lay v)
   {s : G.Dart → F2} (hrs : ¬ Interior s r)
@@ -861,6 +859,7 @@ theorem face_fst_cases (tri3 : ∀ e, (R.face ^ 3) e = e) {d e : G.Dart} (h : R.
   · rw [pow_one, fst1]; exact .inr (.inl rfl)
   · rw [pow_two, Equiv.Perm.mul_apply, fst1]; exact .inr (.inr rfl)
 
+omit [Fintype V] in
 /-- The side of `x = y + z` determined by a vertex off the boundary of `y`. -/
 theorem side_of_split {x y z : G.Dart → F2} (hy : y ∈ Inv R) (sum : y + z = x) {v : V}
     (hx : Interior x v) (off : OffBoundary y v) : Interior y v ∨ Interior z v := by
@@ -927,18 +926,18 @@ theorem step_partition (hs : s ∈ Inv R) (B : Bdry G) (hsB : D2 s = listChain B
   have offX : OffBoundary X v := by
     by_cases h : OffBoundary X v
     · exact h
-    · exact absurd (BX.mem_of_onBoundary R hX dX h) notLX
+    · exact absurd (BX.mem_of_onBoundary dX h) notLX
   rcases side_of_split R hX sum₃ hv offX with iX|i3
   · have offY : OffBoundary Y v := by
       by_cases h : OffBoundary Y v
       · exact h
-      · exact absurd (BY.mem_of_onBoundary R hY dY h) notLY
+      · exact absurd (BY.mem_of_onBoundary dY h) notLY
     rcases side_of_split R hY sum₂ iX offY with iY|i2
     · have off0 : OffBoundary T₀ v := by
         by_cases h : OffBoundary T₀ v
         · exact h
         · exfalso
-          rcases V0 v (B0.mem_of_onBoundary R hT dT h) with h'|h'
+          rcases V0 v (B0.mem_of_onBoundary dT h) with h'|h'
           · exact notLY h'
           · rw [fst1] at h'; exact p2.2 h'
       rcases side_of_split R hT sum₁ iY off0 with i0|i1

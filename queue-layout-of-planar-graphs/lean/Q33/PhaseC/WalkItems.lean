@@ -47,7 +47,6 @@ theorem place_ext (L : V → ℕ) : ∀ (N : DTree G) (ctx : Option (DTree G × 
           first
           | (obtain ⟨rfl, rfl⟩ := hcx; exact .inr (.inl ⟨c, p₀, _, rfl, by rw [H, List.append_assoc]⟩))
           | (obtain ⟨rfl, rfl⟩ := hcx; exact .inr (.inr ⟨_, _, H, .refl⟩))
-          | simp at hcx
       · exact .inr (.inr ⟨c', q, H, sub_trans' (.child j .refl) hs⟩)
     rw [place]
     split_ifs with h1 h2 h3 h4 h5 h6
@@ -108,6 +107,7 @@ theorem child_items (tri3 : ∀ e, (R.face ^ 3) e = e) {s : G.Dart → F2} {P : 
     · exact .inr (.inr (.inl ⟨e', h2, ee⟩))
   · exact .inr (.inr (.inr h))
 
+omit [Fintype V] in
 /-- Vertices of the third segment of a child lie on the new tripod. -/
 theorem seg2_onPath (tri3 : ∀ e, (R.face ^ 3) e = e) {s : G.Dart → F2} {d : G.Dart} (hrs : ¬ Interior s r)
     {Q2 : List G.Dart} {k₀ : G.Dart} (c : Fin 3)
@@ -117,6 +117,7 @@ theorem seg2_onPath (tri3 : ∀ e, (R.face ^ 3) e = e) {s : G.Dart → F2} {d : 
   rw [← hs2, List.map_cons, List.tail_cons]
   exact List.mem_map_of_mem he
 
+omit [Fintype V] in
 /-- The parent segments of a child lie on the runs. -/
 theorem seg_in_runs (tri3 : ∀ e, (R.face ^ 3) e = e) {s : G.Dart → F2} {d : G.Dart}
     {ch : Fin 3 → DTree G} (hrs : ¬ Interior s r)

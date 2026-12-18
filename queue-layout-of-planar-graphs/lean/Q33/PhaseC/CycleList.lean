@@ -50,7 +50,7 @@ def SimpleCycle.ofList (L : List G.Dart) (m : ℕ) (hm : L.length = m + 3)
     · have hi : i.val = m + 2 := by rw [hl]; rfl
       simp only [hv]
       rw [List.getLast_eq_getElem, List.head_eq_getElem] at wrap
-      convert wrap using 3 <;> simp [hi, hm]
+      convert wrap using 3; simp [hi, hm]
     · have hi : i.val + 1 < m + 3 := by
         have : i.val ≠ m + 2 := fun e => hl (Fin.ext e)
         omega
@@ -64,6 +64,7 @@ def SimpleCycle.ofList (L : List G.Dart) (m : ℕ) (hm : L.length = m + 3)
     have := @this ⟨i.val, by omega⟩ ⟨j.val, by omega⟩ e
     exact Fin.ext (by simpa using this)
 
+omit [Fintype V] in
 theorem SimpleCycle.ofList_chain (L : List G.Dart) (m : ℕ) (hm : L.length = m + 3) (chain wrap nd) :
     (SimpleCycle.ofList L m hm chain wrap nd).chain = listChain L := by
   unfold SimpleCycle.chain listChain

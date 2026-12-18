@@ -49,7 +49,7 @@ including private helpers. It rejects any axiom other than `propext`,
 
 ```text
 'Q33.planar_queue_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
-Checked axiom dependencies of 3798 theorem declarations
+Checked axiom dependencies of 3797 theorem declarations
 ```
 
 ## Proof guide

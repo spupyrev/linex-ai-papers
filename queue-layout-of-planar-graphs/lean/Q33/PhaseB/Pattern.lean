@@ -154,7 +154,7 @@ theorem beta_lt_gamma {a b c d : V} (hb : P.InI u X a b) (pb : P.path a = P.beta
 /-- An `α` incidence preceding a `γ` incidence precedes the first `β`
 incidence. -/
 theorem alpha_split {a b c d : V} (ha : P.InI u X a b) (pa : P.path a = P.alpha u X)
-    (hg : P.InI u X c d) (ga : P.path c ≠ P.alpha u X) (gb : P.path c ≠ P.beta u X)
+    (hg : P.InI u X c d) (ga : P.path c ≠ P.alpha u X) (_gb : P.path c ≠ P.beta u X)
     (ag : P.tpos u X a b < P.tpos u X c d) :
     P.tpos u X a b < P.minPos u X (fun a _ => P.path a ≠ P.alpha u X) := by
   obtain ⟨⟨a₀, b₀, i₀, t₀, pa₀⟩, _⟩ := P.alpha_spec hF

@@ -13,7 +13,7 @@ graph is a connected planar graph.
 namespace Q33
 open SimpleGraph Classical
 
-variable {V : Type} [Fintype V] {G : SimpleGraph V} (C : G.ConnectedComponent)
+variable {V : Type} {G : SimpleGraph V} (C : G.ConnectedComponent)
 
 /-- The connected component `C` as a graph of its own. -/
 abbrev compGraph (C : G.ConnectedComponent) : SimpleGraph {v // G.connectedComponentMk v = C} :=
@@ -109,6 +109,8 @@ theorem restrict_sameFace (d d' : (compGraph C).Dart) :
   · rintro ⟨n, hn⟩
     exact ⟨n, incl_injective C (by rw [restrict_face_pow, hn])⟩
 
+variable [Fintype V]
+
 open Classical in
 theorem orbit_map (d : (compGraph C).Dart) :
     (Finset.univ.filter ((R.restrict C).SameFace d)).map ⟨incl C, incl_injective C⟩ =
@@ -124,6 +126,7 @@ theorem orbit_map (d : (compGraph C).Dart) :
       rw [← hn, face_pow_comp]; exact d.fst.2
     refine ⟨lift C x hx, (restrict_sameFace C R d _).mpr ⟨n, hn⟩, rfl⟩
 
+omit [Fintype V] in
 /-- Every vertex of the component lies in its unique component. -/
 theorem compGraph_comp (C' : (compGraph C).ConnectedComponent) (w) :
     (compGraph C).connectedComponentMk w = C' := by
