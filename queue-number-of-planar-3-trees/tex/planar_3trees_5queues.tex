@@ -73,8 +73,17 @@
 \maketitle
 
 \begin{abstract}
-    A queue layout of a graph consists of a linear order of the vertices and a partition of the edges into queues so that no two edges in a single queue are nested. The minimum number of queues
-    needed in a queue layout of a graph is called its queue number.
+    A queue layout of a graph consists of a linear order of its vertices
+    and a partition of its edges into queues such that no two edges in
+    the same queue are nested. The queue number of a graph is the minimum
+    number of queues in such a layout.
+    Alam, Bekos, Gronemann, Kaufmann, and Pupyrev showed that every planar
+    3-tree admits a five-queue layout and that some require at least four
+    queues. We prove that the upper bound is tight by showing that some
+    planar 3-tree contains five pairwise nested edges in every vertex order.
+
+    The lower bound has been formally verified in
+    \href{https://github.com/spupyrev/linex-ai-papers/tree/main/queue-number-of-planar-3-trees/lean}{Lean~4}.
 \end{abstract}
 
 \paragraph{Declaration of generative AI use.}
@@ -120,7 +129,6 @@ planar $3$-trees is always at most five and that some planar $3$-trees require
 four queues. This result has two interesting implications. First, the upper
 bound ...
 
-; they also gave a lower bound of four.
 
 The central problem in the field for many years was whether planar graphs have bounded queue number.
 Di~Battista, Frati, and Pach~\cite{BFP13} and Dujmovi{\'c}~\cite{Duj15} obtained logarithmic upper bounds.
@@ -1433,7 +1441,7 @@ class \(C\) by a positive class \(D>C\) gives a chain, so by
 and its queue number is five by~\cite[Theorem~1]{ABGKP20}.
 \end{proof}
 
-\section{Final Remarks}
+%\section{Final Remarks}
 
 \bibliographystyle{abbrv}
 \bibliography{refs}

@@ -1,0 +1,30 @@
+# LaTeX build files (keep manuscript PDFs, .tex sources and .bib databases)
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.dvi
+*.xdv
+*.synctex
+*.synctex.gz
+*.synctex.gz(busy)
+
+# BibTeX and Biber
+*.bbl
+*.bcf
+*.blg
+*.run.xml
+
+# latexmk
+*.fdb_latexmk
+*.fls
+
+# Indexes and glossaries
+*.idx
+*.ilg
+*.ind
+*.glo
+*.glg
+*.gls
