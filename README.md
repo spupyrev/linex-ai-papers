@@ -5,6 +5,7 @@ This repository collects AI-assisted results on questions from
 
 | Paper | Manuscript | Formal proof | Code |
 | --- | --- | --- | --- |
+| [Planar Graphs Have Track Number at Most 180](#planar-graphs-have-track-number-at-most-180) | [PDF](track-number-of-planar-graphs/tex/planar-tracks.pdf) | [Lean 4](track-number-of-planar-graphs/lean/) | — |
 | [Some Planar 3-Trees Require Five Queues](#some-planar-3-trees-require-five-queues) | [PDF](queue-number-of-planar-3-trees/tex/planar_3trees_5queues.pdf) | [Lean 4](queue-number-of-planar-3-trees/lean/) | — |
 | [Tripod Reordering: A 33-Queue Layout of Planar Graphs](#tripod-reordering-a-33-queue-layout-of-planar-graphs) | [arXiv](https://arxiv.org/abs/2611.14817v1) | [Lean 4](queue-layout-of-planar-graphs/lean/) | [BOB](https://github.com/spupyrev/bob#combinatorial-layouts) |
 
@@ -12,6 +13,19 @@ Each Lean 4 project includes the exact theorem,
 build instructions, and a verification report.
 
 ## Research papers
+
+### Planar Graphs Have Track Number at Most 180
+
+  This paper improves the upper bound on the [track number of planar graphs](https://spupyrev.github.io/layoutproblems.html#track-number-of-planar-graphs)
+  from [216](https://arxiv.org/abs/2612.26600v1) to 180. The proof partitions
+  a plane triangulation into vertical paths and gives the quotient graph a
+  60-track layout. Pairing each vertex’s quotient track with its breadth-first
+  search depth modulo three yields a 180-track layout.
+  The [Lean proof](track-number-of-planar-graphs/lean/Track180/Main.lean#L98)
+  verifies the 180-track bound for all finite simple planar graphs.
+
+  GPT-6.3-Astra discovered the proof and prepared the Lean formalization.
+  The author restructured and simplified the argument and improved its presentation.
 
 ### Some Planar 3-Trees Require Five Queues
 

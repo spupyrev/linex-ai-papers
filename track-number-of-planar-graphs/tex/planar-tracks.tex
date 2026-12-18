@@ -1,0 +1,869 @@
+\documentclass[a4paper,11pt]{article}
+
+\usepackage{kpfonts}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=3cm]{geometry}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+\usepackage[nocompress]{cite}
+\definecolor{linkblue}{HTML}{2B4C7E}
+\usepackage[pdfpagelabels,colorlinks,allcolors=linkblue]{hyperref}
+\usepackage[nameinlink,capitalize,noabbrev,sort]{cleveref}
+\hypersetup{
+    pdftitle={Planar Graphs Have Track Number at Most 180}
+}
+
+\setcounter{secnumdepth}{3}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+
+\definecolor{defblue}{rgb}{0.121,0.47,0.705}
+\definecolor{defred}{rgb}{0.7,0.37,0.37}
+\definecolor{defgreen}{rgb}{0.01,0.65,0.20}
+
+\definecolor{brightmaroon}{rgb}{0.76, 0.13, 0.28}
+\newcommand{\df}[1]{\textcolor{brightmaroon}{\emph{#1}}}
+
+% Common styles for the figures.
+\tikzset{
+  vtx/.style={circle,fill=black,inner sep=0pt,minimum size=4pt},
+  openvtx/.style={circle,draw=black,fill=white,inner sep=0pt,minimum size=5pt},
+  ord/.style={draw=black!55,-{Stealth[length=1.8mm]}},
+  grp/.style={fill=defblue!9,rounded corners=1.5pt},
+  ed/.style={draw=black!55,semithick},
+  hl/.style={draw=defblue,thick},
+  hlr/.style={draw=defred,thick},
+  hlg/.style={draw=defgreen!80!black,thick},
+  bad/.style={draw=defred,thick,dashed},
+  gnode/.style={circle,draw=defblue,fill=defblue!12,inner sep=0pt,minimum size=5.8mm},
+}
+\DeclareMathOperator{\tn}{tn}
+
+\title{Planar Graphs Have Track Number at Most 180}
+\author{
+    Sergey Pupyrev \\
+    spupyrev@gmail.com
+}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+    A track layout of a graph consists of a proper vertex colouring and a
+    linear order of each colour class, such that no two edges between the
+    same two colour classes have their ends in opposite orders. The track
+    number of a graph is the minimum number of colours in a track layout.
+
+    We prove that every planar graph has track number at most 180.
+    Following the product structure theorem, we partition a plane
+    triangulation into paths along which the breadth-first search depth
+    increases by one, group them into parts of at most three paths
+    arranged along an auxiliary planar 3-tree, and show that the quotient
+    by the paths has a 60-track layout. The key is to bound how many paths
+    of each part have a neighbour in the preceding level of the 3-tree,
+    which allows us to wrap different tracks with different periods.
+
+    The result has been formally verified in \href{https://github.com/spupyrev/linex-ai-papers/tree/main/track-number-of-planar-graphs/lean}{Lean~4}.
+\end{abstract}
+
+\paragraph{Declaration of generative AI use.}
+The proof of the main result was discovered by GPT-6.3-Astra, which also prepared
+a Lean proof.
+The author then restructured the proof, simplified arguments, and improved the presentation.
+
+\section{Introduction}
+\label{sec:intro}
+
+A \df{track} of a graph \(G\) is a linearly ordered independent set of
+vertices. Two independent edges \(uv\) and \(u'v'\) between a pair of
+tracks form an \df{X-crossing} if \(u\) precedes \(u'\) on one track and
+\(v'\) precedes \(v\) on the other. A \df{track layout} partitions
+\(V(G)\) into tracks with no X-crossing. The \df{track number} \(\tn(G)\)
+is the minimum number of tracks in such a layout.
+
+Dujmovi\'c, Morin, and Wood~\cite{DMW05} showed that graphs of bounded
+treewidth have bounded track number. Dujmovi\'c, Joret, Micek, Morin,
+Ueckerdt, and Wood~\cite{DJMMUW20} showed that every planar graph has a
+partition of its vertices whose parts meet every BFS layer in at most
+three vertices and whose quotient is planar with treewidth at most three.
+This implies that planar graphs have bounded track number. Pupyrev~\cite{Pup20}
+derived the bound 225 from this partition and showed that some planar
+graphs require eight tracks. Bekos, Da Lozzo, Hlin\v{e}n\'y, and
+Kaufmann~\cite{BDHK26} showed that every planar 3-tree admits a 24-track
+layout, which gives the bound \(3\cdot 3\cdot 24=216\) for planar graphs.
+We prove the following improvement.
+
+\begin{theorem}\label{thm:main}
+Every planar graph \(G\) satisfies \(\tn(G)\le 180\).
+\end{theorem}
+
+\paragraph{Proof overview.}
+The construction of~\cite{DJMMUW20} groups the vertices of a plane
+triangulation into \df{tripods}. Each tripod is the union of at most
+three vertical paths, defined in \cref{sec:prelim}, and the tripods are
+arranged along an auxiliary planar 3-tree \(H\). As in~\cite{Pup26},
+we treat the paths of a tripod, called \df{ports}, as separate parts. Their quotient \(F\) has layered
+width one, so \(\tn(G)\le 3\,\tn(F)\) by a lemma of~\cite{Pup20}. Using
+three copies of each track of the 24-track layout of \(H\)
+from~\cite{BDHK26}, one per port, gives \(\tn(F)\le 72\) and again the
+bound 216.
+
+We save tracks in two steps. First, we choose the paths so that only few
+ports of each tripod have neighbours in the preceding level of \(H\)
+(\cref{sec:partition}). Second, we prescribe the labels in the five-track
+layouts of the levels of \(H\) (\cref{sec:levels,sec:labels}). The
+prescribed labels guarantee that the ports without such neighbours lie on
+tracks that can be wrapped with shorter periods (\cref{sec:wrapping}).
+\Cref{tab:bounds} summarises the savings. The layout of \(H\) is built
+as in~\cite{BDHK26}, with the labels prescribed above. The paths of each
+tripod are reordered in~\cite{Pup26} to save queues; here the order of
+the ports determines their tracks.
+
+\begin{table}[htbp]
+\centering
+\caption{The number of tracks used for the quotient \(F\) and for the
+  planar graph \(G\).}
+\label{tab:bounds}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Construction & \(F\) & \(G\)\\
+\midrule
+Three copies of each of the 24 tracks of~\cite{BDHK26} & 72 & 216\\
+Label \(2\) prescribed at the root of each level component
+  (\cref{sec:labels}) & 64 & 192\\
+Labels also prescribed at the vertices with \(c=1\) (\cref{sec:labels})
+  & 60 & 180\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\section{Preliminaries}
+\label{sec:prelim}
+
+\paragraph{Wrapping.}
+Suppose that the tracks of a track layout of \(G\) are indexed by
+integers, called \df{heights}, and write \(y(v)\) for the height of the
+track of \(v\). The \df{span} of an edge \(uv\) is
+\(\lvert y(u)-y(v)\rvert\). The following lemma reduces such a layout
+to boundedly many tracks.
+
+\begin{lemma}[{\cite[Lemma~1]{Pup20}, from~\cite{DPW04}}]\label{lem:wrap}
+If \(G\) has a track layout indexed by heights in which every edge has
+span at most \(k\), then \(G\) has a \((2k+1)\)-track layout in which
+every vertex \(v\) lies on track \(y(v)\bmod (2k+1)\).
+\end{lemma}
+
+\paragraph{Layered partitions.}
+Let \(\mathcal P\) be a partition of \(V(G)\) into parts. The
+\df{quotient} \(G/\mathcal P\) has one vertex per part, and two parts
+are adjacent when an edge of \(G\) joins them. A \df{layering} of \(G\)
+is a sequence \(L_0,L_1,\ldots\) of disjoint sets covering \(V(G)\) such
+that every edge of \(G\) lies within one set or joins two consecutive
+sets. The \df{layered width} of \(\mathcal P\) with respect to the
+layering is the maximum of \(\lvert P\cap L_i\rvert\) over all parts
+\(P\) and indices \(i\).
+
+\begin{lemma}[{\cite[Lemma~6]{Pup20}}]\label{lem:layered}
+If a partition \(\mathcal P\) of \(V(G)\) has layered width \(w\) with
+respect to some layering of \(G\), then
+\(\tn(G)\le 3w\cdot\tn(G/\mathcal P)\).
+\end{lemma}
+
+\paragraph{Triangulations and 3-trees.}
+From now on, \(G\) is a plane triangulation and \(o\) is a fixed outer
+vertex of \(G\). We write \(d(v)\) for the distance from \(o\) to \(v\)
+in \(G\), called the \df{depth} of \(v\). The sets of vertices of equal
+depth, the BFS layers, form a layering of \(G\). A \df{vertical path}
+is a path whose vertices, in order, have depths \(i,i+1,\ldots,i+k\) for
+some \(i\) and \(k\ge 0\). A vertical path meets every BFS layer at most
+once.
+
+A \df{plane 3-tree} is a plane graph obtained from a triangle by
+repeatedly inserting a vertex into a bounded face and joining it to the
+three \df{corners} of that face.
+
+\section{Partition into Vertical Paths}
+\label{sec:partition}
+
+We construct the tripods recursively, together with an auxiliary plane
+3-tree \(H\) with one vertex per tripod. The construction
+follows~\cite{DJMMUW20}, except for the rule choosing the paths, which
+prefers neighbours one level lower.
+
+\paragraph{Setup.}
+The 3-tree \(H\) starts with the outer triangle of \(G\). Its corners are
+tripods at level \(0\), each consisting of one outer vertex. Each
+recursive step receives a \df{disk} \(D\), a subgraph of \(G\) formed by
+a simple cycle and everything inside it, whose interior vertices are not
+yet assigned to tripods. It also receives a bounded face \(f\) of \(H\),
+the face \df{assigned} to \(D\). We maintain the following invariant.
+The boundary cycle of \(D\) splits into one, two, or three nonempty
+paths, called \df{arcs}, such that the vertices of each arc belong to the
+tripod of one corner of \(f\), with distinct arcs for distinct corners.
+The first step takes \(D=G\) and the bounded face of the outer triangle.
+
+Each step inserts a new vertex \(x\) of \(H\) into \(f\) and joins it to
+the corners \(t_1,t_2,t_3\) of \(f\). Its level is
+\(\ell(x)=1+\min_i\ell(t_i)\), and we let \(c(x)\) be the number of
+corners with \(\ell(t_i)=\ell(x)\). By induction on the insertion order,
+the corners of every face of \(H\) have levels that differ by at most
+one. This holds for the outer triangle. If the corners of \(f\) have
+levels in \(\{m,m+1\}\) and some corner has level \(m\), then
+\(\ell(x)=m+1\), so the three new faces also have levels in
+\(\{m,m+1\}\). Hence \(c(x)\in\{0,1,2\}\), and the other \(3-c(x)\)
+corners of \(f\) are at level \(\ell(x)-1\). Moreover, all corners of
+faces inside \(f\) have level at least \(\ell(x)-1\), so every vertex
+inserted later inside \(f\) has level at least \(\ell(x)\).
+
+The tripod of \(x\) consists of at most three vertical paths, its
+\df{ports}, chosen as follows. It may be empty.
+
+\paragraph{Three arcs.}
+Suppose the boundary of \(D\) has three arcs \(A_1,A_2,A_3\), belonging
+to \(t_1,t_2,t_3\), in this order around the boundary. For each interior
+vertex \(v\) of \(D\) we choose a \df{successor} \(\sigma(v)\). If \(v\)
+has a neighbour on an arc \(A_i\) with \(\ell(t_i)=\ell(x)-1\), then
+\(\sigma(v)\) is such a neighbour. Otherwise \(\sigma(v)\) is any
+neighbour of \(v\) of depth \(d(v)-1\). Such a neighbour exists, since
+\(v\ne o\) and all neighbours of the interior vertex \(v\) lie in \(D\).
+The \df{walk} from \(v\) follows successors until it first reaches a
+boundary vertex. Each step between two interior vertices decreases the
+depth by one, so the walk ends, and its interior vertices form a
+vertical path. Its last step may change the depth by \(-1\), \(0\), or
+\(1\). Two walks that meet coincide from then on, since successors are
+fixed. Hence walks ending on different arcs are disjoint.
+
+Colour each interior vertex with the index of the arc where its walk
+ends, and each boundary vertex with the index of its own arc. The
+boundary cycle contains exactly one edge with colours \(1\) and \(2\).
+Count the pairs \((e,\Delta)\) where \(\Delta\) is an interior face of
+\(D\) and \(e\) is an edge of \(\Delta\) with colours \(1\) and \(2\).
+Such an edge lies in one interior face if it is on the boundary and in
+two otherwise, so the count is odd. A face with all three colours
+contributes one pair, and every other face contributes zero or two.
+Hence some interior face \(\Delta\) has all three colours, as in
+Sperner's lemma~\cite{AZ10}. The tripod of
+\(x\) consists of the interior vertices of the walks from the three
+vertices of \(\Delta\). Each walk with an interior vertex gives one port
+(\cref{fig:cut}).
+
+The face \(\Delta\) and the three walks, including their last steps,
+cut \(D\) into at most three smaller disks. Consider the disk between the
+walks ending on \(A_1\) and \(A_2\). Its boundary consists of part of
+\(A_1\), part of \(A_2\), and the vertices of \(x\) on these two walks,
+which form one arc of \(x\), possibly empty. We assign this disk the face
+\(t_1t_2x\), and similarly for the other two disks. We recurse on each of
+them that has interior vertices.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=.9cm,font=\small]
+  \draw[ed] (0,0) ellipse (3 and 2.12);
+  \foreach \a/\b/\style in {34/146/hl,154/266/hlr,274/386/hlg}{
+    \draw[\style,line width=1.7pt] (\a:3 and 2.12)
+      arc[start angle=\a,end angle=\b,x radius=3,y radius=2.12];
+  }
+  \filldraw[fill=defblue!12] (0,.72)--(-.8,-.46)--(.8,-.46)--cycle;
+  \draw[hl] (0,.72)--(.21,1.25)--(0,1.66);
+  \draw[hlr] (-.8,-.46)--(-1.39,-.66)--(-1.98,-.93);
+  \draw[hlg] (.8,-.46)--(1.39,-.66)--(1.98,-.93);
+  \draw[densely dashed] (0,1.66)--(0,2.12)
+    (-1.98,-.93)--(210:3 and 2.12) (1.98,-.93)--(-30:3 and 2.12);
+  \foreach \p in {(0,.72),(.21,1.25),(0,1.66),(-.8,-.46),(-1.39,-.66),
+      (-1.98,-.93),(.8,-.46),(1.39,-.66),(1.98,-.93)}{
+    \node[vtx] at \p {};
+  }
+  \foreach \ang in {90,210,330}{\node[openvtx] at (\ang:3 and 2.12) {};}
+  \node[above] at (0,2.19) {\(A_1\)};
+  \node[below left] at (-2.49,-1.16) {\(A_2\)};
+  \node[below right] at (2.49,-1.16) {\(A_3\)};
+  \node at (0,0) {\(\Delta\)};
+  \node at (-1.44,.49) {\(t_1t_2x\)};
+  \node at (1.44,.49) {\(t_1t_3x\)};
+  \node at (0,-1.3) {\(t_2t_3x\)};
+\end{tikzpicture}
+\caption{The cut for three arcs. The filled vertices form the tripod of
+  \(x\), and the shaded triangle is \(\Delta\). The open vertices are the
+  ends of the walks on the arcs and stay in the tripods of the corners.
+  Only the dashed edges may fail to decrease the depth by one. Each
+  smaller disk is labelled by its assigned face of \(H\).}
+\label{fig:cut}
+\end{figure}
+
+\paragraph{One or two arcs.}
+Suppose the boundary of \(D\) has at most two arcs. Choose a boundary
+edge \(pq\): an edge between the two arcs if there are two, and any
+boundary edge otherwise. Let \(pqz\) be the interior face of \(D\)
+containing \(pq\).
+
+If \(z\) is an interior vertex, then the tripod of \(x\) is the single
+port \(\{z\}\). Replacing \(pq\) by the path \(pzq\) on the boundary
+gives a disk whose boundary has the additional arc \(\{z\}\) of \(x\). We
+assign it the face of \(H\) formed by \(x\) and the corners whose arcs
+appear on the old boundary; with one arc, either face containing that
+corner and \(x\) works.
+
+If \(z\) is a boundary vertex, then the tripod of \(x\) is empty, and
+removing the face \(pqz\) splits \(D\) into two disks along \(pz\) and
+\(qz\). With two arcs \(A_1\) and \(A_2\), we may assume that
+\(p,z\in A_1\) and \(q\in A_2\), after swapping \(p\) and \(q\) if
+needed. The boundary of the disk along \(pz\) then contains only
+vertices of \(A_1\), and the boundary of the disk along \(qz\) contains
+vertices of \(A_1\) and \(A_2\). We assign them the faces \(t_1t_3x\)
+and \(t_1t_2x\), respectively. With one arc \(A_1\), we assign the two
+disks the faces \(t_1t_2x\) and \(t_1t_3x\). In every case, we recurse
+on the disks that have interior vertices.
+
+\paragraph{Properties.}
+Every step removes the face \(\Delta\) or \(pqz\) from all later steps,
+so the construction ends. The arc invariant holds in every new disk by
+the descriptions above.
+
+\begin{lemma}\label{lem:partition}
+The ports of all tripods partition \(V(G)\) into vertical paths. If an
+edge of \(G\) joins vertices of two distinct tripods \(x\) and \(y\),
+then \(xy\) is an edge of \(H\).
+\end{lemma}
+\begin{proof}
+Every step assigns each interior vertex of \(D\) either to \(x\) or to
+the interior of a smaller disk, and the outer vertices form the tripods
+at level \(0\). Hence every vertex lies in exactly one port. The ports
+are vertical paths by construction. Now let \(u\in x\) and \(v\in y\) be
+adjacent, where \(y\) was inserted after \(x\). When \(v\) was assigned,
+it was an interior vertex of the disk \(D\) of that step. All neighbours
+of \(v\) lie in \(D\), and \(u\) was already assigned, so \(u\) lies on
+the boundary of \(D\). By the invariant, \(x\) is a corner of the face
+assigned to \(D\), and hence adjacent to \(y\) in \(H\).
+\end{proof}
+
+Let \(F\) be the quotient of \(G\) by the partition into ports. By
+\cref{lem:partition}, every edge of \(F\) joins two ports of one tripod
+or two ports of tripods that are adjacent in \(H\).
+
+A port of a tripod \(x\) at positive level has a \df{lower neighbour}
+if it is adjacent in \(G\) to a vertex of a tripod at level
+\(\ell(x)-1\).
+
+\begin{lemma}\label{lem:contact}
+Let \(x\) be a tripod at positive level. At most \(3-c(x)\) ports of
+\(x\) have a lower neighbour.
+\end{lemma}
+\begin{proof}
+Let \(D\) and \(f\) be the disk and the face of the step that created
+\(x\), and let \(u\) be a lower neighbour of a vertex \(v\) of \(x\).
+All neighbours of \(v\) lie in \(D\). The interior vertices of \(D\)
+belong to \(x\) or to tripods inserted later inside \(f\), which have
+level at least \(\ell(x)\). Hence \(u\) lies on the boundary of \(D\),
+on the arc of a corner \(t_i\) with \(\ell(t_i)=\ell(x)-1\).
+
+If the boundary of \(D\) has at most two arcs, then \(x\) has at most one
+port, and \(3-c(x)\ge 1\). Suppose it has three arcs. Then \(v\) has a
+neighbour on the arc of a corner at level \(\ell(x)-1\), so by the
+successor rule the walk through \(v\) ends on such an arc. Thus only the
+walks ending on the \(3-c(x)\) arcs of corners at level \(\ell(x)-1\)
+contain vertices with lower neighbours, and at most one walk ends on
+each arc.
+\end{proof}
+
+\section{The Structure of a Level}
+\label{sec:levels}
+
+We now describe the subgraph of \(H\) induced by one level.
+\Cref{sec:labels} lays out each of its components on five tracks. Alam,
+Bekos, Gronemann, Kaufmann, and Pupyrev~\cite{ABGKP20} describe the
+levels of a planar 3-tree, defined by distance from the outer face, in
+the same way; we need the finer structure given by the insertion
+order.
+
+Fix \(i\ge 1\) and a connected component \(K\) of the subgraph of \(H\)
+induced by the vertices at level \(i\). A vertex \(x\) of \(K\) with
+\(c(x)\ge 1\) is inserted into a face with \(c(x)\) corners at level
+\(i\). These corners are adjacent to each other and to \(x\), so they
+lie in \(K\). Hence the first inserted vertex \(r\) of \(K\) has
+\(c(r)=0\), and an insertion never merges two components. We call \(r\)
+the \df{root} of \(K\). The face of \(H\) into which \(r\) was inserted
+has three corners at level \(i-1\); it is the \df{attachment triangle}
+of \(K\). A \df{facial triangle} of \(K\) is a face of \(H\) whose three
+corners lie in \(K\). Note that \(K\) may contain vertices of \(H\) with
+empty tripods.
+
+\begin{lemma}\label{lem:level}
+Let \(K\) be a component at level \(i\ge 1\) with root \(r\) and
+attachment triangle \(T\).
+\begin{enumerate}
+  \item[(a)] The neighbours of \(K\) in \(H\) at level \(i-1\) are the
+    three vertices of \(T\).
+  \item[(b)] Every facial triangle of \(K\) consists of a vertex \(z\)
+    with \(c(z)=2\) and the two corners in \(K\) of the face into which
+    \(z\) was inserted. The attachment triangle of every component at
+    level \(i+1\) adjacent to \(K\) is a facial triangle of \(K\), and
+    distinct such components have distinct attachment triangles.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) The root \(r\) lies inside \(T\). Every later vertex of \(K\) is
+inserted into a face containing an earlier vertex of \(K\), and such a
+face lies inside \(T\). Every vertex inserted inside \(T\) has level at
+least \(i\), as observed in \cref{sec:partition}. Hence the neighbours
+of \(K\) at level \(i-1\) lie on \(T\), and all three vertices of \(T\)
+are adjacent to \(r\).
+
+(b) A face of \(H\) is created by the insertion of a vertex \(z\), and
+consists of \(z\) and two corners of the face into which \(z\) was
+inserted. If its three corners lie in \(K\), then \(z\) and these two
+corners are at level \(i\), so \(c(z)=2\). The root of a component at
+level \(i+1\) adjacent to \(K\) is inserted into a face with three
+corners at level \(i\). These corners are pairwise adjacent, so they lie
+in one component, which is \(K\). At most one vertex is inserted into
+each face of \(H\).
+\end{proof}
+
+By \cref{lem:level}(a), the attachment triangle of each component \(K\)
+at a positive level \(i\) lies in a unique component at level \(i-1\),
+the \df{parent} of \(K\), and \(K\) is a \df{child} of it. At level
+\(1\), the parent is the \df{initial component}, the outer triangle at
+level \(0\). The components thus form a tree.
+
+\section{Prescribing the Local Labels}
+\label{sec:labels}
+
+We adapt the five-track layout of outerplanar graphs
+from~\cite[Lemma~22]{DPW04} and~\cite[Lemma~4(c)]{Pup20} to the
+components of \cref{sec:levels}. The adaptation prescribes the tracks of
+the root and of the vertices with \(c=1\).
+
+\begin{lemma}\label{lem:labels}
+Let \(K\) be a component at a positive level. Then \(K\) has a five-track
+layout with tracks \(0,1,2,3,4\) in which the root of \(K\) lies on
+track \(2\), every vertex with \(c=1\) lies on track \(1\), \(2\), or
+\(4\), and the three vertices of every facial triangle of \(K\) lie on
+tracks \(j,j+1,j+2\) modulo five for some \(j\).
+\end{lemma}
+
+\begin{proof}
+We place the vertices of \(K\) in the order of insertion, each at an
+integer height \(y\) and a real horizontal coordinate \(x\), so that
+every edge spans one or two heights. Ordering each height from left to
+right then gives a track layout indexed by heights, and
+\cref{lem:wrap} with \(k=2\) gives the five tracks. A vertex with
+\(c=1\) is placed one or two heights above its neighbour, whichever
+avoids \(0\) and \(3\) modulo five. To exclude X-crossings, the parts
+of \(K\) inserted into different faces of \(H\) get disjoint intervals
+of horizontal coordinates.
+
+\emph{Open faces.} Let \(i\) be the level of \(K\) and \(r\) its root.
+A face of \(H\) is \df{open} if one or two of its corners lie in \(K\)
+and the others lie at level \(i-1\). Every vertex of \(K\) other than
+\(r\) is inserted into an open face, and its value of \(c\) is the
+number of corners of that face in \(K\). Each open face \(\varphi\) gets
+an ordered pair \((a,b)\) of its corners in \(K\), with \(a=b\) if
+\(\varphi\) has only one corner in \(K\), and an open interval
+\(I_\varphi=(l,l+4w)\) of reals. We maintain three properties.
+\begin{enumerate}
+  \item[(P1)] The heights of \(a\) and \(b\) differ by at most two, and
+    they are equal only if \(a=b\).
+  \item[(P2)] If \(y(a)>y(b)\), then \(x(a)\le l\). If \(y(b)>y(a)\),
+    then \(x(b)\ge l+4w\).
+  \item[(P3)] The intervals of the open faces into which no vertex has
+    been inserted yet are pairwise disjoint and contain the coordinate
+    \(x\) of no placed vertex.
+\end{enumerate}
+
+\emph{Placing a vertex.} The root \(r\) gets height \(2\) and coordinate
+\(0\). The three faces containing \(r\) and two vertices of the
+attachment triangle are open; they get the pair \((r,r)\) and the
+intervals \((0,1)\), \((1,2)\), and \((2,3)\). Now let \(z\) be inserted
+into an open face \(\varphi\) with pair \((a,b)\) and interval
+\((l,l+4w)\). Then \(x(z)=l+w\), and \(y(z)\) is defined as follows.
+\begin{itemize}
+  \item If \(a=b\), then \(y(z)=y(a)+1\) when \(y(a)\bmod 5\in\{1,3\}\),
+    and \(y(z)=y(a)+2\) otherwise.
+  \item If the heights of \(a\) and \(b\) are \(m\) and \(m+2\), in
+    either order, then \(y(z)=m+1\).
+  \item If the heights of \(a\) and \(b\) are \(m\) and \(m+1\), in
+    either order, then \(y(z)=m+2\).
+\end{itemize}
+If \(a=b\), the open faces created with \(z\) are the two faces
+containing \(a\) and \(z\), with pairs \((a,z)\) and \((z,a)\) and
+intervals \((l,l+w)\) and \((l+2w,l+3w)\), in either order, and the face
+of \(z\) with the two corners of \(\varphi\) at level \(i-1\), with pair
+\((z,z)\) and interval \((l+w,l+2w)\). If \(a\ne b\), they are the face
+containing \(a\) and \(z\), with pair \((a,z)\) and interval
+\((l,l+w)\), and the face containing \(z\) and \(b\), with pair
+\((z,b)\) and interval \((l+2w,l+3w)\); the third face \(zab\) is a
+facial triangle of \(K\) (\cref{fig:intervals}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.85cm,y=.8cm,font=\small]
+  \foreach \h/\t in {0/{y(a)},1/{y(a)+1},2/{y(a)+2}}{
+    \draw[black!20] (-.4,\h)--(4.4,\h);
+    \node[left,font=\scriptsize] at (-.4,\h) {\(\t\)};
+  }
+  \draw[ed] (0,-.9)--(4,-.9);
+  \foreach \q in {0,1,2,3,4}{\draw[ed] (\q,-.82)--(\q,-.98);}
+  \node[below,font=\scriptsize] at (0,-.98) {\(l\)};
+  \node[below,font=\scriptsize] at (1,-.98) {\(l+w\)};
+  \node[below,font=\scriptsize] at (4,-.98) {\(l+4w\)};
+  \foreach \q/\p in {.5/{(a,z)},1.5/{(z,z)},2.5/{(z,a)}}{
+    \node[above,font=\scriptsize] at (\q,-.9) {\(\p\)};}
+  \draw[densely dotted] (1,2)--(1,-.82);
+  \draw[hl] (0,0)--(1,2);
+  \node[vtx] at (0,0) {};
+  \node[above left] at (0,0) {\(a\)};
+  \node[vtx,fill=defblue,minimum size=5pt] at (1,2) {};
+  \node[above] at (1,2) {\(z\)};
+  \node at (2,-2.1) {(a) \(a=b\)};
+\end{tikzpicture}\hspace{1cm}
+\begin{tikzpicture}[x=.85cm,y=.8cm,font=\small]
+  \foreach \h/\t in {0/m,1/{m+1},2/{m+2}}{
+    \draw[black!20] (-1.1,\h)--(5.1,\h);
+    \node[left,font=\scriptsize] at (-1.1,\h) {\(\t\)};
+  }
+  \fill[defblue!9] (-.7,0)--(1,2)--(4.7,1)--cycle;
+  \draw[ed] (0,-.9)--(4,-.9);
+  \foreach \q in {0,1,2,3,4}{\draw[ed] (\q,-.82)--(\q,-.98);}
+  \node[below,font=\scriptsize] at (0,-.98) {\(l\)};
+  \node[below,font=\scriptsize] at (1,-.98) {\(l+w\)};
+  \node[below,font=\scriptsize] at (4,-.98) {\(l+4w\)};
+  \foreach \q/\p in {.5/{(a,z)},2.5/{(z,b)}}{
+    \node[above,font=\scriptsize] at (\q,-.9) {\(\p\)};}
+  \draw[densely dotted] (1,2)--(1,-.82);
+  \draw[ed] (-.7,0)--(4.7,1);
+  \draw[hl] (-.7,0)--(1,2)--(4.7,1);
+  \node[vtx] at (-.7,0) {};
+  \node[above left] at (-.7,0) {\(a\)};
+  \node[vtx] at (4.7,1) {};
+  \node[above right] at (4.7,1) {\(b\)};
+  \node[vtx,fill=defblue,minimum size=5pt] at (1,2) {};
+  \node[above] at (1,2) {\(z\)};
+  \node at (2,-2.1) {(b) \(y(a)=m\), \(y(b)=m+1\)};
+\end{tikzpicture}
+\caption{Placing a vertex \(z\) into an open face with pair \((a,b)\) and
+  interval \((l,l+4w)\), drawn on the horizontal axis. Grey lines mark
+  heights, and blue edges are created with \(z\). (a) If \(a=b\), then
+  \(z\) gets height \(y(a)+1\) or \(y(a)+2\), and the three new open
+  faces get the first three quarters of the interval. (b) An example
+  with \(a\ne b\): here \(b\) is the higher end, so \(x(b)\ge l+4w\) by
+  (P2), and \(z\) gets height \(m+2\). The two new open faces get the
+  first and the third quarter, and the shaded triangle \(zab\) is a
+  facial triangle. Only the order of the vertices on each height
+  matters; the straight edges are for illustration.}
+\label{fig:intervals}
+\end{figure}
+
+\emph{The properties.} In each case \(z\) lies above the lower of \(a\)
+and \(b\), and \(y(z)\) differs from \(y(a)\) and \(y(b)\) by one or
+two. Hence (P1) holds for the new pairs, and the edges created with
+\(z\), which join \(z\) to \(a\) and \(b\), span one or two heights. For
+(P2), consider a new pair other than \((z,z)\). If \(z\) is its higher
+end, then the
+interval ends at \(x(z)\) for the pair \((a,z)\) and starts after
+\(x(z)\) for the pairs \((z,b)\) and \((z,a)\). Otherwise the higher end
+is \(a\) with \(y(a)=y(b)+2\) or \(b\) with \(y(b)=y(a)+2\), and (P2) for
+\(\varphi\) applies, since the new intervals lie in \(I_\varphi\) and
+the first starts at \(l\) and the second ends before \(l+4w\). For (P3),
+the new intervals are disjoint subsets of \(I_\varphi\) that avoid
+\(x(z)\), and no vertex is inserted into \(\varphi\) again.
+
+\emph{Labels.} Let \(b(v)=y(v)\bmod 5\) for every vertex \(v\) of \(K\).
+Then \(b(r)=2\). If \(c(z)=1\), the rule for \(a=b\) moves the heights
+\(0,1,2,3,4\) modulo five to \(2,2,4,4,1\), respectively, so
+\(b(z)\in\{1,2,4\}\). By \cref{lem:level}(b), every facial triangle of
+\(K\) consists of a vertex \(z\) with \(c(z)=2\) and the pair \((a,b)\)
+of the open face into which \(z\) was inserted, and the rule gives these
+three vertices the heights \(m\), \(m+1\), \(m+2\) for some \(m\).
+
+\emph{No X-crossing.} Call \(a\), \(b\), and the vertices inserted into
+\(\varphi\) or into open faces created inside it the vertices of
+\(\varphi\). Call the edge \(ab\), if \(a\ne b\), and the edges created
+with the inserted vertices the edges of \(\varphi\). Every vertex of
+\(\varphi\) other than \(a\) and \(b\) lies in \(I_\varphi\) above the
+lower of \(a\) and \(b\). Indeed, \(z\) does, and by induction so do the
+vertices of the new faces, whose intervals lie in \(I_\varphi\) and whose
+pairs have lower ends no lower than the lower of \(a\) and \(b\). We use
+two facts.
+\begin{enumerate}
+  \item[(i)] If \(a\ne b\), then the lower of \(a\) and \(b\) is the only
+    vertex of \(\varphi\) at its height. Hence every edge of
+    \(\varphi\) whose ends have the heights of \(a\) and \(b\) shares an
+    end with \(ab\).
+  \item[(ii)] Let \(z\) be the first vertex inserted into \(\varphi\),
+    and order the open faces created with \(z\) by their intervals. If
+    \(p\) is a vertex of one of them, \(q\) a vertex of a later one, and
+    \(y(p)=y(q)\), then \(x(p)\le x(q)\).
+\end{enumerate}
+For (ii), the vertices of these faces other than \(a\) and \(b\) are
+\(z\), at the right end of the first interval, and vertices inside the
+intervals of their faces, so they occur from left to right in the order
+of their faces. A vertex of a later face other than \(a\) and \(b\) is
+\(z\) or lies above \(\min\{y(z),y(b)\}\). By the height rule,
+\(\min\{y(z),y(b)\}\ge y(a)\) unless \(y(a)>y(b)\). Since
+\(y(z)\ne y(a)\), such a vertex \(q\) at the height of \(a\) exists only
+if \(y(a)>y(b)\), and then \(x(a)\le l<x(q)\) by (P2). Symmetrically, a
+vertex \(p\) of an earlier face other than \(a\) and \(b\) is \(z\) or
+lies above \(\min\{y(a),y(z)\}\), which is at least \(y(b)\) unless
+\(y(b)>y(a)\). Since \(y(z)\ne y(b)\), such a vertex \(p\) at the height
+of \(b\) exists only if \(y(b)>y(a)\), and then \(x(p)<l+4w\le x(b)\)
+by (P2). Finally, if \(p=a\) and \(q=b\) have the same
+height, then \(a=b\) by (P1).
+
+We now show, by induction on the number of vertices inserted into
+\(\varphi\) or inside it, that no two edges of \(\varphi\) form an
+X-crossing. Let \(z\) be the first vertex inserted into \(\varphi\). The
+edges of \(\varphi\) are \(ab\) and the edges of the open faces created
+with \(z\), since the edges \(za\) and \(zb\) join the pairs of these
+faces. Two edges of one new face form no X-crossing by induction. An
+edge of an earlier and an edge of a later new face form no X-crossing
+by (ii) applied at the heights of both ends. An edge of a new face and
+\(ab\) form no X-crossing by (i). The same arguments apply to the three
+open faces containing \(r\), whose intervals are ordered from left to
+right and whose vertices other than \(r\) lie above \(r\). Every edge of
+\(K\) is an edge of one of these three faces.
+
+\emph{Wrapping.} By (P3), distinct vertices get distinct coordinates.
+Ordering each height from left to right gives a track layout of \(K\)
+indexed by heights, since every edge spans one or two heights and no two
+edges form an X-crossing. \Cref{lem:wrap} with \(k=2\) gives a
+five-track layout in which each vertex \(v\) lies on track \(b(v)\).
+\end{proof}
+
+For each component at positive level, we fix the layout of
+\cref{lem:labels}. The track of a vertex \(z\) in this layout is its
+\df{label} \(b(z)\). The three vertices of the initial component get
+labels \(1,2,3\).
+
+\paragraph{Ordering the triangles.}
+A sequence of facial triangles of a component \(K\) is
+\df{nice}~\cite{Pup20} if, for every label \(b\), the vertices with
+label \(b\) of the triangles that have such a vertex occur in nondecreasing order on track \(b\) of
+the layout of \(K\).
+
+\begin{lemma}\label{lem:nice}
+Let \(K\) be a component. The facial triangles of \(K\) with a vertex
+of label \(2\) admit a nice order, and so do the other facial triangles
+of \(K\).
+\end{lemma}
+\begin{proof}
+By \cref{lem:labels}, a facial triangle without label \(2\) has labels
+\(3,4,0\) or \(4,0,1\). Thus every triangle of the first class has a
+vertex of label \(2\), and every triangle of the second class has a
+vertex of label \(4\). Within a class, sort the triangles by this vertex
+on its track. Let two triangles have distinct such vertices \(g_1<g_2\),
+and let both have a vertex of another label \(b\), say \(z_1\) and
+\(z_2\). The edges \(g_1z_1\) and \(g_2z_2\) do not form an X-crossing,
+so \(z_1\le z_2\) on track \(b\).
+
+Now consider the triangles of one class that share this vertex \(u\),
+and let \(a\) be the label of \(u\). The edge opposite \(u\) in each of
+them has labels \(\{a-2,a-1\}\), \(\{a-1,a+1\}\), or \(\{a+1,a+2\}\)
+modulo five, which gives three lists. In each list, sort the edges by
+their ends on the first of the two tracks, breaking ties by the second.
+Since the edges have no X-crossing, both ends then occur in
+nondecreasing order. Merge the first two lists in the order of their
+ends on track \(a-1\), keeping the order within each list. Insert the
+third list in the order of the ends on track \(a+1\). Of the first two
+lists, only the second meets track \(a+1\), and the first and third
+lists share only track \(a\). Hence the resulting order is nice.
+\end{proof}
+
+\section{Layouts of \texorpdfstring{\(H\)}{H} and \texorpdfstring{\(F\)}{F}}
+\label{sec:wrapping}
+
+We now assemble the layouts. A vertex \(x\) of \(H\) gets the track
+\((b,h)\), where \(b\) is its label and \(h\) is the height of its
+component, defined below. Each port of \(x\) gets a track \((b,s,h)\),
+where the slot \(s\) distinguishes the ports of \(x\). Finally, we
+reduce \(h\) modulo a period that depends on \(b\) and \(s\).
+
+\paragraph{The layout of \(H\).}
+The initial component has height \(0\). A child gets the height of its
+parent plus one if its attachment triangle has a vertex of label \(2\),
+and plus two otherwise. We order the components of each height \(h\),
+by induction on \(h\). First come those whose parent has height
+\(h-2\), then those whose parent has height \(h-1\). Within each group,
+components follow the order of their parents at the parent's height, and
+children of one parent follow the nice order of their attachment
+triangles from \cref{lem:nice}. Children of one parent with the same
+height form one class of \cref{lem:nice}, so this order exists. Every
+vertex \(x\) of \(H\) has the height \(h(x)\) of its component and lies
+on the track \((b(x),h(x))\). On each track, the vertices follow the
+order of their components, and within a component the order of the
+layout of \cref{lem:labels}.
+
+\begin{lemma}\label{lem:layoutH}
+The tracks \((b,h)\) form a track layout of \(H\). Every edge of \(H\)
+joins two vertices of one component, or a vertex of a component \(K\)
+with a vertex of the parent of \(K\). In the second case the heights of
+the two ends differ by one or two, and by one if the end in the parent
+has label \(2\).
+\end{lemma}
+\begin{proof}
+The corners of every face of \(H\) have levels that differ by at most
+one, so every edge of \(H\) joins vertices at equal or consecutive
+levels. Edges between consecutive levels join a component to its parent
+by \cref{lem:level}(a). The heights then differ by one or two by
+definition. If the end in the parent has label \(2\), it lies in the
+attachment triangle, which thus has a vertex of label \(2\), and the
+heights differ by one.
+
+No edge has both ends on one track. Within a component, the ends lie on
+distinct tracks of \cref{lem:labels}, and the ends of the other edges
+have distinct heights. Consider two independent edges between tracks
+\((b_1,h_1)\) and \((b_2,h_2)\). Edges of the two kinds join different
+pairs of tracks, since edges within a component stay within one height
+and the others do not.
+
+If \(h_1=h_2\), both edges lie within components. If they lie in the
+same component, they form no X-crossing in the layout of
+\cref{lem:labels}. Otherwise all vertices of the earlier component
+precede those of the later one on both tracks.
+
+If \(h_1<h_2\), let the edges be \(p_1q_1\) and \(p_2q_2\) with \(p_j\)
+on \((b_1,h_1)\) in a component \(P_j\) and \(q_j\) on \((b_2,h_2)\) in a
+child \(K_j\) of \(P_j\). If \(K_1=K_2\), then \(p_1\) and \(p_2\) are
+the vertex of label \(b_1\) of the attachment triangle, by
+\cref{lem:level}(a), so the edges are not independent. If
+\(K_1\ne K_2\) and \(P_1\ne P_2\), both parents have height \(h_1\), so
+\(K_1\) precedes \(K_2\) if and only if \(P_1\) precedes \(P_2\). If
+\(K_1\ne K_2\) and \(P_1=P_2\), let \(K_1\) precede \(K_2\). Then the
+attachment triangle of \(K_1\) precedes that of \(K_2\) in a nice order,
+so \(p_1\) does not succeed \(p_2\) on track \(b_1\). In all cases the
+edges form no X-crossing.
+\end{proof}
+
+\paragraph{The layout of \(F\).}
+For a label \(b\), let \(\lambda_b=3\) if \(b=2\), let \(\lambda_b=2\)
+if \(b\in\{1,4\}\), and let \(\lambda_b=1\) if \(b\in\{0,3\}\). Number
+the nonempty ports of each tripod \(x\) from \(1\), the ports with a
+lower neighbour first. The number of a port is its \df{slot}. A port of
+\(x\) in slot \(s\) lies on the track \((b(x),s,h(x))\), in the order of
+\(x\) on \((b(x),h(x))\).
+
+\begin{lemma}\label{lem:layoutF}
+The tracks \((b,s,h)\) form a track layout of \(F\). Let \(P\) be a
+port on track \((b,s,h)\), and let \(Q\) be a neighbour of \(P\) in
+\(F\) on a track with height \(h'\). Then \(h'-h\in[-2,2]\). Moreover,
+\(h'-h\in[-2,1]\) if \(b=2\), and \(h'-h\in[0,2]\) if
+\(s>\lambda_b\).
+\end{lemma}
+\begin{proof}
+By \cref{lem:partition}, every edge of \(F\) joins two ports of one
+tripod or ports of two tripods adjacent in \(H\). A tripod has at most
+one port per slot, so the ports on one track belong to distinct tripods.
+No edge of \(F\) has both ends on one track: its ends lie in distinct
+slots of one tripod, or in tripods adjacent in \(H\), which lie on
+distinct tracks of \cref{lem:layoutH}.
+
+Consider two independent edges of \(F\) between two tracks. If the
+tracks have distinct pairs \((b,h)\), the edges join ports of four
+distinct tripods, and they project to two independent edges of \(H\)
+between two tracks of \cref{lem:layoutH}. These do not form an
+X-crossing, and the ports keep the order of their tripods. If the tracks
+have the same pair \((b,h)\), both edges join two ports of one tripod,
+since \(H\) has no edge within a track. They join the same two slots and
+follow the order of their tripods on both tracks.
+
+For the heights, if \(Q\) lies in the tripod of \(P\) or in the same
+component, then \(h'=h\). Otherwise, by \cref{lem:layoutH}, \(Q\) lies
+in the parent or in a child of the component of \(P\), and
+\(\lvert h'-h\rvert\in\{1,2\}\). If \(b=2\) and \(Q\) lies in a child,
+then \(h'-h=1\) by \cref{lem:layoutH}.
+
+Suppose \(s>\lambda_b\). Then \(s\ge 2\), and the tripods at level
+\(0\) have one port, so the tripod \(x\) of \(P\) has positive level.
+By \cref{lem:labels}, a root has label \(2\) and a vertex with \(c=1\) has label \(1\), \(2\), or
+\(4\). Hence \(c(x)\ge 1\) if \(b\in\{1,4\}\), and \(c(x)=2\) if
+\(b\in\{0,3\}\). By \cref{lem:contact}, at most \(\lambda_b\) ports of
+\(x\) have a lower neighbour, and they occupy the first slots. Thus \(P\)
+has no lower neighbour, so \(Q\) is not in the parent of the component
+of \(P\), and
+\(h'\ge h\).
+\end{proof}
+
+\paragraph{Wrapping with different periods.}
+We wrap the tracks \((b,s,h)\) with the periods \(p_{b,s}\) in
+\cref{tab:periods}: period \(4\) for label \(2\), and for the other
+labels period \(5\) for the slots \(s\le\lambda_b\) and period \(3\)
+for the remaining slots.
+
+\begin{table}[htbp]
+\centering
+\caption{Wrapping periods by label and slot, with the total number of
+  tracks per row.}
+\label{tab:periods}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccr@{}}
+\toprule
+Labels \(b\) & Slots \(s\le\lambda_b\) & \((p_{b,1},p_{b,2},p_{b,3})\)
+  & Tracks\\
+\midrule
+\(2\)   & \(1,2,3\) & \((4,4,4)\) & 12\\
+\(1,4\) & \(1,2\)   & \((5,5,3)\) & 26\\
+\(0,3\) & \(1\)     & \((5,3,3)\) & 22\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+If only the root label is prescribed, vertices with \(c=1\) may also have
+labels \(0\) and \(3\). Then \(\lambda_0=\lambda_3=2\), labels
+\(0,1,3,4\) use the periods \((5,5,3)\), and the layout uses
+\(3\cdot 4+4(5+5+3)=64\) tracks, as in the second row of
+\cref{tab:bounds}.
+
+\begin{lemma}\label{lem:quotient}
+Move every port from track \((b,s,h)\) to track
+\((b,s,h\bmod p_{b,s})\) with \(p_{b,s}\) from \cref{tab:periods}, and
+order each new track by \(h\) and then by the order on \((b,s,h)\). This
+gives a track layout of \(F\) with \(60\) tracks.
+\end{lemma}
+\begin{proof}
+By \cref{lem:layoutF}, for a port on \((b,s,h)\) and a neighbour on a
+track with height \(h'\), the difference \(h'-h\) lies in
+\([-2,1]\) if \(b=2\), in \([-2,2]\) if \(b\ne 2\) and \(s\le\lambda_b\),
+and in \([0,2]\) if \(s>\lambda_b\). The length of each interval is less
+than the period \(p_{b,s}\) of \cref{tab:periods}.
+
+No edge has both ends on one new track. Two adjacent ports with the same
+label and slot lie in distinct tripods with the same label. These tripods
+are adjacent in \(H\) but not in one component, since the edges within a
+component join distinct labels. By \cref{lem:layoutH}, their heights
+differ by one or two, which is less than every period.
+
+Let \(u_1v_1\) and \(u_2v_2\) be independent edges with \(u_1,u_2\) on
+one new track with period \(p\) and \(v_1,v_2\) on another with period
+\(p'\). Suppose \(h(u_1)<h(u_2)\). These heights are congruent modulo
+\(p\), so \(h(u_2)-h(u_1)\ge p\). The differences \(h(v_j)-h(u_j)\) lie
+in one interval of length less than \(p\), so \(h(v_1)<h(v_2)\). Hence
+\(u_1\) precedes \(u_2\) and \(v_1\) precedes \(v_2\). The same argument
+applies with the roles of the two tracks exchanged, so it remains to
+consider \(h(u_1)=h(u_2)\) and \(h(v_1)=h(v_2)\). Then both edges join
+the same two tracks of \cref{lem:layoutF}, which order them without an
+X-crossing, and the new order agrees with that order within a height.
+By \cref{tab:periods}, the layout uses
+\(3\cdot 4+2(5+5+3)+2(5+3+3)=60\) tracks.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:main}]
+Let \(G\) be a planar graph. If \(G\) has at most three vertices, one
+vertex per track gives a layout with at most three tracks. Otherwise we
+add edges to make \(G\) a plane triangulation; this suffices, since
+deleting edges from a track layout creates no X-crossing. We run the
+construction of \cref{sec:partition} with an outer vertex \(o\). By
+\cref{lem:partition}, the ports partition \(V(G)\) into vertical paths,
+which meet every BFS layer at most once. This partition has layered
+width one, and its quotient is \(F\). By \cref{lem:layered,lem:quotient},
+\(\tn(G)\le 3\,\tn(F)\le 180\).
+\end{proof}
+
+\bibliographystyle{abbrv}
+\bibliography{refs}
+
+\end{document}
