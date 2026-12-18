@@ -1,7 +1,8 @@
 # AI Papers on Linear Graph Layouts
 
-This repository collects AI-assisted results on questions from
-[Open Problems in Linear Graph Layouts](https://spupyrev.github.io/layoutproblems.html).
+This repository collects AI-assisted results on
+[Open Problems in Linear Graph Layouts](https://spupyrev.github.io/layoutproblems.html),
+together with formal proofs in Lean 4.
 
 | Paper | Manuscript | Formal proof | Code |
 | --- | --- | --- | --- |
@@ -9,8 +10,12 @@ This repository collects AI-assisted results on questions from
 | [Some Planar 3-Trees Require Five Queues](#some-planar-3-trees-require-five-queues) | [PDF](queue-number-of-planar-3-trees/tex/planar_3trees_5queues.pdf) | [Lean 4](queue-number-of-planar-3-trees/lean/) | — |
 | [Tripod Reordering: A 33-Queue Layout of Planar Graphs](#tripod-reordering-a-33-queue-layout-of-planar-graphs) | [arXiv](https://arxiv.org/abs/2611.14817v1) | [Lean 4](queue-layout-of-planar-graphs/lean/) | [BOB](https://github.com/spupyrev/bob#combinatorial-layouts) |
 
-Each Lean 4 project includes the exact theorem,
-build instructions, and a verification report.
+## History
+
+- **2026-12-17** — Added the [180-track paper](#planar-graphs-have-track-number-at-most-180) and its Lean proof.
+- **2026-12-17** — Added the [Lean proof of the 33-queue bound](queue-layout-of-planar-graphs/lean/).
+- **2026-12-02** — Added the [planar 3-trees paper](#some-planar-3-trees-require-five-queues) and its Lean proof.
+- **2026-11-12** — Added [Tripod Reordering](#tripod-reordering-a-33-queue-layout-of-planar-graphs) paper.
 
 ## Research papers
 
@@ -53,3 +58,4 @@ build instructions, and a verification report.
   The author developed the proof strategy and main ideas. He used ChatGPT Codex
   (Sol/Astra) and Claude Code (Opus/Fable) to help check the arguments, edit the
   manuscript, and implement the algorithm.
+
